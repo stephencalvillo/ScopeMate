@@ -6,7 +6,7 @@
   --foreground: #171717;
   --muted: #171717;
   --muted-foreground: #171717;
-  --border: #e8e8e4;
+  --border: #e3e7ef;
   --marketing-grid-line: color-mix(in srgb, var(--border) 80%, transparent);
   /* Blueprint layout: hairlines for page margins and section dividers. */
   --blueprint-line: #171717;
@@ -14,9 +14,9 @@
   --blueprint-grid-line-inverse: rgb(255 255 255 / 0.09);
   --blueprint-content-width: 72rem;
   --card: #ffffff;
-  --accent: #e8d4a8;
-  --accent-foreground: #3d3428;
-  --gold-text: #b38b2e;
+  --accent: #dbe6fb;
+  --accent-foreground: #0f2f7a;
+  --blueprint-blue: #1f4fd1;
   --ring: #171717;
   --radius-control: 0px;
   --button-shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.16),
@@ -51,6 +51,13 @@
     --surface-padding: 16px;
     --card-padding: 16px;
   }
+}
+
+/* Light greys carry a faint blueprint-blue hue instead of a warm cast. */
+@theme {
+  --color-neutral-50: oklch(98.4% 0.006 255);
+  --color-neutral-100: oklch(96.6% 0.01 255);
+  --color-neutral-200: oklch(92.6% 0.014 255);
 }
 
 @theme inline {

@@ -26,7 +26,7 @@ export function PathCard({
   const body = (
     <>
       <div className="space-y-3">
-        <p className="text-sm font-semibold text-[var(--gold-text)]">
+        <p className="text-sm font-semibold text-[var(--blueprint-blue)]">
           {audience === "homeowners" ? "For homeowners" : "For contractors"}
         </p>
         <h3 className="font-display text-2xl tracking-tight text-neutral-900 text-balance">

@@ -9,7 +9,7 @@ export function ContractorShareLinkEstimateCta({
   onCreateAccount: () => void;
 }) {
   return (
-    <SectionSurface className="space-y-4 border-amber-200 bg-amber-50/80 p-4 sm:p-5">
+    <SectionSurface className="space-y-4 border-blue-200 bg-blue-50/80 p-4 sm:p-5">
       <div className="space-y-1.5">
         <h2 className="font-display text-lg tracking-tight text-balance text-neutral-900 sm:text-xl">
           Create account to review and submit project estimate

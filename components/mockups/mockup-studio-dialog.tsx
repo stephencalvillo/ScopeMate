@@ -463,7 +463,7 @@ export function MockupStudioDialog({
       }}
     >
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-stone-900/40" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-neutral-900/40" />
         <Dialog.Content
           className="fixed left-1/2 top-1/2 z-50 flex h-[85dvh] w-[85vw] max-w-none -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-none border border-black bg-white shadow-[8px_8px_0_0_#000] outline-none"
           aria-describedby={undefined}

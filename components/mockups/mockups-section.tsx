@@ -124,7 +124,7 @@ export function MockupsSection({
               />
             </button>
             {pendingDeleteId === mockup.id ? (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-stone-950/75 p-2 text-center">
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-neutral-950/75 p-2 text-center">
                 <p className="text-xs font-medium text-white">Remove this mock-up?</p>
                 <div className="flex flex-wrap justify-center gap-2">
                   <Button

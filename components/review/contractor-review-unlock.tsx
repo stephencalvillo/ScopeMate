@@ -40,7 +40,7 @@ export function ContractorReviewUnlock({
   }
 
   return (
-    <SectionSurface className="space-y-4 border-amber-200 bg-amber-50/80">
+    <SectionSurface className="space-y-4 border-blue-200 bg-blue-50/80">
       <div className="space-y-1">
         <h2 className="font-display text-xl tracking-tight text-neutral-900">
           View-only access

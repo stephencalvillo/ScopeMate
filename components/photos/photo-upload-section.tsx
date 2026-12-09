@@ -328,7 +328,7 @@ export function PhotoUploadSection({
               </button>
 
               {pendingDeleteId === photo.id ? (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-stone-950/75 p-3 text-center">
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-neutral-950/75 p-3 text-center">
                   <p className="text-sm font-medium text-white">
                     Remove this photo?
                   </p>

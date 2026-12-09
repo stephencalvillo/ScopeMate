@@ -416,7 +416,7 @@ function ComparePreview({ isActive = true }: { isActive?: boolean }) {
               "flex items-center justify-between rounded-none border px-3 py-3 motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-out",
               bid.aligned
                 ? "border-[var(--border)] bg-white"
-                : "border-amber-200/80 bg-amber-50/50",
+                : "border-blue-200/80 bg-blue-50/50",
               index < visibleBidCount
                 ? "translate-y-0 opacity-100"
                 : "pointer-events-none translate-y-2 opacity-0",

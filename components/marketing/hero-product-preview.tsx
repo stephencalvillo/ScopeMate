@@ -189,7 +189,7 @@ function HeroDescribeContent({
           className={cn(
             "min-h-32 flex-1 resize-none bg-white text-sm leading-relaxed transition-colors duration-300",
             displayedText.length > 0
-              ? "border-[var(--gold-text)]"
+              ? "border-[var(--blueprint-blue)]"
               : "border-[var(--border)]"
           )}
           aria-hidden
@@ -253,7 +253,7 @@ function HeroScopeContent({ isActive }: { isActive: boolean }) {
   );
 }
 
-function GoldSparkleBurst({ active }: { active: boolean }) {
+function SparkleBurst({ active }: { active: boolean }) {
   if (!active) {
     return null;
   }
@@ -281,11 +281,11 @@ function GoldSparkleBurst({ active }: { active: boolean }) {
             }
           >
             {sparkle.variant === "star" ? (
-              <span className="block text-[10px] leading-none text-[var(--gold-text)]">
+              <span className="block text-[10px] leading-none text-[var(--blueprint-blue)]">
                 ✦
               </span>
             ) : (
-              <span className="block h-1.5 w-1.5 rotate-45 rounded-none bg-[var(--accent)] shadow-[0_0_4px_rgb(179_139_46/0.55)]" />
+              <span className="block h-1.5 w-1.5 rotate-45 rounded-none bg-[var(--accent)] shadow-[0_0_4px_rgb(31_79_209/0.55)]" />
             )}
           </span>
         );
@@ -370,11 +370,11 @@ function HeroEstimateContent({ isActive }: { isActive: boolean }) {
           $42,800
         </p>
         <div className="relative mt-4 inline-flex">
-          <GoldSparkleBurst active={sparklesVisible} />
+          <SparkleBurst active={sparklesVisible} />
           <Button
             type="button"
             className={cn(
-              "pointer-events-none border-neutral-950 bg-linear-to-b from-neutral-600/60 via-neutral-900/60 to-neutral-950/60 text-white shadow-none [text-shadow:0_1px_2px_rgb(0_0_0/0.45)] motion-safe:transition-transform motion-safe:duration-150",
+              "pointer-events-none text-white shadow-none motion-safe:transition-transform motion-safe:duration-150",
               buttonPressed && "scale-90 translate-y-px"
             )}
             tabIndex={-1}

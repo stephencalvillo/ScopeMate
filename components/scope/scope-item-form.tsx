@@ -46,14 +46,14 @@ export function ScopeItemForm({
   }
 
   return (
-    <Card className="border-dashed bg-stone-50">
+    <Card className="border-dashed bg-neutral-50">
       <CardContent className="p-4">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <h3 className="text-sm font-semibold text-stone-900">
+            <h3 className="text-sm font-semibold text-neutral-900">
               Add a scope item
             </h3>
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-neutral-500">
               Use this if the AI missed something important.
             </p>
           </div>

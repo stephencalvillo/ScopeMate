@@ -63,7 +63,7 @@ export function ProjectTabNav({
                 className={cn(
                   "ml-2 inline-flex min-w-[1.25rem] items-center justify-center rounded-none px-1.5 py-0.5 text-xs",
                   tab.id === "needs-attention"
-                    ? "bg-amber-100 text-amber-900"
+                    ? "bg-blue-100 text-blue-900"
                     : "bg-neutral-100 text-neutral-700"
                 )}
               >
