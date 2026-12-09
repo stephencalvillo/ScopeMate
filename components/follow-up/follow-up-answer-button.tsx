@@ -17,7 +17,7 @@ export function FollowUpAnswerButton({
         "rounded-none border px-4 py-2 text-sm transition-colors",
         "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-black",
         selected
-          ? "border-black bg-neutral-900 font-bold text-white"
+          ? "border-black bg-neutral-200 font-bold text-neutral-900"
           : "border-neutral-400 bg-white text-neutral-900 hover:border-black",
         "disabled:pointer-events-none disabled:opacity-50",
         className

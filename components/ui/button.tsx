@@ -11,7 +11,7 @@ const buttonVariants = cva(
         // Primary and secondary sit flat; a hard black offset shadow appears on hover
         // and the button sinks into it when pressed.
         default:
-          "border-black bg-neutral-950 text-white shadow-none hover:bg-black hover:shadow-[4px_4px_0_0_#000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_0_#000]",
+          "border-black bg-[var(--blueprint-blue)] text-white shadow-none hover:bg-[#1a43b3] hover:shadow-[4px_4px_0_0_#000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_0_#000]",
         secondary:
           "border-black bg-white text-neutral-900 shadow-none hover:bg-neutral-50 hover:shadow-[4px_4px_0_0_#000] active:translate-x-[2px] active:translate-y-[2px] active:bg-neutral-100 active:shadow-[2px_2px_0_0_#000]",
         outline:

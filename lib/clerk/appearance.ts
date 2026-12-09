@@ -21,7 +21,7 @@ export const clerkAppearance = {
       "rounded-none! shadow-[0_0_0_1px_#a3a3a3]! focus:shadow-[0_0_0_1px_#000]!",
     formFieldLabel: "font-bold",
     formButtonPrimary:
-      "rounded-none! bg-neutral-900! hover:bg-neutral-800! text-white normal-case text-sm font-bold! shadow-none! hover:shadow-[4px_4px_0_0_#000]!",
+      "rounded-none! border! border-black! bg-[#1f4fd1]! hover:bg-[#1a43b3]! text-white normal-case text-sm font-bold! shadow-none! hover:shadow-[4px_4px_0_0_#000]!",
     socialButtonsBlockButton: "rounded-none! shadow-[0_0_0_1px_#000]!",
     footerActionLink: "font-bold text-black underline-offset-4 hover:underline",
   },
