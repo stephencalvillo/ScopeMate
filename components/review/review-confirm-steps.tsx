@@ -93,6 +93,43 @@ function CollapsiblePanel({
   );
 }
 
+const STEP_SCROLL_OFFSET = 24;
+const STEP_SCROLL_DURATION = 450;
+
+/**
+ * Scroll a step into view while the step above it is still collapsing.
+ * The target is re-measured every frame, so the scroll lands on the step's
+ * final position instead of where it sat before the collapse started.
+ */
+function scrollToSettled(node: HTMLElement | null) {
+  if (!node || typeof window === "undefined") {
+    return;
+  }
+
+  const reduceMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+  const startY = window.scrollY;
+  const startTime = performance.now();
+
+  function targetY() {
+    const top = node!.getBoundingClientRect().top + window.scrollY;
+    const maxY = document.documentElement.scrollHeight - window.innerHeight;
+    return Math.max(0, Math.min(top - STEP_SCROLL_OFFSET, maxY));
+  }
+
+  function frame(now: number) {
+    const progress = Math.min(1, (now - startTime) / STEP_SCROLL_DURATION);
+    const eased = reduceMotion ? 1 : 1 - Math.pow(1 - progress, 3);
+    window.scrollTo({ top: startY + (targetY() - startY) * eased });
+    if (progress < 1) {
+      window.requestAnimationFrame(frame);
+    }
+  }
+
+  window.requestAnimationFrame(frame);
+}
+
 export function ReviewConfirmSteps({
   steps,
   confirmLabel = "Next",
@@ -181,14 +218,7 @@ export function ReviewConfirmSteps({
     }
 
     shouldScrollToCompleteRef.current = false;
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        completeFooterRef.current?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
-      });
-    });
+    scrollToSettled(completeFooterRef.current);
   }, [allConfirmed]);
 
   const firstUnconfirmedIndex = steps.findIndex(
@@ -204,17 +234,6 @@ export function ReviewConfirmSteps({
       return true;
     }
     return firstUnconfirmedIndex === index;
-  }
-
-  function scrollTo(node: HTMLElement | null) {
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        node?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
-      });
-    });
   }
 
   function openStep(id: string) {
@@ -241,7 +260,7 @@ export function ReviewConfirmSteps({
     const next = steps[index + 1];
     if (next) {
       setOpenId(next.id);
-      scrollTo(cardRefs.current[next.id]);
+      scrollToSettled(cardRefs.current[next.id]);
       return;
     }
 
