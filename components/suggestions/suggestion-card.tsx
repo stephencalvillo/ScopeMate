@@ -115,7 +115,7 @@ function SuggestionFollowUps({
   }
 
   return (
-    <div className="space-y-2 rounded-[8px] bg-neutral-50 p-3">
+    <div className="space-y-2 rounded-none bg-neutral-50 p-3">
       {suggestion.follow_ups.map((entry) => (
         <div key={entry.id} className="text-sm">
           <p className="font-medium text-neutral-800">

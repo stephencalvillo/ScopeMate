@@ -15,7 +15,7 @@ export default function ContractorSignupPage() {
         subtitle={signup.contractor.subtitle}
         contentClassName="max-w-3xl"
         leading={
-          <p className="text-sm text-[var(--muted)]">
+          <p className="text-sm text-neutral-900">
             <Link
               href="/contractors"
               className="transition-colors hover:text-neutral-900"
@@ -26,13 +26,13 @@ export default function ContractorSignupPage() {
         }
       />
 
-      <div className="mx-auto max-w-3xl px-[var(--page-padding-x)] pb-16 md:pb-20">
+      <section className="mx-auto max-w-3xl px-[var(--page-padding-x)] pb-16 pt-10 md:pb-20">
         <Card>
           <CardContent className="p-6 md:p-8">
             <ContractorSignupForm />
           </CardContent>
         </Card>
-      </div>
+      </section>
     </MarketingShell>
   );
 }

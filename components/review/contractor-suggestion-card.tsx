@@ -44,7 +44,7 @@ export function ContractorSuggestionShell({
     <div
       className={cn(
         indented && "ml-6",
-        "rounded-[8px] border border-dashed border-neutral-300 bg-white px-3 py-2",
+        "rounded-none border border-dashed border-neutral-300 bg-white px-3 py-2",
         className
       )}
     >

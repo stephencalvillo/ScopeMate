@@ -16,7 +16,7 @@ export function SelectTrigger({
   return (
     <SelectPrimitive.Trigger
       className={cn(
-        "flex h-11 w-full items-center justify-between rounded-[4px] border border-[var(--border)] bg-white px-4 py-2 text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-50",
+        "flex h-11 w-full items-center justify-between rounded-none border border-neutral-400 focus:border-black bg-white px-4 py-2 text-sm text-neutral-900 focus:outline-none focus:ring-1 focus:ring-black disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
       {...props}
@@ -38,7 +38,7 @@ export function SelectContent({
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
         className={cn(
-          "z-50 overflow-hidden rounded-2xl border border-[var(--border)] bg-white shadow-md",
+          "z-50 overflow-hidden rounded-none border border-black bg-white shadow-[4px_4px_0_0_#000]",
           className
         )}
         {...props}
@@ -59,7 +59,7 @@ export function SelectItem({
   return (
     <SelectPrimitive.Item
       className={cn(
-        "relative flex w-full cursor-pointer select-none items-center rounded-xl py-2 pl-8 pr-2 text-sm text-neutral-900 outline-none focus:bg-neutral-100",
+        "relative flex w-full cursor-pointer select-none items-center rounded-none py-2 pl-8 pr-2 text-sm text-neutral-900 outline-none focus:bg-neutral-100",
         className
       )}
       {...props}

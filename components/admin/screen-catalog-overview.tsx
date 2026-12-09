@@ -34,7 +34,7 @@ export function ScreenCatalogOverview() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-[var(--muted)]">
+          <p className="text-xs font-bold text-[var(--muted)]">
             Screen catalog
           </p>
           <h1 className="font-display text-3xl tracking-tight text-neutral-900">

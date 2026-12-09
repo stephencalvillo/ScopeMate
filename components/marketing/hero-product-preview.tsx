@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pencil, Sparkles, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -50,14 +50,10 @@ function PreviewShell({
   return (
     <Card
       className={cn(
-        "relative h-full overflow-hidden border border-[var(--border)] bg-transparent shadow-sm",
+        "relative h-full overflow-hidden rounded-none border border-black bg-white shadow-[8px_8px_0_0_#000]",
         className
       )}
     >
-      <div
-        className="pointer-events-none absolute inset-0 bg-white/60 backdrop-blur-md"
-        aria-hidden
-      />
       <CardContent className="relative h-full p-4 md:p-5">{children}</CardContent>
     </Card>
   );
@@ -184,7 +180,7 @@ function HeroDescribeContent({
   return (
     <SceneContentLayer isActive={isActive}>
       <div className="flex h-full min-h-0 flex-col">
-        <p className="mb-3 shrink-0 text-xs font-medium uppercase tracking-wider text-[var(--muted)]">
+        <p className="mb-3 shrink-0 text-xs font-bold text-[var(--muted)]">
           New project
         </p>
         <Textarea
@@ -223,7 +219,7 @@ function HeroScopeContent({ isActive }: { isActive: boolean }) {
   return (
     <SceneContentLayer isActive={isActive}>
       <div className="space-y-2 text-left">
-        <div className="flex items-center justify-start gap-2 text-left text-xs font-medium uppercase tracking-wider text-[var(--muted)]">
+        <div className="flex items-center justify-start gap-2 text-left text-xs font-bold text-[var(--muted)]">
           <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-foreground)]">
             ✦
           </span>
@@ -233,7 +229,7 @@ function HeroScopeContent({ isActive }: { isActive: boolean }) {
           <div
             key={item}
             className={cn(
-              "flex items-center gap-2 rounded-[4px] bg-neutral-50 px-3 py-2 motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-out",
+              "flex items-center gap-2 rounded-none bg-neutral-50 px-3 py-2 motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-out",
               index < visibleCount
                 ? "translate-y-0 opacity-100"
                 : "pointer-events-none translate-y-2 opacity-0"
@@ -289,7 +285,7 @@ function GoldSparkleBurst({ active }: { active: boolean }) {
                 ✦
               </span>
             ) : (
-              <span className="block h-1.5 w-1.5 rotate-45 rounded-[1px] bg-[var(--accent)] shadow-[0_0_4px_rgb(179_139_46/0.55)]" />
+              <span className="block h-1.5 w-1.5 rotate-45 rounded-none bg-[var(--accent)] shadow-[0_0_4px_rgb(179_139_46/0.55)]" />
             )}
           </span>
         );
@@ -364,7 +360,7 @@ function HeroEstimateContent({ isActive }: { isActive: boolean }) {
           contentVisible ? "scale-100" : "scale-90"
         )}
       >
-        <p className="text-xs font-medium uppercase tracking-wider text-[var(--muted)]">
+        <p className="text-xs font-bold text-[var(--muted)]">
           Contractor proposal
         </p>
         <p className="mt-2 font-display text-xl tracking-tight text-neutral-900">
@@ -395,17 +391,6 @@ function HeroEstimateContent({ isActive }: { isActive: boolean }) {
 
 export function HeroProductPreview() {
   const [phase, setPhase] = useState(0);
-  const [showDescribeGlow, setShowDescribeGlow] = useState(false);
-  const handleTypingComplete = useCallback(() => {
-    setShowDescribeGlow(true);
-  }, []);
-
-  useEffect(() => {
-    if (phase !== 0) {
-      setShowDescribeGlow(false);
-    }
-  }, [phase]);
-
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -431,21 +416,11 @@ export function HeroProductPreview() {
       className="pointer-events-none mx-auto w-full max-w-lg origin-bottom scale-[1.08] md:max-w-2xl md:scale-110"
       aria-hidden
     >
-      <div className="relative h-[24rem] translate-y-[16%] md:h-[27rem] md:translate-y-[18%]">
-        <div
-          className={cn(
-            "hero-preview-gold-glow pointer-events-none absolute inset-0 motion-safe:transition-opacity motion-safe:duration-500 motion-safe:ease-out",
-            showDescribeGlow && phase === 0
-              ? "opacity-100"
-              : "opacity-0"
-          )}
-          aria-hidden
-        />
+      <div className="relative h-[19rem] translate-y-[12%] md:h-[21rem] md:translate-y-[14%]">
         <PreviewShell>
           <div className="relative h-full">
             <HeroDescribeContent
               isActive={phase === 0}
-              onTypingComplete={handleTypingComplete}
             />
             <HeroScopeContent isActive={phase === 1} />
             <HeroEstimateContent isActive={phase === 2} />

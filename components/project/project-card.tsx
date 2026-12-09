@@ -36,7 +36,7 @@ export function ProjectCard({
 
   return (
     <Link href={href ?? `/projects/${project.id}`}>
-      <Card className="transition hover:border-neutral-300 hover:shadow-sm">
+      <Card className="transition hover:shadow-[4px_4px_0_0_#000]">
         <CardHeader>
           <div className="flex items-start justify-between gap-3">
             <CardTitle>{project.title}</CardTitle>
@@ -52,7 +52,7 @@ export function ProjectCard({
             <p className="font-medium text-neutral-900">{proposalRange}</p>
           ) : null}
           {summary ? (
-            <p className="line-clamp-2 text-neutral-500">{summary}</p>
+            <p className="line-clamp-2 text-neutral-900">{summary}</p>
           ) : null}
         </CardContent>
       </Card>

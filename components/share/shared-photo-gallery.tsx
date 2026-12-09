@@ -67,7 +67,7 @@ export function PhotoLightbox({
       <button
         type="button"
         onClick={onClose}
-        className="absolute right-4 top-4 rounded-full bg-white/10 p-2 text-white hover:bg-white/20"
+        className="absolute right-4 top-4 rounded-none bg-white/10 p-2 text-white hover:bg-white/20"
         aria-label="Close"
       >
         <X className="h-5 w-5" />
@@ -78,7 +78,7 @@ export function PhotoLightbox({
           <button
             type="button"
             onClick={goPrev}
-            className="absolute left-4 rounded-full bg-white/10 p-2 text-white hover:bg-white/20"
+            className="absolute left-4 rounded-none bg-white/10 p-2 text-white hover:bg-white/20"
             aria-label="Previous photo"
           >
             <ChevronLeft className="h-6 w-6" />
@@ -86,7 +86,7 @@ export function PhotoLightbox({
           <button
             type="button"
             onClick={goNext}
-            className="absolute right-16 rounded-full bg-white/10 p-2 text-white hover:bg-white/20"
+            className="absolute right-16 rounded-none bg-white/10 p-2 text-white hover:bg-white/20"
             aria-label="Next photo"
           >
             <ChevronRight className="h-6 w-6" />
@@ -99,7 +99,7 @@ export function PhotoLightbox({
         <img
           src={photo.url}
           alt={photo.file_name}
-          className="max-h-[75vh] max-w-full rounded-lg object-contain"
+          className="max-h-[75vh] max-w-full rounded-none object-contain"
         />
         {photos.length > 1 ? (
           <p className="text-sm text-white/70">
@@ -155,7 +155,7 @@ export function SharedPhotoGallery({
               setLightboxOpen(true);
             }}
             className={cn(
-              "aspect-square overflow-hidden rounded-[8px] border border-[var(--border)] bg-neutral-100",
+              "aspect-square overflow-hidden rounded-none border border-[var(--border)] bg-neutral-100",
               "transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900"
             )}
           >

@@ -129,7 +129,7 @@ export function ServiceAreaCombobox({
         <ul
           id={listboxId}
           role="listbox"
-          className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded-[4px] border border-[var(--border)] bg-white py-1 shadow-sm"
+          className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded-none border border-black bg-white py-1 shadow-[4px_4px_0_0_#000]"
         >
           {suggestions.map((area, index) => (
             <li key={area} role="presentation">

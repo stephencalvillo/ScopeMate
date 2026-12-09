@@ -6,7 +6,7 @@ export default function AdminPanelLoading() {
       <header className="border-b border-[var(--border)] bg-[var(--card)]">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-[var(--page-padding-x)] py-4">
           <div>
-            <p className="text-xs font-medium uppercase tracking-[0.2em] text-[var(--muted)]">
+            <p className="text-xs font-bold text-[var(--muted)]">
               ScopeBuddy Admin
             </p>
             <h1 className="font-display text-2xl tracking-tight text-neutral-900">

@@ -35,7 +35,7 @@ export async function fetchPhotos(
   getToken?: () => Promise<string | null>
 ): Promise<ProjectPhotoWithUrl[]> {
   const response = await projectFetch(
-    `/api/projects/${projectId}/photos`,
+    photosPath(projectId),
     undefined,
     getToken
   );
@@ -55,7 +55,7 @@ export async function uploadPhoto(
   formData.append("file", file);
 
   const response = await projectFetch(
-    `/api/projects/${projectId}/photos`,
+    photosPath(projectId),
     {
       method: "POST",
       body: formData,
@@ -76,7 +76,7 @@ export async function deletePhoto(
   getToken?: () => Promise<string | null>
 ): Promise<void> {
   const response = await projectFetch(
-    `/api/projects/${projectId}/photos/${photoId}`,
+    photosPath(projectId, `/${photoId}`),
     { method: "DELETE" },
     getToken
   );
@@ -88,7 +88,17 @@ export async function deletePhoto(
 }
 
 function followUpPath(projectId: string, suffix = "") {
-  const path = `/api/projects/${projectId}/follow-up-questions${suffix}`;
+  return withGuestToken(
+    projectId,
+    `/api/projects/${projectId}/follow-up-questions${suffix}`
+  );
+}
+
+function photosPath(projectId: string, suffix = "") {
+  return withGuestToken(projectId, `/api/projects/${projectId}/photos${suffix}`);
+}
+
+function withGuestToken(projectId: string, path: string) {
   if (typeof window === "undefined") return path;
 
   const token =

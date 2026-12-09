@@ -1,4 +1,7 @@
-import type { ComponentDefinition } from "@/lib/component-library";
+import {
+  componentCategories,
+  type ComponentDefinition,
+} from "@/lib/component-library";
 import { BadgePreview } from "@/components/design-system/previews/badge-preview";
 import { ButtonPreview } from "@/components/design-system/previews/button-preview";
 import { CardPreview } from "@/components/design-system/previews/card-preview";
@@ -29,8 +32,8 @@ export function ComponentPreview({
   return (
     <div className="space-y-8">
       <header className="space-y-3 border-b border-[var(--border)] pb-6">
-        <p className="text-xs font-medium uppercase tracking-wide text-[var(--muted-foreground)]">
-          {component.category}
+        <p className="text-xs font-bold text-[var(--muted-foreground)]">
+          {componentCategories[component.category].label}
         </p>
         <h1 className="font-display text-3xl tracking-tight text-neutral-900">
           {component.name}
@@ -38,10 +41,10 @@ export function ComponentPreview({
         <p className="max-w-2xl text-sm leading-6 text-[var(--muted)]">
           {component.description}
         </p>
-        <div className="flex flex-wrap gap-4 text-xs text-neutral-600">
+        <div className="flex flex-wrap gap-4 text-xs text-neutral-900">
           <p>
             <span className="font-medium text-neutral-900">Source:</span>{" "}
-            <code className="rounded-[4px] bg-neutral-100 px-1.5 py-0.5">
+            <code className="rounded-none bg-neutral-100 px-1.5 py-0.5">
               {component.sourcePath}
             </code>
           </p>

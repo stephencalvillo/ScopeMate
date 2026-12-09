@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { GridBackground } from "@/components/marketing/grid-background";
 import {
   getFooterLogoStrokeTotalMs,
   ScopeBuddyLogoDraw,
@@ -28,7 +27,7 @@ export function MarketingFooter() {
     }
 
     const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
+      "(prefers-reduced-motion: reduce)",
     ).matches;
 
     if (prefersReducedMotion) {
@@ -43,7 +42,7 @@ export function MarketingFooter() {
           observer.disconnect();
         }
       },
-      { threshold: 0.2 }
+      { threshold: 0.2 },
     );
 
     observer.observe(footer);
@@ -66,21 +65,21 @@ export function MarketingFooter() {
   return (
     <footer
       ref={footerRef}
-      className="relative overflow-hidden bg-white text-neutral-900"
+      className="relative overflow-hidden bg-black text-white"
+      style={
+        {
+          "--blueprint-rail-color": "var(--blueprint-line-inverse)",
+        } as React.CSSProperties
+      }
     >
-      <GridBackground fade="footer" layers="full" />
+      <div
+        className="blueprint-footer-grid pointer-events-none absolute inset-0"
+        aria-hidden
+      />
+      <div className="blueprint-rails" aria-hidden />
 
-      <div className="relative z-10 mx-auto max-w-6xl px-[var(--page-padding-x)] pb-5 pt-8 md:pt-12">
-        <Link href="/" aria-label="ScopeBuddy home" className="block w-full">
-          <ScopeBuddyLogoDraw
-            fullWidth
-            strokeActive={strokeActive}
-            fillVisible={fillVisible}
-            className="text-neutral-900"
-          />
-        </Link>
-
-        <div className="mt-3 flex flex-col gap-4 font-display text-xs text-[var(--muted)] sm:flex-row sm:items-center sm:justify-between">
+      <div className="relative z-10 mx-auto flex min-h-[15rem] max-w-[var(--blueprint-content-width)] flex-col sm:min-h-[20rem] md:min-h-[26.5rem]">
+        <div className="flex flex-col gap-4 px-[var(--page-padding-x)] pt-8 font-display text-xs text-white/55 sm:flex-row sm:items-center sm:justify-between md:pt-10">
           <p className="shrink-0">© {year} ScopeBuddy. All rights reserved.</p>
           <nav
             aria-label="Footer"
@@ -90,13 +89,26 @@ export function MarketingFooter() {
               <Link
                 key={link.label}
                 href={link.href}
-                className="text-[var(--muted)] underline decoration-solid underline-offset-[3px] transition-colors duration-300 ease-in-out hover:text-neutral-900"
+                className="text-white/55 underline decoration-solid underline-offset-[3px] transition-colors duration-300 ease-in-out hover:text-white"
               >
                 {link.label}
               </Link>
             ))}
           </nav>
         </div>
+
+        <Link
+          href="/"
+          aria-label="ScopeBuddy home"
+          className="blueprint-footer-wordmark mt-auto block w-full translate-y-[15%] px-[var(--page-padding-x)] md:px-0"
+        >
+          <ScopeBuddyLogoDraw
+            fullWidth
+            strokeActive={strokeActive}
+            fillVisible={fillVisible}
+            className="text-white"
+          />
+        </Link>
       </div>
     </footer>
   );

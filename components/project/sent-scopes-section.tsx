@@ -30,7 +30,7 @@ import type {
  * with no fill, stroke, or shadow until hover. `text-sm` is 16px here.
  */
 const sentScopeActionClassName =
-  "inline-flex h-11 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-[4px] border-0 bg-transparent px-5 py-2 text-sm font-medium text-neutral-800 shadow-none transition-colors duration-150 hover:bg-black/10 hover:text-neutral-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] active:bg-black/10 active:shadow-none";
+  "inline-flex h-11 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-none border-0 bg-transparent px-5 py-2 text-sm font-medium text-neutral-800 shadow-none transition-colors duration-150 hover:bg-black/10 hover:text-neutral-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] active:bg-black/10 active:shadow-none";
 
 function RowIcon({ kind }: { kind: SentScopeRow["kind"] }) {
   if (kind === "question") {

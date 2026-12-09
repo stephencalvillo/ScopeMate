@@ -7,7 +7,7 @@ export function ShareExpiredNotice() {
         <CardTitle>This link is no longer available</CardTitle>
       </CardHeader>
       <CardContent>
-        <p className="text-sm text-[var(--muted)]">
+        <p className="text-sm text-neutral-900">
           The homeowner may have turned off sharing, regenerated the link, or
           the link may have expired. Ask them to send a new link.
         </p>

@@ -18,8 +18,8 @@ function PreviewShell({
   return (
     <Card
       className={cn(
-        "h-full overflow-hidden border-white/50 bg-white/75 shadow-sm backdrop-blur-md",
-        className
+        "h-full overflow-hidden rounded-none border border-black bg-white shadow-[8px_8px_0_0_#000]",
+        className,
       )}
     >
       <CardContent className="h-full p-4 md:p-5">{children}</CardContent>
@@ -41,7 +41,7 @@ function useTypewriter(text: string, isActive: boolean) {
     }
 
     const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
+      "(prefers-reduced-motion: reduce)",
     ).matches;
 
     if (prefersReducedMotion) {
@@ -72,13 +72,13 @@ function DescribePreview({ isActive = true }: { isActive?: boolean }) {
   return (
     <PreviewShell>
       <div className="flex h-full min-h-0 flex-col">
-        <p className="mb-3 shrink-0 text-xs font-medium uppercase tracking-wider text-[var(--muted)]">
+        <p className="mb-3 shrink-0 text-xs font-bold text-[var(--muted)]">
           New project
         </p>
         <Textarea
           readOnly
           value={displayedText}
-          className="min-h-36 flex-1 resize-none text-sm leading-relaxed md:min-h-0"
+          className="min-h-36 flex-1 resize-none text-sm leading-relaxed"
           aria-hidden
         />
         <Button
@@ -118,7 +118,7 @@ function useScopePreviewAnimation(isActive: boolean) {
     }
 
     const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
+      "(prefers-reduced-motion: reduce)",
     ).matches;
 
     if (prefersReducedMotion) {
@@ -135,9 +135,12 @@ function useScopePreviewAnimation(isActive: boolean) {
     }, SCOPE_CHOICE_SELECT_DELAY_MS);
 
     const itemTimeoutIds = SCOPE_PREVIEW_ITEMS.map((_, index) =>
-      window.setTimeout(() => {
-        setVisibleScopeCount(index + 1);
-      }, SCOPE_ITEMS_START_DELAY_MS + index * SCOPE_ITEM_STAGGER_MS)
+      window.setTimeout(
+        () => {
+          setVisibleScopeCount(index + 1);
+        },
+        SCOPE_ITEMS_START_DELAY_MS + index * SCOPE_ITEM_STAGGER_MS,
+      ),
     );
 
     return () => {
@@ -169,11 +172,11 @@ function ScopePreview({ isActive = true }: { isActive?: boolean }) {
                   key={choice}
                   type="button"
                   className={cn(
-                    "rounded-full border px-4 py-2 text-sm transition-colors duration-300 ease-out",
+                    "rounded-none border px-4 py-2 text-sm transition-colors duration-300 ease-out",
                     "pointer-events-none",
                     isSelected
-                      ? "border-neutral-900 bg-neutral-900 text-white"
-                      : "border-neutral-300 bg-white text-neutral-700"
+                      ? "border-black bg-neutral-900 font-bold text-white"
+                      : "border-neutral-400 bg-white text-neutral-900",
                   )}
                   tabIndex={-1}
                   aria-hidden
@@ -185,7 +188,7 @@ function ScopePreview({ isActive = true }: { isActive?: boolean }) {
           </div>
         </div>
         <div className="space-y-2 border-t border-[var(--border)] pt-4">
-          <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[var(--muted)]">
+          <div className="flex items-center gap-2 text-xs font-bold text-[var(--muted)]">
             <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-foreground)]">
               ✦
             </span>
@@ -195,10 +198,10 @@ function ScopePreview({ isActive = true }: { isActive?: boolean }) {
             <div
               key={item}
               className={cn(
-                "flex items-center gap-2 rounded-[4px] bg-neutral-50 px-3 py-2 motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-out",
+                "flex items-center gap-2 rounded-none bg-neutral-50 px-3 py-2 motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-out",
                 index < visibleScopeCount
                   ? "translate-y-0 opacity-100"
-                  : "pointer-events-none translate-y-2 opacity-0"
+                  : "pointer-events-none translate-y-2 opacity-0",
               )}
               aria-hidden={index >= visibleScopeCount}
             >
@@ -239,7 +242,7 @@ function useSharePreviewAnimation(isActive: boolean) {
     }
 
     const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
+      "(prefers-reduced-motion: reduce)",
     ).matches;
 
     if (prefersReducedMotion) {
@@ -289,7 +292,7 @@ function SharePreview({ isActive = true }: { isActive?: boolean }) {
         <div
           className={cn(
             "origin-center motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out",
-            cardScaledIn ? "scale-100" : "scale-90"
+            cardScaledIn ? "scale-100" : "scale-90",
           )}
         >
           <div className="mb-4 flex items-center gap-2">
@@ -312,7 +315,7 @@ function SharePreview({ isActive = true }: { isActive?: boolean }) {
                 size="icon"
                 className={cn(
                   "h-11 w-11 shrink-0 pointer-events-none motion-safe:transition-transform motion-safe:duration-150",
-                  copyPressed && "scale-90 translate-y-px"
+                  copyPressed && "scale-90 translate-y-px",
                 )}
                 tabIndex={-1}
                 aria-hidden
@@ -336,14 +339,14 @@ function SharePreview({ isActive = true }: { isActive?: boolean }) {
 
         <div
           className={cn(
-            "pointer-events-none absolute inset-x-0 bottom-2 z-10 flex justify-center motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-out",
+            "pointer-events-none mt-5 flex justify-center motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-out",
             toastVisible
               ? "translate-y-0 opacity-100"
-              : "translate-y-8 opacity-0"
+              : "translate-y-3 opacity-0",
           )}
           aria-hidden={!toastVisible}
         >
-          <div className="rounded-[4px] border border-[var(--border)] bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white shadow-lg">
+          <div className="rounded-none border border-[var(--border)] bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white shadow-lg">
             Link copied
           </div>
         </div>
@@ -370,7 +373,7 @@ function useComparePreviewAnimation(isActive: boolean) {
     }
 
     const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
+      "(prefers-reduced-motion: reduce)",
     ).matches;
 
     if (prefersReducedMotion) {
@@ -381,9 +384,12 @@ function useComparePreviewAnimation(isActive: boolean) {
     setVisibleBidCount(0);
 
     const timeoutIds = COMPARE_PREVIEW_BIDS.map((_, index) =>
-      window.setTimeout(() => {
-        setVisibleBidCount(index + 1);
-      }, COMPARE_BIDS_START_DELAY_MS + index * COMPARE_BID_STAGGER_MS)
+      window.setTimeout(
+        () => {
+          setVisibleBidCount(index + 1);
+        },
+        COMPARE_BIDS_START_DELAY_MS + index * COMPARE_BID_STAGGER_MS,
+      ),
     );
 
     return () => {
@@ -407,13 +413,13 @@ function ComparePreview({ isActive = true }: { isActive?: boolean }) {
           <div
             key={bid.name}
             className={cn(
-              "flex items-center justify-between rounded-[4px] border px-3 py-3 motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-out",
+              "flex items-center justify-between rounded-none border px-3 py-3 motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-out",
               bid.aligned
                 ? "border-[var(--border)] bg-white"
                 : "border-amber-200/80 bg-amber-50/50",
               index < visibleBidCount
                 ? "translate-y-0 opacity-100"
-                : "pointer-events-none translate-y-2 opacity-0"
+                : "pointer-events-none translate-y-2 opacity-0",
             )}
             aria-hidden={index >= visibleBidCount}
           >

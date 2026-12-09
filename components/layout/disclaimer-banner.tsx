@@ -22,7 +22,7 @@ export function DisclaimerBanner() {
   }
 
   return (
-    <div className="border-b border-[var(--border)] bg-[var(--accent)]/40 px-[var(--page-padding-x)] py-2.5 text-sm text-[var(--accent-foreground)]">
+    <div className="border-b border-black bg-black px-[var(--page-padding-x)] py-2.5 text-sm text-white">
       <div className="flex items-center">
         <div className="flex-1" aria-hidden />
         <p className="text-center">
@@ -35,7 +35,7 @@ export function DisclaimerBanner() {
             type="button"
             onClick={handleDismiss}
             aria-label="Dismiss disclaimer"
-            className="shrink-0 rounded-md p-1 text-[var(--accent-foreground)]/70 transition-colors hover:bg-black/5 hover:text-[var(--accent-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400"
+            className="shrink-0 rounded-none p-1 text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
           >
             <X className="h-4 w-4" aria-hidden />
           </button>

@@ -7,7 +7,7 @@ export function ReviewExpiredNotice() {
         <CardTitle>This review link is no longer available</CardTitle>
       </CardHeader>
       <CardContent>
-        <p className="text-sm text-[var(--muted)]">
+        <p className="text-sm text-neutral-900">
           The invitation may have expired, been revoked, or is no longer valid.
           Ask the homeowner to send a new invitation.
         </p>

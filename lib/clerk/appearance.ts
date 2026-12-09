@@ -5,18 +5,25 @@ export const clerkAppearance = {
     colorPrimary: "#171717",
     colorText: "#171717",
     colorTextSecondary: "#6b6b6b",
-    colorBackground: "#fafaf8",
+    colorBackground: "#ffffff",
     colorInputBackground: "#ffffff",
     colorInputText: "#171717",
-    borderRadius: "4px",
-    fontFamily: "var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif",
+    borderRadius: "0px",
+    fontFamily: "var(--font-manrope), ui-sans-serif, system-ui, sans-serif",
   },
   elements: {
-    card: "shadow-none border border-[#e8e8e4] rounded-[8px]",
-    headerTitle: "font-[family-name:var(--font-lexend)] tracking-tight",
+    cardBox: "rounded-none! border! border-black! shadow-[8px_8px_0_0_#000]!",
+    card: "rounded-none! shadow-none! border-0!",
+    footer: "rounded-none! bg-white!",
+    headerTitle:
+      "font-[family-name:var(--font-manrope)] font-bold tracking-tight",
+    formFieldInput:
+      "rounded-none! shadow-[0_0_0_1px_#a3a3a3]! focus:shadow-[0_0_0_1px_#000]!",
+    formFieldLabel: "font-bold",
     formButtonPrimary:
-      "bg-neutral-900 hover:bg-neutral-800 text-white normal-case text-sm",
-    footerActionLink: "text-neutral-900 hover:text-neutral-700",
+      "rounded-none! bg-neutral-900! hover:bg-neutral-800! text-white normal-case text-sm font-bold! shadow-none! hover:shadow-[4px_4px_0_0_#000]!",
+    socialButtonsBlockButton: "rounded-none! shadow-[0_0_0_1px_#000]!",
+    footerActionLink: "font-bold text-black underline-offset-4 hover:underline",
   },
 };
 

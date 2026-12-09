@@ -52,15 +52,16 @@ export default async function HomePage() {
           </>
         }
         centered
-        className="bg-white pt-12 md:pt-[100px]"
+        className="bg-white pb-0 pt-10 md:pb-0 md:pt-10"
       >
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="-mx-[var(--page-padding-x)] grid border-t border-[var(--blueprint-line)] md:grid-cols-2 [&>*+*]:border-t [&>*+*]:border-[var(--blueprint-line)] md:[&>*+*]:border-l md:[&>*+*]:border-t-0">
           <PathCard
             audience="homeowners"
             headline={homepage.choosePath.homeowners.headline}
             description={homepage.choosePath.homeowners.description}
             cta={homepage.choosePath.homeowners.cta}
             href="/homeowners/signup"
+            variant="cell"
           />
           <PathCard
             audience="contractors"
@@ -68,6 +69,7 @@ export default async function HomePage() {
             description={homepage.choosePath.contractors.description}
             cta={homepage.choosePath.contractors.cta}
             href="/contractors/signup"
+            variant="cell"
           />
         </div>
       </MarketingSection>

@@ -42,7 +42,7 @@ function QuietPhotoSlot({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "flex items-center justify-center rounded-[8px] border border-dashed border-[var(--border)] bg-neutral-50",
+        "flex items-center justify-center rounded-none border border-dashed border-[var(--border)] bg-neutral-50",
         className
       )}
       aria-hidden
@@ -67,7 +67,7 @@ function SnapshotIdentity({
         <SnapshotPhoto
           src={heroPhoto.url}
           alt={heroPhoto.file_name}
-          className="h-14 w-14 shrink-0 rounded-[8px] object-cover lg:h-16 lg:w-16"
+          className="h-14 w-14 shrink-0 rounded-none object-cover lg:h-16 lg:w-16"
         />
       ) : (
         <QuietPhotoSlot className="h-14 w-14 shrink-0 lg:h-16 lg:w-16" />
@@ -148,7 +148,7 @@ export function ConfirmShareSummary({
     <Card className="p-[var(--card-padding)]">
       <button
         type="button"
-        className="flex w-full items-start gap-3 rounded-[8px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 lg:hidden"
+        className="flex w-full items-start gap-3 rounded-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 lg:hidden"
         aria-expanded={mobileOpen}
         onClick={() => setMobileOpen((open) => !open)}
       >
@@ -188,11 +188,11 @@ export function ConfirmShareSummary({
                   key={photo.id}
                   src={photo.url}
                   alt={photo.file_name}
-                  className="h-12 w-12 rounded-[8px] object-cover"
+                  className="h-12 w-12 rounded-none object-cover"
                 />
               ))}
               {extraPhotoCount > 0 ? (
-                <div className="flex h-12 w-12 items-center justify-center rounded-[8px] bg-neutral-50 text-sm text-[var(--muted)]">
+                <div className="flex h-12 w-12 items-center justify-center rounded-none bg-neutral-50 text-sm text-[var(--muted)]">
                   +{extraPhotoCount}
                 </div>
               ) : null}

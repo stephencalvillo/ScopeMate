@@ -173,7 +173,7 @@ export function ShareLinkDialogContent({
       <div className="mt-4 space-y-4">
         {isCreating ? (
           <div className="space-y-3">
-            <div className="h-10 animate-pulse rounded-[8px] bg-neutral-100" />
+            <div className="h-10 animate-pulse rounded-none bg-neutral-100" />
             <p className="text-sm text-[var(--muted)]">Creating link...</p>
           </div>
         ) : shareEnabled && shareUrl ? (

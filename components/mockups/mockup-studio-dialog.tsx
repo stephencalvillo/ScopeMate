@@ -47,7 +47,7 @@ function StepHeading({
 }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] bg-neutral-950 text-sm font-medium text-white">
+      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-none bg-neutral-950 text-sm font-medium text-white">
         {step}
       </span>
       <h3 className="text-base font-semibold text-neutral-900">{children}</h3>
@@ -164,13 +164,13 @@ function ImageWell({
       <div
         className={cn(
           "grid grid-cols-3 gap-3",
-          dragging && "rounded-[8px] ring-2 ring-neutral-300"
+          dragging && "rounded-none ring-2 ring-neutral-300"
         )}
       >
         {images.map((image) => (
           <div
             key={image.id}
-            className="group relative aspect-[4/3] overflow-hidden rounded-[8px] bg-neutral-100"
+            className="group relative aspect-[4/3] overflow-hidden rounded-none bg-neutral-100"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -181,7 +181,7 @@ function ImageWell({
             <button
               type="button"
               onClick={() => onRemove(image.id)}
-              className="absolute right-1.5 top-1.5 rounded-full bg-white/90 p-1 text-neutral-700 opacity-0 shadow-sm transition-opacity hover:bg-white hover:text-neutral-900 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 group-hover:opacity-100"
+              className="absolute right-1.5 top-1.5 rounded-none border border-black bg-white p-1 text-neutral-900 opacity-0 transition-opacity hover:bg-white hover:text-neutral-900 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 group-hover:opacity-100"
               aria-label={`Remove ${image.name}`}
             >
               <X className="h-3.5 w-3.5" aria-hidden />
@@ -196,7 +196,7 @@ function ImageWell({
               type="button"
               onClick={openPicker}
               className={cn(
-                "flex aspect-[4/3] items-center justify-center rounded-[8px] transition-colors",
+                "flex aspect-[4/3] items-center justify-center rounded-none transition-colors",
                 primary
                   ? "bg-neutral-100 hover:bg-neutral-200/80"
                   : "border border-neutral-200 bg-white hover:bg-neutral-50"
@@ -465,12 +465,12 @@ export function MockupStudioDialog({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-stone-900/40" />
         <Dialog.Content
-          className="fixed left-1/2 top-1/2 z-50 flex h-[85dvh] w-[85vw] max-w-none -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl bg-white shadow-xl outline-none"
+          className="fixed left-1/2 top-1/2 z-50 flex h-[85dvh] w-[85vw] max-w-none -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-none border border-black bg-white shadow-[8px_8px_0_0_#000] outline-none"
           aria-describedby={undefined}
         >
           <div className="flex shrink-0 items-center gap-3 border-b border-[var(--border)] px-5 py-4">
             <Dialog.Close
-              className="rounded-md p-1 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900"
+              className="rounded-none p-1 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900"
               aria-label="Close"
             >
               <X className="h-4 w-4" />
@@ -536,7 +536,7 @@ export function MockupStudioDialog({
                     value={prompt}
                     maxLength={MAX_MOCKUP_PROMPT_LENGTH}
                     placeholder={PLACEHOLDER}
-                    className="min-h-28 rounded-[8px]"
+                    className="min-h-28 rounded-none"
                     onChange={(event) => {
                       setPrompt(event.target.value);
                       setError(null);
@@ -561,7 +561,7 @@ export function MockupStudioDialog({
                   Applying your inspiration to the photo of your space. This
                   usually takes a moment.
                 </p>
-                <div className="flex aspect-[16/10] items-center justify-center rounded-[12px] bg-neutral-100">
+                <div className="flex aspect-[16/10] items-center justify-center rounded-none bg-neutral-100">
                   <Loader2
                     className="h-8 w-8 animate-spin text-neutral-400"
                     aria-hidden
@@ -593,7 +593,7 @@ export function MockupStudioDialog({
                         src={image.url}
                         alt="Generated mock-up"
                         className={cn(
-                          "w-full rounded-[12px]",
+                          "w-full rounded-none",
                           busy && "opacity-60"
                         )}
                       />

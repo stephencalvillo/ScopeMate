@@ -87,7 +87,7 @@ export function MockupsSection({
     <button
       type="button"
       onClick={() => setStudioOpen(true)}
-      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
+      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-none text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
       aria-label="Open mock-up studio"
     >
       <Plus className="h-4 w-4" aria-hidden />
@@ -105,7 +105,7 @@ export function MockupsSection({
         {mockups.map((mockup, index) => (
           <div
             key={mockup.id}
-            className="group relative aspect-[4/3] overflow-hidden rounded-[8px] bg-neutral-100"
+            className="group relative aspect-[4/3] overflow-hidden rounded-none bg-neutral-100"
           >
             <button
               type="button"
@@ -151,7 +151,7 @@ export function MockupsSection({
               <button
                 type="button"
                 onClick={() => setPendingDeleteId(mockup.id)}
-                className="absolute right-2 top-2 rounded-full bg-white/90 p-1.5 text-neutral-700 opacity-0 shadow-sm transition-opacity hover:bg-white hover:text-neutral-900 focus-visible:opacity-100 group-hover:opacity-100"
+                className="absolute right-2 top-2 rounded-none border border-black bg-white p-1.5 text-neutral-900 opacity-0 transition-opacity hover:bg-white hover:text-neutral-900 focus-visible:opacity-100 group-hover:opacity-100"
                 aria-label="Remove mock-up"
               >
                 <X className="h-4 w-4" aria-hidden />

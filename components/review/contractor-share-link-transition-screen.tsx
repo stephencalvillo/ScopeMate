@@ -37,7 +37,7 @@ export function ContractorShareLinkTransitionScreen({
     <div className="mx-auto flex min-h-[55vh] max-w-lg flex-col items-center justify-center px-4 py-16 text-center">
       <ScopeBuddyLogo className="mb-8 h-7 text-neutral-900" />
 
-      <div className="w-full space-y-6 rounded-[8px] border border-[#e8e8e4] bg-white px-6 py-10 shadow-none">
+      <div className="w-full space-y-6 rounded-none border border-[#e8e8e4] bg-white px-6 py-10 shadow-none">
         <div className="flex flex-col items-center gap-4">
           <Loader2
             className="h-9 w-9 animate-spin text-neutral-900"

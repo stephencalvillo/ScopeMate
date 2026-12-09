@@ -26,8 +26,8 @@ export function AuthSignInForm({ redirectUrl }: { redirectUrl: string }) {
 
   if (!isLoaded || isSignedIn) {
     return (
-      <div className="w-full rounded-[8px] border border-[#e8e8e4] bg-white px-6 py-10 text-center shadow-none">
-        <p className="text-sm text-neutral-600">Redirecting…</p>
+      <div className="w-full rounded-none border border-black bg-white px-6 py-10 text-center shadow-[8px_8px_0_0_#000]">
+        <p className="text-sm text-neutral-900">Redirecting…</p>
       </div>
     );
   }

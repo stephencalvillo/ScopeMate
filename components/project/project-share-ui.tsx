@@ -466,13 +466,13 @@ export function ProjectShareProvider({
       }}
     >
       {shareError ? (
-        <div className="rounded-[8px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="rounded-none border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {shareError}
         </div>
       ) : null}
 
       {isClaimingProject ? (
-        <div className="rounded-[8px] border border-neutral-200 bg-white px-4 py-3 text-sm text-[var(--muted)]">
+        <div className="rounded-none border border-neutral-200 bg-white px-4 py-3 text-sm text-[var(--muted)]">
           Saving this project to your account...
         </div>
       ) : null}
@@ -494,7 +494,7 @@ export function ProjectShareProvider({
             animation === "float" && "share-dock-float-enter"
           )}
         >
-          <div className="mx-auto max-w-7xl drop-shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
+          <div className="mx-auto max-w-7xl drop-shadow-[6px_6px_0_#000]">
             <SectionSurface className="bg-white/95 backdrop-blur-sm">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0 space-y-1">

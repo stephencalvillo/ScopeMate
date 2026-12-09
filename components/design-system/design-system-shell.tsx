@@ -38,7 +38,7 @@ export function DesignSystemShell({ children }: { children: React.ReactNode }) {
 
             return (
               <div key={category}>
-                <p className="mb-2 text-xs font-medium uppercase tracking-wide text-[var(--muted-foreground)]">
+                <p className="mb-2 text-xs font-bold text-[var(--muted-foreground)]">
                   {meta.label}
                 </p>
                 <ul className="space-y-1">
@@ -51,7 +51,7 @@ export function DesignSystemShell({ children }: { children: React.ReactNode }) {
                         <Link
                           href={href}
                           className={cn(
-                            "block rounded-[4px] px-3 py-2 text-sm transition-colors",
+                            "block rounded-none px-3 py-2 text-sm transition-colors",
                             isActive
                               ? "bg-neutral-900 text-white"
                               : "text-neutral-700 hover:bg-neutral-100"

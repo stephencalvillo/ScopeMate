@@ -462,12 +462,26 @@ function NewProjectConfirmSteps({
       id: "follow-up",
       title: "Follow-up questions",
       confirmStart: followUpStep.confirmStart,
+      confirmHidden: !followUpStep.allAnswered,
+      autoConfirm: followUpStep.autoAdvance,
       content: followUpStep.content,
     },
     {
       id: "photos",
       title: "Project photos",
-      confirmLabel: photos.length > 0 ? "Next" : "Skip",
+      confirmStart:
+        photos.length > 0
+          ? undefined
+          : ({ confirm }) => (
+              <button
+                type="button"
+                className="text-sm text-[var(--muted)] underline underline-offset-4 transition-colors hover:text-neutral-900"
+                onClick={confirm}
+              >
+                Skip photos
+              </button>
+            ),
+      confirmHidden: photos.length === 0,
       content: (
         <PhotoUploadSection
           projectId={project.id}

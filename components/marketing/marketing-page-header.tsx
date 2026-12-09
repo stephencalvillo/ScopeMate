@@ -36,7 +36,7 @@ export function MarketingPageHeader({
             {title}
           </h1>
           {subtitle ? (
-            <p className="text-base text-[var(--muted)]">{subtitle}</p>
+            <p className="text-base text-neutral-900">{subtitle}</p>
           ) : null}
         </div>
       </div>

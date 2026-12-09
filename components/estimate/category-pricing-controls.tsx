@@ -21,7 +21,7 @@ function SegmentedToggle<T extends string>({
   return (
     <div
       className={cn(
-        "inline-flex rounded-[4px] border border-[var(--border)] bg-white p-0.5",
+        "inline-flex rounded-none border border-[var(--border)] bg-white p-0.5",
         className
       )}
     >

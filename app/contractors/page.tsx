@@ -38,7 +38,7 @@ export default function ContractorsPage() {
             Homeowners don&apos;t know what to ask. Contractors don&apos;t know
             what&apos;s missing. ScopeBuddy bridges the gap.
           </p>
-          <p className="text-base text-[var(--muted)]">
+          <p className="text-base text-neutral-900">
             Join ScopeBuddy to receive better-prepared project scopes and spend
             more time on work that wins jobs.
           </p>

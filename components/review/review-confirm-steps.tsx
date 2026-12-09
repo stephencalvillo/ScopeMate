@@ -18,6 +18,10 @@ export type ReviewConfirmStepItem = {
   footer?: ReactNode;
   confirmStart?: ReviewConfirmStart;
   confirmLabel?: string;
+  /** Keeps the confirm button's space but hides it until the step is ready. */
+  confirmHidden?: boolean;
+  /** Confirms the step once, as if the user clicked Next, when it turns true while open. */
+  autoConfirm?: boolean;
   headerAction?: ReactNode;
 };
 
@@ -108,6 +112,7 @@ export function ReviewConfirmSteps({
   const completeFooterRef = useRef<HTMLDivElement | null>(null);
   const shouldScrollToCompleteRef = useRef(false);
   const didCompleteRef = useRef(false);
+  const autoConfirmedIdsRef = useRef<Set<string>>(new Set());
 
   const stepIds = steps.map((step) => step.id).join("|");
 
@@ -244,6 +249,25 @@ export function ReviewConfirmSteps({
     shouldScrollToCompleteRef.current = true;
   }
 
+  const autoConfirmId =
+    steps.find(
+      (step) =>
+        step.autoConfirm &&
+        step.id === openId &&
+        !confirmedIds.includes(step.id) &&
+        !autoConfirmedIdsRef.current.has(step.id)
+    )?.id ?? null;
+
+  useEffect(() => {
+    if (!autoConfirmId) {
+      return;
+    }
+
+    autoConfirmedIdsRef.current.add(autoConfirmId);
+    confirmStep(autoConfirmId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoConfirmId]);
+
   if (steps.length === 0) {
     return null;
   }
@@ -294,7 +318,7 @@ export function ReviewConfirmSteps({
                 className={cn(
                   "transition-[border-color,box-shadow] duration-200 ease-out",
                   canToggleCollapsed &&
-                    "hover:border-neutral-300 hover:shadow-[0_3px_12px_rgba(0,0,0,0.08)]"
+                    "hover:shadow-[4px_4px_0_0_#000]"
                 )}
               >
                 <div className="flex items-center gap-3 p-[var(--card-padding)]">
@@ -351,8 +375,11 @@ export function ReviewConfirmSteps({
                             "px-4",
                             step.confirmStart
                               ? "w-auto"
-                              : mobileFullWidthCtaClassName
+                              : mobileFullWidthCtaClassName,
+                            step.confirmHidden && "invisible"
                           )}
+                          aria-hidden={step.confirmHidden || undefined}
+                          disabled={step.confirmHidden}
                           onClick={() => confirmStep(step.id)}
                         >
                           {step.confirmLabel ?? confirmLabel}

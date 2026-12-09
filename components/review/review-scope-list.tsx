@@ -306,7 +306,7 @@ export function ReviewScopeList({
                                 )
                               }
                               className={cn(
-                                "rounded-full p-1.5 text-neutral-600 transition-opacity",
+                                "rounded-none p-1.5 text-neutral-600 transition-opacity",
                                 hoverRevealOnDesktopClassName,
                                 (showCommentForm || draft) && "opacity-100",
                                 "hover:bg-white/80 hover:text-neutral-900"
@@ -558,7 +558,7 @@ function CategoryAddForm({
   }
 
   return (
-    <div className="space-y-3 rounded-[8px] border border-[var(--border)] bg-white p-3">
+    <div className="space-y-3 rounded-none border border-[var(--border)] bg-white p-3">
       <Textarea
         value={description}
         onChange={(event) => setDescription(event.target.value)}
@@ -601,7 +601,7 @@ function ItemCommentForm({
   }
 
   return (
-    <div className="ml-6 space-y-3 rounded-[8px] border border-[var(--border)] bg-white p-3">
+    <div className="ml-6 space-y-3 rounded-none border border-[var(--border)] bg-white p-3">
       <Textarea
         value={comment}
         onChange={(event) => setComment(event.target.value)}
@@ -630,7 +630,7 @@ function FollowUpReplyPanel({
   const [message, setMessage] = useState("");
 
   return (
-    <div className="space-y-3 rounded-[8px] bg-neutral-50 p-3">
+    <div className="space-y-3 rounded-none bg-neutral-50 p-3">
       {suggestion.follow_ups?.map((entry) => (
         <div key={entry.id} className="text-sm">
           <p className="font-medium text-neutral-800">

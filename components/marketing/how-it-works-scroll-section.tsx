@@ -1,10 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { howItWorksIcons } from "@/components/marketing/how-it-works-icons";
 import { HowItWorksPreviewFrame } from "@/components/marketing/how-it-works-preview-backdrop";
 import { HowItWorksStepPreview } from "@/components/marketing/how-it-works-step-preview";
-import { FeatureCard } from "@/components/marketing/feature-card";
 import { cn } from "@/lib/utils";
 
 type HowItWorksStep = {
@@ -33,10 +38,7 @@ function getStepFromProgress(progress: number, stepCount: number) {
   }
 
   const slice = 1 / stepCount;
-  return Math.min(
-    stepCount - 1,
-    Math.floor((progress + slice / 2) / slice)
-  );
+  return Math.min(stepCount - 1, Math.floor((progress + slice / 2) / slice));
 }
 
 export function HowItWorksScrollSection({
@@ -54,6 +56,24 @@ export function HowItWorksScrollSection({
   const [isPinned, setIsPinned] = useState(false);
   const [centerOffset, setCenterOffset] = useState(0);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const activePreviewRef = useRef<HTMLDivElement>(null);
+  const [previewHeight, setPreviewHeight] = useState<number | null>(null);
+
+  // The preview frame follows the active step's natural height.
+  useLayoutEffect(() => {
+    const preview = activePreviewRef.current;
+    if (!preview) {
+      return;
+    }
+
+    const update = () => setPreviewHeight(preview.offsetHeight);
+    update();
+
+    const resizeObserver = new ResizeObserver(update);
+    resizeObserver.observe(preview);
+
+    return () => resizeObserver.disconnect();
+  }, [activeStep]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -76,7 +96,7 @@ export function HowItWorksScrollSection({
 
     return Math.max(
       0,
-      (sticky.clientHeight - content.offsetHeight) / 2 - PEEK_TOP_PADDING_PX
+      (sticky.clientHeight - content.offsetHeight) / 2 - PEEK_TOP_PADDING_PX,
     );
   }, []);
 
@@ -115,7 +135,7 @@ export function HowItWorksScrollSection({
     const rect = element.getBoundingClientRect();
     settleBaselineRef.current = Math.max(
       MARKETING_HEADER_HEIGHT_PX - rect.top,
-      0
+      0,
     );
   }, []);
 
@@ -128,7 +148,7 @@ export function HowItWorksScrollSection({
       isSettledRef.current = true;
       recordSettleBaseline();
     },
-    [recordSettleBaseline]
+    [recordSettleBaseline],
   );
 
   useEffect(() => {
@@ -139,7 +159,7 @@ export function HowItWorksScrollSection({
 
     let frameId = 0;
     const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
+      "(prefers-reduced-motion: reduce)",
     ).matches;
 
     function updateScrollState() {
@@ -185,11 +205,11 @@ export function HowItWorksScrollSection({
       if (nextPinned && isSettledRef.current) {
         const stepScrollRange = Math.max(
           scrollableDistance - settleBaselineRef.current,
-          1
+          1,
         );
         const scrolled = Math.min(
           Math.max(rawScrolled - settleBaselineRef.current, 0),
-          stepScrollRange
+          stepScrollRange,
         );
         const progress = scrolled / stepScrollRange;
         nextStep = getStepFromProgress(progress, steps.length);
@@ -217,6 +237,34 @@ export function HowItWorksScrollSection({
     };
   }, [recordSettleBaseline, steps.length]);
 
+  const scrollToStep = useCallback(
+    (index: number) => {
+      const element = containerRef.current;
+      if (!element) {
+        return;
+      }
+
+      const containerTop = element.getBoundingClientRect().top + window.scrollY;
+      const stickyViewportHeight =
+        window.innerHeight - MARKETING_HEADER_HEIGHT_PX;
+      const scrollableDistance = element.offsetHeight - stickyViewportHeight;
+      const baseline = isSettledRef.current ? settleBaselineRef.current : 0;
+      const range = Math.max(scrollableDistance - baseline, 1);
+      const progress = steps.length > 1 ? index / steps.length : 0;
+
+      window.scrollTo({
+        top:
+          containerTop -
+          MARKETING_HEADER_HEIGHT_PX +
+          baseline +
+          Math.ceil(progress * range) +
+          1,
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+      });
+    },
+    [prefersReducedMotion, steps.length],
+  );
+
   const wasPinnedRef = useRef(false);
 
   useEffect(() => {
@@ -228,7 +276,7 @@ export function HowItWorksScrollSection({
     }
 
     const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
+      "(prefers-reduced-motion: reduce)",
     ).matches;
 
     if (prefersReducedMotion || centerOffset === 0) {
@@ -249,28 +297,24 @@ export function HowItWorksScrollSection({
 
   return (
     <>
-      <section className="relative bg-[var(--accent)]/30 py-14 md:hidden">
-        <div
-          className="marketing-section-bottom-glow pointer-events-none absolute inset-0"
-          aria-hidden
-        />
-        <div className="relative z-10 mx-auto max-w-6xl px-[var(--page-padding-x)]">
-          <h2 className="mb-10 text-center font-display text-3xl tracking-tight text-neutral-900 text-balance">
+      <section className="relative bg-white md:hidden">
+        <div className="mx-auto max-w-6xl">
+          <h2 className="border-b border-[var(--blueprint-line)] px-[var(--page-padding-x)] py-10 text-center font-display text-3xl tracking-tight text-neutral-900 text-balance">
             {title}
           </h2>
-          <div className="space-y-8">
+          <ol className="divide-y divide-[var(--blueprint-line)]">
             {steps.map((step, index) => (
-              <div key={step.title} className="space-y-4">
-                <FeatureCard
-                  variant="plain"
-                  icon={howItWorksIcons[index]}
-                  title={step.title}
-                  description={step.description}
-                />
-                <HowItWorksStepPreview step={index} />
-              </div>
+              <li
+                key={step.title}
+                className="space-y-5 px-[var(--page-padding-x)] py-8"
+              >
+                <StepCellBody step={step} index={index} isActive />
+                <HowItWorksPreviewFrame fit>
+                  <HowItWorksStepPreview step={index} />
+                </HowItWorksPreviewFrame>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 
@@ -281,117 +325,102 @@ export function HowItWorksScrollSection({
         >
           <div
             ref={stickyRef}
-            className="sticky top-16 h-[calc(100dvh-4rem)] bg-[var(--accent)]/30"
+            className="sticky top-16 h-[calc(100dvh-4rem)] bg-white"
           >
             <div
-              className="marketing-section-bottom-glow pointer-events-none absolute inset-0"
-              aria-hidden
-            />
-            <div className="relative z-10 flex h-full flex-col justify-start pb-10 pt-8">
-              <div
-                ref={contentRef}
-                onTransitionEnd={handleCenterTransitionEnd}
-                className="mx-auto w-full max-w-6xl px-[var(--page-padding-x)] motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-in-out"
-                style={{
-                  transform: isPinned
-                    ? `translateY(${centerOffset}px)`
-                    : "translateY(0)",
-                }}
-              >
-                <h2 className="mb-12 shrink-0 text-center font-display text-3xl tracking-tight text-neutral-900">
+              ref={contentRef}
+              onTransitionEnd={handleCenterTransitionEnd}
+              className="mx-auto flex h-full w-full max-w-6xl flex-col motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-in-out"
+              style={{
+                transform: isPinned
+                  ? `translateY(${centerOffset}px)`
+                  : "translateY(0)",
+              }}
+            >
+              <div className="flex shrink-0 items-end justify-between gap-6 border-b border-[var(--blueprint-line)] px-10 pb-6 pt-10">
+                <h2 className="font-display text-3xl tracking-tight text-neutral-900">
                   {title}
                 </h2>
+                <p
+                  className="font-display text-sm tabular-nums text-[var(--muted)]"
+                  aria-hidden
+                >
+                  {String(activeStep + 1).padStart(2, "0")} /{" "}
+                  {String(steps.length).padStart(2, "0")}
+                </p>
+              </div>
 
-                <div className="mx-auto grid w-full max-w-5xl shrink-0 grid-cols-2 items-center gap-8 lg:gap-12">
-                  <div className="relative h-[24rem] overflow-hidden">
-                    <div
-                      className="absolute bottom-0 left-4 top-0 w-px bg-[var(--border)]"
-                      aria-hidden
-                    />
+              <div className="grid min-h-0 flex-1 grid-cols-2">
+                <ol className="flex min-h-0 flex-col border-r border-[var(--blueprint-line)]">
+                  {steps.map((step, index) => {
+                    const isActive = index === activeStep;
 
-                    {steps.map((step, index) => {
-                      const isActive = index === activeStep;
-                      const isPast = index < activeStep;
-                      const isFuture = index > activeStep;
-
-                      return (
-                        <div
-                          key={step.title}
+                    return (
+                      <li
+                        key={step.title}
+                        className="flex min-h-0 flex-1 border-b border-[var(--blueprint-line)] last:border-b-0"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => scrollToStep(index)}
+                          aria-current={isActive ? "step" : undefined}
                           className={cn(
-                            "absolute inset-0 flex items-center pl-10",
-                            prefersReducedMotion
-                              ? isActive
-                                ? "opacity-100"
-                                : "pointer-events-none opacity-0"
-                              : cn(
-                                  "motion-safe:transition-all motion-safe:duration-500 motion-safe:ease-out",
-                                  isActive &&
-                                    "z-10 translate-y-0 opacity-100",
-                                  isPast &&
-                                    "pointer-events-none -translate-y-full opacity-0",
-                                  isFuture &&
-                                    "pointer-events-none translate-y-full opacity-0"
-                                )
+                            "group relative flex w-full items-center px-10 py-5 text-left transition-colors duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)]",
+                            isActive
+                              ? "bg-neutral-50"
+                              : "hover:bg-neutral-50/60",
                           )}
-                          aria-hidden={!isActive}
                         >
-                          <div className="flex w-full min-w-0 items-start gap-3">
-                            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-foreground)]">
-                              {howItWorksIcons[index]}
-                            </span>
-                            <div className="min-w-0 flex-1 space-y-1.5 text-left">
-                              <h3 className="font-display text-xl tracking-tight text-neutral-900">
-                                {step.title}
-                              </h3>
-                              <p className="text-lg leading-relaxed text-[var(--muted)]">
-                                {step.description}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
+                          <span
+                            className={cn(
+                              "absolute inset-y-0 left-0 w-1.5 bg-neutral-900 transition-transform duration-300 ease-out origin-top",
+                              isActive ? "scale-y-100" : "scale-y-0",
+                            )}
+                            aria-hidden
+                          />
+                          <StepCellBody
+                            step={step}
+                            index={index}
+                            isActive={isActive}
+                          />
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
 
-                  <div className="relative h-[24rem] w-full">
-                    <HowItWorksPreviewFrame>
-                      <div className="relative h-full">
-                        {steps.map((_, index) => (
+                {/* The whole right cell is a light grid with the step's UI floating on it. */}
+                <div className="how-it-works-preview-backdrop flex min-h-0 items-center p-10 lg:p-14">
+                  <div className="w-full">
+                    <div
+                      className="relative motion-safe:transition-[height] motion-safe:duration-300 motion-safe:ease-out"
+                      style={
+                        previewHeight ? { height: previewHeight } : undefined
+                      }
+                    >
+                      {steps.map((_, index) => {
+                        const isActive = index === activeStep;
+
+                        return (
                           <div
                             key={index}
+                            ref={isActive ? activePreviewRef : undefined}
                             className={cn(
-                              "absolute inset-0 motion-safe:transition-opacity motion-safe:duration-300 motion-safe:ease-out",
-                              index === activeStep
-                                ? "opacity-100"
-                                : "pointer-events-none opacity-0"
+                              "inset-x-0 top-0 motion-safe:transition-opacity motion-safe:duration-300 motion-safe:ease-out",
+                              isActive
+                                ? "relative opacity-100"
+                                : "pointer-events-none absolute opacity-0",
                             )}
                           >
                             <HowItWorksStepPreview
                               step={index}
-                              isActive={index === activeStep}
+                              isActive={isActive}
                             />
                           </div>
-                        ))}
-                      </div>
-                    </HowItWorksPreviewFrame>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-
-                <div
-                  className="mx-auto mt-12 flex w-full max-w-5xl shrink-0 items-center justify-center gap-2"
-                  aria-hidden
-                >
-                  {steps.map((step, index) => (
-                    <div
-                      key={step.title}
-                      className={cn(
-                        "size-2 rounded-full transition-colors duration-300 ease-out",
-                        index <= activeStep
-                          ? "bg-neutral-900"
-                          : "bg-[var(--border)]"
-                      )}
-                    />
-                  ))}
                 </div>
               </div>
             </div>
@@ -399,5 +428,39 @@ export function HowItWorksScrollSection({
         </div>
       </section>
     </>
+  );
+}
+
+function StepCellBody({
+  step,
+  index,
+  isActive,
+}: {
+  step: HowItWorksStep;
+  index: number;
+  isActive: boolean;
+}) {
+  return (
+    <div className="flex w-full min-w-0 items-start gap-5">
+      <span
+        className={cn(
+          "w-8 shrink-0 pt-0.5 font-display text-sm tabular-nums transition-colors duration-300 ease-out",
+          isActive ? "font-bold text-neutral-900" : "text-[var(--muted)]",
+        )}
+      >
+        {String(index + 1).padStart(2, "0")}
+      </span>
+      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center bg-neutral-900 text-white">
+        {howItWorksIcons[index]}
+      </span>
+      <div className="min-w-0 flex-1 space-y-1.5">
+        <h3 className="font-display text-xl tracking-tight text-neutral-900">
+          {step.title}
+        </h3>
+        <p className="text-base leading-relaxed text-neutral-900">
+          {step.description}
+        </p>
+      </div>
+    </div>
   );
 }

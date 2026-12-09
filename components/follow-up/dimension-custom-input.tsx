@@ -35,7 +35,7 @@ export function DimensionCustomInput({
   }, [parsedLength, parsedWidth]);
 
   return (
-    <div className="space-y-3 rounded-[4px] border border-[var(--border)] bg-neutral-50 p-3">
+    <div className="space-y-3 rounded-none border border-[var(--border)] bg-neutral-50 p-3">
       <p className="text-sm text-neutral-900">
         Enter the length and width in feet. We&apos;ll calculate the square footage.
       </p>

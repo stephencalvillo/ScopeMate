@@ -79,7 +79,7 @@ function PhotoDropZone({
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         className={cn(
-          "flex w-full items-center justify-center rounded-[8px] border border-dashed text-center transition-colors",
+          "flex w-full items-center justify-center rounded-none border border-dashed text-center transition-colors",
           short
             ? "h-16 gap-3 px-4"
             : compact
@@ -138,7 +138,8 @@ export function PhotoUploadSection({
   previewApiBase?: string;
   onPhotosChange?: (photos: ProjectPhotoWithUrl[]) => void;
 }) {
-  const { getToken } = useAuth();
+  const { getToken, isLoaded, isSignedIn } = useAuth();
+  const tokenGetter = isSignedIn ? getToken : undefined;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [photos, setPhotos] = useState<ProjectPhotoWithUrl[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -163,12 +164,14 @@ export function PhotoUploadSection({
         return;
       }
 
-      const result = await fetchPhotos(projectId, getToken);
+      if (!isLoaded) return;
+
+      const result = await fetchPhotos(projectId, tokenGetter);
       setPhotos(result);
     } catch {
       setPhotos([]);
     }
-  }, [getToken, previewApiBase, projectId]);
+  }, [isLoaded, previewApiBase, projectId, tokenGetter]);
 
   useEffect(() => {
     loadPhotos();
@@ -207,7 +210,7 @@ export function PhotoUploadSection({
           continue;
         }
 
-        const photo = await uploadPhoto(projectId, file, getToken);
+        const photo = await uploadPhoto(projectId, file, tokenGetter);
         setPhotos((current) => [...current, photo]);
       }
     } catch (err) {
@@ -225,7 +228,7 @@ export function PhotoUploadSection({
 
     try {
       if (!previewApiBase && !photoId.startsWith("local-")) {
-        await deletePhoto(projectId, photoId, getToken);
+        await deletePhoto(projectId, photoId, tokenGetter);
       }
       const deletedIndex = photos.findIndex((photo) => photo.id === photoId);
       const nextPhotos = photos.filter((photo) => photo.id !== photoId);
@@ -260,7 +263,7 @@ export function PhotoUploadSection({
       disabled={uploading}
       onClick={openPhotoPicker}
       className={cn(
-        "flex h-14 w-full items-center gap-3 rounded-[8px] bg-neutral-100 px-4 text-left text-sm text-neutral-500 transition-colors hover:bg-neutral-200/80",
+        "flex h-14 w-full items-center gap-3 rounded-none bg-neutral-100 px-4 text-left text-sm text-neutral-500 transition-colors hover:bg-neutral-200/80",
         uploading && "cursor-wait opacity-70"
       )}
     >
@@ -301,7 +304,7 @@ export function PhotoUploadSection({
             <div
               key={photo.id}
               className={cn(
-                "group relative aspect-square overflow-hidden rounded-[8px]",
+                "group relative aspect-square overflow-hidden rounded-none",
                 isSidebar
                   ? "bg-neutral-100"
                   : "border border-[var(--border)] bg-white"
@@ -358,7 +361,7 @@ export function PhotoUploadSection({
                     setPendingDeleteId(photo.id);
                   }}
                   className={cn(
-                    "absolute right-2 top-2 rounded-full bg-white/90 p-1.5 text-neutral-700 shadow-sm transition-colors hover:bg-white hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400",
+                    "absolute right-2 top-2 rounded-none border border-black bg-white p-1.5 text-neutral-900 transition-colors hover:bg-white hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400",
                     isSidebar &&
                       "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
                   )}
@@ -391,7 +394,7 @@ export function PhotoUploadSection({
           type="button"
           onClick={openPhotoPicker}
           disabled={uploading}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 disabled:opacity-50"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-none text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 disabled:opacity-50"
           aria-label="Add photos"
         >
           <Plus className="h-4 w-4" aria-hidden />

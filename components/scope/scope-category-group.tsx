@@ -71,7 +71,7 @@ export function ScopeCategoryGroup({
   );
 
   const headerIconButtonClassName =
-    "shrink-0 rounded-[4px] p-1 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900";
+    "shrink-0 rounded-none p-1 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900";
 
   const chevronButton = (
     <button

@@ -35,7 +35,7 @@ export function AdminPanelChrome({
           }
         >
           <div className="min-w-0">
-            <p className="text-xs font-medium uppercase tracking-[0.2em] text-[var(--muted)]">
+            <p className="text-xs font-bold text-[var(--muted)]">
               ScopeBuddy Admin
             </p>
             <h1 className="font-display text-2xl tracking-tight text-neutral-900">
@@ -54,7 +54,7 @@ export function AdminPanelChrome({
             </Link>
             <Link
               href="/"
-              className="inline-flex h-9 items-center rounded-[var(--radius-control)] border border-[var(--border)] bg-white px-3 text-sm text-neutral-700 transition hover:bg-neutral-50"
+              className="inline-flex h-9 items-center rounded-none border border-[var(--border)] bg-white px-3 text-sm text-neutral-700 transition hover:bg-neutral-50"
             >
               View site
             </Link>

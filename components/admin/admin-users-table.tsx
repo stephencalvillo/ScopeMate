@@ -211,7 +211,7 @@ export function AdminUsersTable({
                     checked={allSelected}
                     onChange={(event) => toggleAll(event.target.checked)}
                     disabled={selectableUsers.length === 0}
-                    className="h-4 w-4 rounded border-[var(--border)] accent-neutral-900"
+                    className="h-4 w-4 rounded-none border-[var(--border)] accent-neutral-900"
                   />
                 </th>
                 <th className="px-3 py-3 font-medium">Name</th>
@@ -269,7 +269,7 @@ export function AdminUsersTable({
                             (event.nativeEvent as MouseEvent).shiftKey
                           )
                         }
-                        className="h-4 w-4 rounded border-[var(--border)] accent-neutral-900 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="h-4 w-4 rounded-none border-[var(--border)] accent-neutral-900 disabled:cursor-not-allowed disabled:opacity-40"
                       />
                     </td>
                     <td className="px-3 py-3 text-neutral-900">
@@ -317,7 +317,7 @@ export function AdminUsersTable({
 
       {selectedIds.length > 0 ? (
         <div className="fixed inset-x-0 bottom-0 z-50 flex justify-center px-[var(--page-padding-x)] pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <div className="flex w-full max-w-3xl flex-wrap items-center justify-between gap-4 rounded-[8px] border border-neutral-800 bg-neutral-900 px-4 py-3 text-white shadow-lg">
+          <div className="flex w-full max-w-3xl flex-wrap items-center justify-between gap-4 rounded-none border border-neutral-800 bg-neutral-900 px-4 py-3 text-white shadow-[4px_4px_0_0_#000]">
             <p className="text-sm">
               {selectedIds.length}{" "}
               {selectedIds.length === 1 ? "user" : "users"} selected
@@ -355,7 +355,7 @@ export function AdminUsersTable({
             </DialogDescription>
           </DialogHeader>
 
-          <ul className="max-h-48 space-y-2 overflow-y-auto rounded-[8px] border border-[var(--border)] p-3 text-sm">
+          <ul className="max-h-48 space-y-2 overflow-y-auto rounded-none border border-[var(--border)] p-3 text-sm">
             {selectedUsers.map((user) => (
               <li key={user.id} className="text-neutral-700">
                 <span className="font-medium text-neutral-900">

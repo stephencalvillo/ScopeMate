@@ -49,7 +49,7 @@ export function ContractorPortfolioTabNav({
             >
               <span>{tab.label}</span>
               {count > 0 ? (
-                <span className="ml-2 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-neutral-100 px-1.5 py-0.5 text-xs text-neutral-700">
+                <span className="ml-2 inline-flex min-w-[1.25rem] items-center justify-center rounded-none bg-neutral-100 px-1.5 py-0.5 text-xs text-neutral-700">
                   {count}
                 </span>
               ) : null}

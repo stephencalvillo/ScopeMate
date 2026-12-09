@@ -102,7 +102,7 @@ export function ContractorBidHistorySection({
             size="sm"
             variant={filter === entry.id ? "secondary" : "ghost"}
             className={cn(
-              "h-8 rounded-full px-3 text-xs",
+              "h-8 rounded-none px-3 text-xs",
               filter === entry.id && "bg-neutral-900 text-white hover:bg-neutral-800"
             )}
             onClick={() => setFilter(entry.id)}

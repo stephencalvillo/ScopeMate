@@ -33,12 +33,17 @@ export function FollowUpQuestionCard({
   projectType,
   question,
   onUpdated,
+  onSaveFailed,
   showSkip = true,
 }: {
   projectId: string;
   projectType?: string;
   question: FollowUpQuestion;
-  onUpdated: (question: FollowUpQuestion) => void;
+  onUpdated: (
+    question: FollowUpQuestion,
+    options?: { optimistic?: boolean }
+  ) => void;
+  onSaveFailed: (original: FollowUpQuestion, message: string) => void;
   showSkip?: boolean;
 }) {
   const [textAnswer, setTextAnswer] = useState(question.answer ?? "");
@@ -68,22 +73,33 @@ export function FollowUpQuestionCard({
   }, [question.choices, question.question_type, question.category, question.question]);
 
   async function saveAnswer(answer: string) {
+    const original = question;
     setSaving(true);
     setError(null);
+    setShowOtherInput(false);
+    setShowCustomDimensions(false);
+    onUpdated(
+      {
+        ...question,
+        answer,
+        skipped: false,
+        answered_at: new Date().toISOString(),
+      },
+      { optimistic: true }
+    );
+
     try {
       const result = await answerFollowUpQuestion(projectId, question.id, {
         answer,
       });
-      setPendingChoice(null);
-      setShowOtherInput(false);
-      setShowCustomDimensions(false);
       onUpdated(result.question);
     } catch (err) {
-      setPendingChoice(null);
-      setError(
+      onSaveFailed(
+        original,
         err instanceof Error ? err.message : "Could not save your answer."
       );
     } finally {
+      setPendingChoice(null);
       setSaving(false);
     }
   }
@@ -152,7 +168,7 @@ export function FollowUpQuestionCard({
                   type="button"
                   disabled={saving}
                   onClick={skip}
-                  className="ml-auto shrink-0 text-sm text-neutral-600 hover:text-neutral-900 disabled:opacity-50"
+                  className="ml-auto shrink-0 text-sm text-neutral-900 underline-offset-4 hover:underline disabled:opacity-50"
                 >
                   Skip for now
                 </button>
@@ -187,7 +203,7 @@ export function FollowUpQuestionCard({
                   type="button"
                   disabled={saving}
                   onClick={skip}
-                  className="ml-auto shrink-0 text-sm text-neutral-600 hover:text-neutral-900 disabled:opacity-50"
+                  className="ml-auto shrink-0 text-sm text-neutral-900 underline-offset-4 hover:underline disabled:opacity-50"
                 >
                   Skip for now
                 </button>
@@ -215,7 +231,7 @@ export function FollowUpQuestionCard({
                   type="button"
                   disabled={saving}
                   onClick={skip}
-                  className="ml-auto shrink-0 text-sm text-neutral-600 hover:text-neutral-900 disabled:opacity-50"
+                  className="ml-auto shrink-0 text-sm text-neutral-900 underline-offset-4 hover:underline disabled:opacity-50"
                 >
                   Skip for now
                 </button>

@@ -22,7 +22,7 @@ function FeatureCardContent({
         </span>
       ) : null}
       <h3 className="font-display text-lg text-neutral-900">{title}</h3>
-      <p className="text-base leading-relaxed text-[var(--muted)]">
+      <p className="text-base leading-relaxed text-neutral-900">
         {description}
       </p>
     </>
@@ -46,7 +46,7 @@ export function FeatureCard({
         ) : null}
         <div className="min-w-0 flex-1 space-y-1.5">
           <h3 className="font-display text-lg text-neutral-900">{title}</h3>
-          <p className="text-lg leading-relaxed text-[var(--muted)]">
+          <p className="text-lg leading-relaxed text-neutral-900">
             {description}
           </p>
         </div>

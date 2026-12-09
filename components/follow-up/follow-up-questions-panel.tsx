@@ -7,6 +7,7 @@ import { FollowUpQuestionCard } from "@/components/follow-up/follow-up-question-
 import { FollowUpScopeAddedConfirmation } from "@/components/follow-up/follow-up-scope-added-confirmation";
 import { PageSection, SectionSurface } from "@/components/layout/page-section";
 import { Button } from "@/components/ui/button";
+import { allFollowUpQuestionsAnswered } from "@/lib/follow-up/answered";
 import { dedupeFollowUpQuestionsForDisplay } from "@/lib/follow-up/dedupe-questions";
 import {
   fetchFollowUpQuestions,
@@ -14,8 +15,8 @@ import {
 } from "@/lib/phase2/client";
 import type { FollowUpQuestion } from "@/types";
 
-const SCOPE_ADDED_VISIBLE_MS = 1500;
-const SCOPE_ADDED_EXIT_MS = 250;
+const SCOPE_ADDED_VISIBLE_MS = 450;
+const SCOPE_ADDED_EXIT_MS = 150;
 
 function isUnanswered(question: FollowUpQuestion) {
   return question.answer === null || question.answer === "";
@@ -51,7 +52,13 @@ type FollowUpQuestionsState = {
   canGoNext: boolean;
   showScopeAdded: boolean;
   scopeAddedExiting: boolean;
-  handleUpdated: (updated: FollowUpQuestion) => void;
+  saveError: string | null;
+  answeredLastInSession: boolean;
+  handleUpdated: (
+    updated: FollowUpQuestion,
+    options?: { optimistic?: boolean }
+  ) => void;
+  handleSaveFailed: (original: FollowUpQuestion, message: string) => void;
 };
 
 function useFollowUpQuestions(
@@ -66,6 +73,8 @@ function useFollowUpQuestions(
   const [initialized, setInitialized] = useState(false);
   const [showScopeAdded, setShowScopeAdded] = useState(false);
   const [scopeAddedExiting, setScopeAddedExiting] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [answeredLastInSession, setAnsweredLastInSession] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -135,7 +144,12 @@ function useFollowUpQuestions(
     };
   }, [showScopeAdded, questions.length]);
 
-  function handleUpdated(updated: FollowUpQuestion) {
+  function handleUpdated(
+    updated: FollowUpQuestion,
+    { optimistic = false }: { optimistic?: boolean } = {}
+  ) {
+    if (optimistic) setSaveError(null);
+
     setQuestions((current) => {
       const previous = current.find((q) => q.id === updated.id);
       const next = toDisplayQuestions(
@@ -151,12 +165,32 @@ function useFollowUpQuestions(
         } else if (activeIndex < next.length - 1) {
           setActiveIndex(activeIndex + 1);
         }
+
+        if (hasAnswer && allFollowUpQuestionsAnswered(next)) {
+          setAnsweredLastInSession(true);
+        }
       }
 
       return next;
     });
 
-    router.refresh();
+    if (!optimistic) router.refresh();
+  }
+
+  function handleSaveFailed(original: FollowUpQuestion, message: string) {
+    setShowScopeAdded(false);
+    setScopeAddedExiting(false);
+    setAnsweredLastInSession(false);
+    setSaveError(message);
+    setQuestions((current) => {
+      const next = toDisplayQuestions(
+        current.map((q) => (q.id === original.id ? original : q)),
+        reopenSkipped
+      );
+      const index = next.findIndex((q) => q.id === original.id);
+      if (index >= 0) setActiveIndex(index);
+      return next;
+    });
   }
 
   const pendingCount = questions.filter(isPending).length;
@@ -177,7 +211,10 @@ function useFollowUpQuestions(
     canGoNext,
     showScopeAdded,
     scopeAddedExiting,
+    saveError,
+    answeredLastInSession,
     handleUpdated,
+    handleSaveFailed,
   };
 }
 
@@ -258,7 +295,9 @@ function FollowUpQuestionsBody({
     activeQuestion,
     showScopeAdded,
     scopeAddedExiting,
+    saveError,
     handleUpdated,
+    handleSaveFailed,
   } = followUp;
 
   if (loading) {
@@ -305,8 +344,13 @@ function FollowUpQuestionsBody({
           projectType={projectType}
           question={activeQuestion}
           onUpdated={handleUpdated}
+          onSaveFailed={handleSaveFailed}
           showSkip={showSkip}
         />
+      ) : null}
+
+      {saveError && !showScopeAdded ? (
+        <p className="mt-2 text-sm text-red-600">{saveError}</p>
       ) : null}
 
       {showMobileCount && !allDone && !showScopeAdded ? (
@@ -370,6 +414,12 @@ export function useFollowUpConfirmStep(
     answeredQuestions: followUp.questions.filter(
       (question) => !question.skipped && Boolean(question.answer)
     ),
+    allAnswered:
+      !followUp.loading && allFollowUpQuestionsAnswered(followUp.questions),
+    autoAdvance:
+      followUp.answeredLastInSession &&
+      !followUp.showScopeAdded &&
+      allFollowUpQuestionsAnswered(followUp.questions),
   };
 }
 

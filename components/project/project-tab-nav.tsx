@@ -61,7 +61,7 @@ export function ProjectTabNav({
             {count > 0 ? (
               <span
                 className={cn(
-                  "ml-2 inline-flex min-w-[1.25rem] items-center justify-center rounded-full px-1.5 py-0.5 text-xs",
+                  "ml-2 inline-flex min-w-[1.25rem] items-center justify-center rounded-none px-1.5 py-0.5 text-xs",
                   tab.id === "needs-attention"
                     ? "bg-amber-100 text-amber-900"
                     : "bg-neutral-100 text-neutral-700"

@@ -11,9 +11,9 @@ export default function HomeownerSignupPage() {
         className="pb-4 pt-16 md:pb-4 md:pt-20"
       />
 
-      <div className="mx-auto max-w-2xl px-[var(--page-padding-x)] pb-16 md:pb-20">
+      <section className="mx-auto max-w-2xl px-[var(--page-padding-x)] pb-16 pt-10 md:pb-20">
         <GetStartedSignup />
-      </div>
+      </section>
     </MarketingShell>
   );
 }

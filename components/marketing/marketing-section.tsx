@@ -56,7 +56,7 @@ export function MarketingSection({
             {description ? (
               <p
                 className={cn(
-                  "text-base text-[var(--muted)]",
+                  "text-base text-neutral-900",
                   centered && "mx-auto max-w-2xl"
                 )}
               >

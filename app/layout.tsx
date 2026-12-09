@@ -1,19 +1,14 @@
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
-import { DM_Sans, Lexend } from "next/font/google";
+import { Manrope } from "next/font/google";
 import { Toaster } from "sonner";
 import { getClerkAppearance } from "@/lib/clerk/appearance";
 import { clerkLocalization } from "@/lib/clerk/localization";
 import "./globals.css";
 
-const dmSans = DM_Sans({
+const manrope = Manrope({
   subsets: ["latin"],
-  variable: "--font-dm-sans",
-});
-
-const lexend = Lexend({
-  subsets: ["latin"],
-  variable: "--font-lexend",
+  variable: "--font-manrope",
 });
 
 const appUrl = (() => {
@@ -58,10 +53,7 @@ export default function RootLayout({
       localization={clerkLocalization}
       afterSignOutUrl="/"
     >
-      <html
-        lang="en"
-        className={`${dmSans.variable} ${lexend.variable}`}
-      >
+      <html lang="en" className={manrope.variable}>
         <body className="min-h-screen bg-[var(--background)] text-[var(--foreground)] antialiased">
           {children}
           <Toaster position="top-right" richColors />

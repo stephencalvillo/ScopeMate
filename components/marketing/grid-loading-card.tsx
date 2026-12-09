@@ -13,7 +13,7 @@ export function GridLoadingCard({
   stepIndex?: number;
 }) {
   return (
-    <div className="relative min-h-[22rem] overflow-hidden rounded-[8px] border border-[var(--border)] bg-[var(--background)]">
+    <div className="relative min-h-[22rem] overflow-hidden rounded-none border border-[var(--border)] bg-[var(--background)]">
       <GridBackground />
       <div className="relative z-10 flex min-h-[22rem] flex-col items-center justify-center px-8 py-16 text-center">
         <Loader2
@@ -24,7 +24,7 @@ export function GridLoadingCard({
           {title}
         </p>
         {helperText ? (
-          <p className="mt-3 max-w-md text-sm text-[var(--muted)]">{helperText}</p>
+          <p className="mt-3 max-w-md text-sm text-neutral-900">{helperText}</p>
         ) : null}
         {steps && steps.length > 0 ? (
           <div className="mt-8 flex gap-2" aria-hidden>

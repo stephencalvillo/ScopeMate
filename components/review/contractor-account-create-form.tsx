@@ -303,7 +303,7 @@ export function ContractorAccountCreateForm({
               <div className="absolute inset-0 flex items-center" aria-hidden>
                 <span className="w-full border-t border-[var(--border)]" />
               </div>
-              <div className="relative flex justify-center text-xs uppercase tracking-wide">
+              <div className="relative flex justify-center text-xs font-bold">
                 <span className="bg-white px-2 text-[var(--muted)]">or</span>
               </div>
             </div>

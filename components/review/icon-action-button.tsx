@@ -28,7 +28,7 @@ export function IconActionButton({
         disabled={isDisabled}
         onClick={onClick}
         className={cn(
-          "rounded-full p-1.5 text-neutral-600 transition-colors",
+          "rounded-none p-1.5 text-neutral-600 transition-colors",
           hoverRevealOnDesktopClassName,
           "hover:bg-white hover:text-neutral-900",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-1",
@@ -45,7 +45,7 @@ export function IconActionButton({
         role="tooltip"
         className={cn(
           "pointer-events-none absolute bottom-[calc(100%+6px)] left-1/2 z-20 -translate-x-1/2 whitespace-nowrap",
-          "rounded-[6px] bg-neutral-900 px-2 py-1 text-xs font-medium text-white shadow-sm",
+          "rounded-none bg-neutral-900 px-2 py-1 text-xs font-medium text-white shadow-sm",
           "opacity-0 transition-opacity duration-150",
           "group-hover/icon:opacity-100 group-focus-within/icon:opacity-100"
         )}
