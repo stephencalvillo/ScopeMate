@@ -6,7 +6,7 @@ type FeatureCardProps = {
   description: string;
   icon?: React.ReactNode;
   className?: string;
-  variant?: "card" | "plain";
+  variant?: "card" | "plain" | "cell";
 };
 
 function FeatureCardContent({
@@ -50,6 +50,14 @@ export function FeatureCard({
             {description}
           </p>
         </div>
+      </div>
+    );
+  }
+
+  if (variant === "cell") {
+    return (
+      <div className={cn("h-full space-y-3 bg-white p-6 md:p-8", className)}>
+        <FeatureCardContent title={title} description={description} icon={icon} />
       </div>
     );
   }

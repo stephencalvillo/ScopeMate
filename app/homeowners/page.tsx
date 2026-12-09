@@ -21,13 +21,17 @@ export default function HomeownersPage() {
         }}
       />
 
-      <MarketingSection title="How ScopeBuddy helps homeowners">
-        <div className="grid gap-6 sm:grid-cols-2">
+      <MarketingSection
+        title="How ScopeBuddy helps homeowners"
+        className="pb-0 md:pb-0"
+      >
+        <div className="-mx-[var(--page-padding-x)] grid gap-px border-t border-[var(--blueprint-line)] bg-[var(--blueprint-line)] sm:grid-cols-2">
           {homeowners.benefits.map((benefit) => (
             <FeatureCard
               key={benefit.title}
               title={benefit.title}
               description={benefit.description}
+              variant="cell"
             />
           ))}
         </div>

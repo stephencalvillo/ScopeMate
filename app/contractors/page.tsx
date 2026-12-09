@@ -20,13 +20,17 @@ export default function ContractorsPage() {
         }}
       />
 
-      <MarketingSection title="Built for contractors who value clarity">
-        <div className="grid gap-6 sm:grid-cols-2">
+      <MarketingSection
+        title="Built for contractors who value clarity"
+        className="pb-0 md:pb-0"
+      >
+        <div className="-mx-[var(--page-padding-x)] grid gap-px border-t border-[var(--blueprint-line)] bg-[var(--blueprint-line)] sm:grid-cols-2">
           {contractors.benefits.map((benefit) => (
             <FeatureCard
               key={benefit.title}
               title={benefit.title}
               description={benefit.description}
+              variant="cell"
             />
           ))}
         </div>
