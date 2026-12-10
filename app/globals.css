@@ -548,3 +548,42 @@ body {
   -webkit-mask-image: linear-gradient(to bottom, black 0%, rgb(0 0 0 / 0.55) 45%, transparent 92%);
   mask-image: linear-gradient(to bottom, black 0%, rgb(0 0 0 / 0.55) 45%, transparent 92%);
 }
+
+/* Scope generation loader: wireframe scope list drawn line by line. */
+.scope-wire {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: scope-wire-draw 0.6s ease-out var(--wire-delay, 0s) forwards;
+}
+
+.scope-wire-cycle {
+  animation: scope-wire-fade 6.2s linear forwards;
+}
+
+@keyframes scope-wire-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes scope-wire-fade {
+  0%,
+  88% {
+    opacity: 1;
+  }
+  96%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scope-wire {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+
+  .scope-wire-cycle {
+    animation: none;
+  }
+}

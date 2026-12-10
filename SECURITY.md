@@ -29,7 +29,7 @@
   - **Why:** `scripts/migrate-dev-to-prod.mjs` ran in its "same database" mode. It remapped user IDs to production Clerk IDs in the one Supabase project (`ScopeMateMVP`).
   - Since then, local dev (Clerk development keys) has been reading and writing production data. Signing in locally with an existing email also fails with "An account with this email already exists", because the stored ID is now the production one.
 - **Done:** a separate Supabase project, `ScopeMate-dev` (`uyjyvvvwxetoigyanunj`), now holds development data. All 21 migrations are applied and the private `project-photos` bucket is created. `.env.local` points at it, and the previous production values are saved in `.env.local.prod-db.bak` (git-ignored). Production keeps `ScopeMateMVP`.
-- **Schema drift found:** production has no `contractor_rate_items` table, so migration `014` was never applied there. Apply it before relying on saved contractor rates in production.
+- **Schema drift fixed:** production had no `contractor_rate_items` table because migration `014` was never applied there. It was applied on 2026-12-10, with RLS enabled, and production's columns now match `ScopeMate-dev`.
 
 ## Share Links
 

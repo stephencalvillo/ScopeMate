@@ -3,6 +3,7 @@
 import { useAuth } from "@clerk/nextjs";
 import { useEffect, useRef, useState } from "react";
 import { GridLoadingCard } from "@/components/marketing/grid-loading-card";
+import { ScopeWireframeDrawing } from "@/components/scope/scope-wireframe-drawing";
 import {
   generateScopeClient,
   sleep,
@@ -113,6 +114,9 @@ export function ScopeGeneratingLoader({
       helperText={helperText}
       steps={steps}
       stepIndex={stepIndex}
+      visual={
+        <ScopeWireframeDrawing className="mb-8 w-full max-w-sm text-neutral-900" />
+      }
     />
   );
 }

@@ -6,20 +6,25 @@ export function GridLoadingCard({
   helperText,
   steps,
   stepIndex = 0,
+  visual,
 }: {
   title: string;
   helperText?: string;
   steps?: readonly string[];
   stepIndex?: number;
+  /** Replaces the default spinner above the title. */
+  visual?: React.ReactNode;
 }) {
   return (
     <div className="relative min-h-[22rem] overflow-hidden rounded-none border border-[var(--border)] bg-[var(--background)]">
       <GridBackground />
       <div className="relative z-10 flex min-h-[22rem] flex-col items-center justify-center px-8 py-16 text-center">
-        <Loader2
-          className="mb-6 h-10 w-10 animate-spin text-neutral-900"
-          aria-hidden
-        />
+        {visual ?? (
+          <Loader2
+            className="mb-6 h-10 w-10 animate-spin text-neutral-900"
+            aria-hidden
+          />
+        )}
         <p className="font-display text-2xl tracking-tight text-balance text-neutral-900">
           {title}
         </p>
