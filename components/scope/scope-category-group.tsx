@@ -62,7 +62,7 @@ export function ScopeCategoryGroup({
     <div className="flex min-w-0 items-center gap-2">
       <ScopeCategoryLabel
         category={category}
-        labelClassName="font-display text-base text-neutral-900"
+        labelClassName="font-display text-base font-semibold text-neutral-900"
       />
       <span className="text-base tabular-nums text-[var(--muted)]">
         {itemCount}

@@ -39,7 +39,7 @@ function ReviewEstimateColumns({
 }) {
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-8 xl:grid-cols-[minmax(0,1fr)_19rem] xl:gap-10">
-      <aside className="mb-6 min-w-0 lg:order-2 lg:mb-0 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
+      <aside className="mb-6 min-w-0 lg:order-2 lg:mb-0 lg:sticky lg:top-[5.5rem] lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
         {rail}
       </aside>
       <div className={cn("min-w-0 lg:order-1", className)}>{children}</div>

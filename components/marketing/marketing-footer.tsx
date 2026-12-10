@@ -100,7 +100,7 @@ export function MarketingFooter() {
         <Link
           href="/"
           aria-label="ScopeBuddy home"
-          className="blueprint-footer-wordmark mt-auto block w-full translate-y-[15%] px-[var(--page-padding-x)] md:px-0"
+          className="blueprint-footer-wordmark mt-auto block w-full translate-y-[18%] px-[var(--page-padding-x)] md:px-0"
         >
           <ScopeBuddyLogoDraw
             fullWidth

@@ -113,7 +113,12 @@ function scrollToSettled(node: HTMLElement | null) {
   const startTime = performance.now();
 
   function targetY() {
-    const top = node!.getBoundingClientRect().top + window.scrollY;
+    const stickyHeader = document.querySelector<HTMLElement>(
+      "[data-sticky-header]"
+    );
+    const headerOffset = stickyHeader?.getBoundingClientRect().height ?? 0;
+    const top =
+      node!.getBoundingClientRect().top + window.scrollY - headerOffset;
     const maxY = document.documentElement.scrollHeight - window.innerHeight;
     return Math.max(0, Math.min(top - STEP_SCROLL_OFFSET, maxY));
   }
@@ -331,7 +336,7 @@ export function ReviewConfirmSteps({
               ref={(node) => {
                 cardRefs.current[step.id] = node;
               }}
-              className="scroll-mt-4"
+              className="scroll-mt-24"
             >
               <Card
                 className={cn(
@@ -414,7 +419,7 @@ export function ReviewConfirmSteps({
       </div>
 
       {allConfirmed && completeFooter ? (
-        <div ref={completeFooterRef} className="scroll-mt-4">
+        <div ref={completeFooterRef} className="scroll-mt-24">
           {completeFooter}
         </div>
       ) : null}
