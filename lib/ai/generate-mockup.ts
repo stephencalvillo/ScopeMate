@@ -1,7 +1,9 @@
 import OpenAI, { toFile } from "openai";
 
-const MODEL = process.env.OPENAI_IMAGE_MODEL ?? "gpt-image-1.5";
-const FALLBACK_MODEL = "gpt-image-1";
+// gpt-image-1 and gpt-image-1.5 were retired by OpenAI; requests for them now
+// fail with "model does not exist".
+const MODEL = process.env.OPENAI_IMAGE_MODEL ?? "gpt-image-2";
+const FALLBACK_MODEL = "gpt-image-2";
 
 export type MockupSourceImage = {
   bytes: Buffer;
@@ -55,7 +57,6 @@ async function editSpacePhoto(
     model,
     image: files,
     prompt: buildPrompt(input.description, input.inspiration.length),
-    input_fidelity: "high",
     quality: "medium",
     output_format: "jpeg",
     output_compression: 82,
@@ -86,6 +87,10 @@ export async function generateSpaceMockup(input: {
     return { bytes, mimeType: "image/jpeg" };
   } catch (error) {
     if (MODEL !== FALLBACK_MODEL && isModelError(error)) {
+      console.error(
+        `Mock-up model ${MODEL} failed, retrying with ${FALLBACK_MODEL}:`,
+        error instanceof Error ? error.message : error
+      );
       const bytes = await editSpacePhoto(openai, FALLBACK_MODEL, input);
       return { bytes, mimeType: "image/jpeg" };
     }
