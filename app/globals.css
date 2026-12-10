@@ -513,11 +513,6 @@ body {
   );
 }
 
-/* Wordmark fades from solid at the top to nothing at the bottom edge. */
-.blueprint-footer-wordmark {
-  -webkit-mask-image: linear-gradient(to bottom, black 0%, rgb(0 0 0 / 0.55) 45%, transparent 92%);
-  mask-image: linear-gradient(to bottom, black 0%, rgb(0 0 0 / 0.55) 45%, transparent 92%);
-}
 
 /* Scope generation loader: wireframe scope list drawn line by line. */
 .scope-wire {

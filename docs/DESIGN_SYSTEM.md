@@ -66,7 +66,7 @@ Grey stays only where it carries meaning: placeholders, done/not-started progres
 
 ## Footer
 
-The footer is black, with a fading white grid and the large ScopeBuddy wordmark drawn in white. The wordmark is pushed slightly past the bottom edge (`translate-y-[18%]`) so no gap shows beneath the letters, and the grid fades out before it reaches the logo.
+The footer is black, with a fading white grid and the large ScopeBuddy wordmark drawn in solid white (no fade). The wordmark is pushed slightly past the bottom edge (`translate-y-[18%]`) so no gap shows beneath the letters, and the grid fades out before it reaches the logo.
 
 ## Cleanup
 
