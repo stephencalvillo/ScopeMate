@@ -556,24 +556,19 @@ body {
   animation: scope-wire-draw 0.6s ease-out var(--wire-delay, 0s) forwards;
 }
 
-.scope-wire-cycle {
-  animation: scope-wire-fade 6.2s linear forwards;
+.scope-wire-space {
+  perspective: 900px;
+}
+
+/* A flat drawing sheet tilted back and turned, like a plan laid out in space. */
+.scope-wire-sheet {
+  transform: rotateX(52deg) rotateZ(-28deg);
+  transform-origin: 50% 50%;
 }
 
 @keyframes scope-wire-draw {
   to {
     stroke-dashoffset: 0;
-  }
-}
-
-@keyframes scope-wire-fade {
-  0%,
-  88% {
-    opacity: 1;
-  }
-  96%,
-  100% {
-    opacity: 0;
   }
 }
 
@@ -583,7 +578,4 @@ body {
     animation: none;
   }
 
-  .scope-wire-cycle {
-    animation: none;
-  }
 }

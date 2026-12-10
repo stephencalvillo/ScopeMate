@@ -1,6 +1,4 @@
-"use client";
-
-import { useEffect, useState, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 
 type WireCategory = {
   y: number;
@@ -10,7 +8,8 @@ type WireCategory = {
 
 /**
  * Wireframe outlines of the scope list (category boxes, icon, title, count and
- * item rows), drawn line by line on a loop while the scope is generated.
+ * item rows), drawn line by line once while the scope is generated. The sheet is
+ * tilted in 3D so it reads as a drawing laid out in space.
  */
 const CATEGORIES: WireCategory[] = [
   { y: 1, titleWidth: 72, rows: [196, 148] },
@@ -21,30 +20,21 @@ const CATEGORIES: WireCategory[] = [
 const ROW_GAP = 18;
 const HEADER_HEIGHT = 34;
 const STEP_SECONDS = 0.12;
-/** Full loop: draw every line, hold the finished list, fade, then redraw. */
-const CYCLE_MS = 6200;
 
 function boxHeight(category: WireCategory) {
   return HEADER_HEIGHT + category.rows.length * ROW_GAP + 10;
 }
 
 export function ScopeWireframeDrawing({ className }: { className?: string }) {
-  const [cycle, setCycle] = useState(0);
-
-  useEffect(() => {
-    const id = window.setInterval(() => setCycle((current) => current + 1), CYCLE_MS);
-    return () => window.clearInterval(id);
-  }, []);
-
   let order = 0;
   const delay = () =>
     ({ "--wire-delay": `${(order++ * STEP_SECONDS).toFixed(2)}s` }) as CSSProperties;
 
   return (
+    <div className={`scope-wire-space ${className ?? ""}`}>
     <svg
-      key={cycle}
       viewBox="0 0 360 268"
-      className={`scope-wire-cycle ${className ?? ""}`}
+      className="scope-wire-sheet block w-full"
       fill="none"
       stroke="currentColor"
       strokeWidth={1.25}
@@ -129,5 +119,6 @@ export function ScopeWireframeDrawing({ className }: { className?: string }) {
         );
       })}
     </svg>
+    </div>
   );
 }
