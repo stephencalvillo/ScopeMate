@@ -93,7 +93,7 @@ export function HomeownerDescribeForm({
 
       <TimelineStartChoices value={targetStart} onChange={setTargetStart} />
 
-      <div className="space-y-2">
+      <div className="flex flex-col gap-1">
         <Label htmlFor="zip">ZIP code</Label>
         <Input
           id="zip"

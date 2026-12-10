@@ -92,7 +92,7 @@ export function ContractorClientProjectForm({
         label="When does your client want to start?"
       />
 
-      <div className="space-y-2">
+      <div className="flex flex-col gap-1">
         <Label htmlFor="client_zip">Client ZIP code</Label>
         <Input
           id="client_zip"
