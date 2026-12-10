@@ -4,7 +4,14 @@ import { Button } from "@/components/ui/button";
 import { SectionSurface } from "@/components/layout/page-section";
 import type { Project } from "@/types";
 
-export function ProjectList({ projects }: { projects: Project[] }) {
+export function ProjectList({
+  projects,
+  coverPhotos = {},
+}: {
+  projects: Project[];
+  /** Photo URLs keyed by project id, shown across the top of each card. */
+  coverPhotos?: Record<string, string[]>;
+}) {
   if (projects.length === 0) {
     return (
       <SectionSurface className="space-y-2">
@@ -23,7 +30,11 @@ export function ProjectList({ projects }: { projects: Project[] }) {
   return (
     <div className="grid gap-5 md:grid-cols-2">
       {projects.map((project) => (
-        <ProjectCard key={project.id} project={project} />
+        <ProjectCard
+          key={project.id}
+          project={project}
+          photoUrls={coverPhotos[project.id]}
+        />
       ))}
     </div>
   );

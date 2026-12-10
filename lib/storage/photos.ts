@@ -144,3 +144,52 @@ export async function listProjectPhotosWithUrls(
     }))
   );
 }
+
+/**
+ * Up to three cover photo URLs per project, in upload order, for project cards.
+ * One query for all projects plus one batch of signed URLs.
+ */
+export async function listProjectCoverPhotos(
+  projectIds: string[],
+  perProject = 3
+): Promise<Record<string, string[]>> {
+  if (projectIds.length === 0) return {};
+  const supabase = createServiceClient();
+  const { data, error } = await supabase
+    .from("project_photos")
+    .select("project_id, storage_path, sort_order, created_at")
+    .in("project_id", projectIds)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+
+  if (error) throw error;
+
+  const pathsByProject = new Map<string, string[]>();
+  for (const photo of data ?? []) {
+    const list = pathsByProject.get(photo.project_id as string) ?? [];
+    if (list.length < perProject) list.push(photo.storage_path as string);
+    pathsByProject.set(photo.project_id as string, list);
+  }
+
+  const paths = [...pathsByProject.values()].flat();
+  if (paths.length === 0) return {};
+
+  const { data: signed, error: signError } = await supabase.storage
+    .from(PHOTOS_BUCKET)
+    .createSignedUrls(paths, SIGNED_URL_EXPIRY_SECONDS);
+  if (signError) throw signError;
+
+  const urlByPath = new Map(
+    (signed ?? [])
+      .filter((entry) => entry.signedUrl && entry.path)
+      .map((entry) => [entry.path as string, entry.signedUrl])
+  );
+
+  const result: Record<string, string[]> = {};
+  for (const [projectId, list] of pathsByProject) {
+    result[projectId] = list
+      .map((path) => urlByPath.get(path))
+      .filter((url): url is string => Boolean(url));
+  }
+  return result;
+}

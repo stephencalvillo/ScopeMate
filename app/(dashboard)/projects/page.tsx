@@ -6,6 +6,7 @@ import { ProjectList } from "@/components/project/project-list";
 import { Button } from "@/components/ui/button";
 import { ensureUserRecord } from "@/lib/auth/clerk";
 import { listProjectsForUser } from "@/lib/db/projects";
+import { listProjectCoverPhotos } from "@/lib/storage/photos";
 import { cn } from "@/lib/utils";
 
 export default async function ProjectsPage() {
@@ -18,6 +19,10 @@ export default async function ProjectsPage() {
   const user = await ensureUserRecord();
   const projects = await listProjectsForUser(user.id);
   const hasProjects = projects.length > 0;
+  // Photos are decoration: a failure here should not break the project list.
+  const coverPhotos = await listProjectCoverPhotos(
+    projects.map((project) => project.id)
+  ).catch(() => ({}));
 
   return (
     <div className="space-y-10">
@@ -56,7 +61,7 @@ export default async function ProjectsPage() {
         ) : null}
       </div>
 
-      <ProjectList projects={projects} />
+      <ProjectList projects={projects} coverPhotos={coverPhotos} />
     </div>
   );
 }
