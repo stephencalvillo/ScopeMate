@@ -109,7 +109,7 @@ export function HomeownerAccountCreateDialog({
           <DialogTitle className="font-display text-xl font-normal tracking-tight text-balance">
             Finish creating your account
           </DialogTitle>
-          <DialogDescription className="text-[var(--muted)]">
+          <DialogDescription className="text-neutral-900">
             Share and manage your projects with multiple contractors.
           </DialogDescription>
         </DialogHeader>
@@ -117,7 +117,7 @@ export function HomeownerAccountCreateDialog({
         {isSignedIn ? (
           <>
             {error ? <p className="mt-4 text-sm text-red-600">{error}</p> : null}
-            <div className="mt-4 flex items-center justify-center gap-2 py-2 text-sm text-[var(--muted)]">
+            <div className="mt-4 flex items-center justify-center gap-2 py-2 text-sm text-neutral-900">
               {continuing ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />

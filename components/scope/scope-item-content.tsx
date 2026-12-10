@@ -49,7 +49,7 @@ export function ScopeItemContent({
     <>
       {item.needs_verification ? <VerificationBadge /> : null}
       {attribution ? (
-        <p className="text-xs text-[var(--muted)]">{attribution}</p>
+        <p className="text-xs text-neutral-900">{attribution}</p>
       ) : null}
     </>
   );

@@ -54,7 +54,7 @@ export function ProjectTabNav({
               "-mb-px shrink-0 whitespace-nowrap border-b-2 pb-3 text-sm font-medium transition-colors",
               isActive
                 ? "border-neutral-900 text-neutral-900"
-                : "border-transparent text-[var(--muted)] hover:text-neutral-800"
+                : "border-transparent text-neutral-900 hover:text-neutral-900"
             )}
           >
             <span>{tab.label}</span>
@@ -64,7 +64,7 @@ export function ProjectTabNav({
                   "ml-2 inline-flex min-w-[1.25rem] items-center justify-center rounded-none px-1.5 py-0.5 text-xs",
                   tab.id === "needs-attention"
                     ? "bg-blue-100 text-blue-900"
-                    : "bg-neutral-100 text-neutral-700"
+                    : "bg-neutral-100 text-neutral-900"
                 )}
               >
                 {count}

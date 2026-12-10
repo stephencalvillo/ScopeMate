@@ -14,7 +14,7 @@ export function ContractorShareLinkEstimateCta({
         <h2 className="font-display text-lg tracking-tight text-balance text-neutral-900 sm:text-xl">
           Create account to review and submit project estimate
         </h2>
-        <p className="text-sm leading-relaxed text-[var(--muted)]">
+        <p className="text-sm leading-relaxed text-neutral-900">
           Review the scope below, then create a free contractor account when
           you&apos;re ready to build your estimate and submit a proposal.
         </p>

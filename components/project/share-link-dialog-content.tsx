@@ -165,7 +165,7 @@ export function ShareLinkDialogContent({
     <div>
       <DialogHeader className="mb-0">
         <DialogTitle>Share link</DialogTitle>
-        <DialogDescription className="text-[var(--muted)]">
+        <DialogDescription className="text-neutral-900">
           {shareCopy.description}
         </DialogDescription>
       </DialogHeader>
@@ -174,7 +174,7 @@ export function ShareLinkDialogContent({
         {isCreating ? (
           <div className="space-y-3">
             <div className="h-10 animate-pulse rounded-none bg-neutral-100" />
-            <p className="text-sm text-[var(--muted)]">Creating link...</p>
+            <p className="text-sm text-neutral-900">Creating link...</p>
           </div>
         ) : shareEnabled && shareUrl ? (
           <div className="space-y-4">
@@ -236,7 +236,7 @@ export function ShareLinkDialogContent({
             className={
               messageIsError
                 ? "text-sm text-red-600"
-                : "text-sm text-[var(--muted)]"
+                : "text-sm text-neutral-900"
             }
           >
             {message}

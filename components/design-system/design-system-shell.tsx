@@ -24,7 +24,7 @@ export function DesignSystemShell({ children }: { children: React.ReactNode }) {
       <aside className="shrink-0 border-b border-[var(--border)] px-[var(--page-padding-x)] pb-6 lg:w-60 lg:border-b-0 lg:border-r lg:pl-[var(--page-padding-x)] lg:pr-0 lg:pb-0">
         <div className="mb-6">
           <p className="font-display text-lg text-neutral-900">Component library</p>
-          <p className="mt-1 text-sm text-[var(--muted)]">
+          <p className="mt-1 text-sm text-neutral-900">
             Browse UI building blocks used across ScopeBuddy.
           </p>
         </div>
@@ -38,7 +38,7 @@ export function DesignSystemShell({ children }: { children: React.ReactNode }) {
 
             return (
               <div key={category}>
-                <p className="mb-2 text-xs font-bold text-[var(--muted-foreground)]">
+                <p className="mb-2 text-xs font-bold text-neutral-900">
                   {meta.label}
                 </p>
                 <ul className="space-y-1">
@@ -54,7 +54,7 @@ export function DesignSystemShell({ children }: { children: React.ReactNode }) {
                             "block rounded-none px-3 py-2 text-sm transition-colors",
                             isActive
                               ? "bg-neutral-900 text-white"
-                              : "text-neutral-700 hover:bg-neutral-100"
+                              : "text-neutral-900 hover:bg-neutral-100"
                           )}
                         >
                           {component.name}

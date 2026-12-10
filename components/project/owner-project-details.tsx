@@ -71,7 +71,7 @@ export function OwnerProjectDetails({
     return (
       <section className="space-y-3">
         <h2 className="font-display text-lg text-neutral-900">Details</h2>
-        <p className="flex items-center gap-2 text-sm text-[var(--muted)]">
+        <p className="flex items-center gap-2 text-sm text-neutral-900">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
           Loading details
         </p>
@@ -83,7 +83,7 @@ export function OwnerProjectDetails({
     <section className="space-y-3">
       <h2 className="font-display text-lg text-neutral-900">Details</h2>
       {facts.length === 0 ? (
-        <p className="text-sm text-[var(--muted)]">No extra details yet.</p>
+        <p className="text-sm text-neutral-900">No extra details yet.</p>
       ) : (
         <ProjectDetailFactList facts={facts} />
       )}

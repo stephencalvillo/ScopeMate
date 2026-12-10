@@ -77,7 +77,7 @@ function QuietScopeItem({
         <div className="min-w-0 flex-1 space-y-1">
           <p className="text-sm leading-6 text-neutral-900">{item.text}</p>
           {item.needs_verification ? (
-            <p className="text-sm text-[var(--muted)]">Contractor must verify</p>
+            <p className="text-sm text-neutral-900">Contractor must verify</p>
           ) : null}
         </div>
       </div>
@@ -117,7 +117,7 @@ export function OwnerScopeList({
       <h2 className="font-display text-lg text-neutral-900">Scope list</h2>
 
       {groups.length === 0 ? (
-        <p className="text-sm text-[var(--muted)]">No scope items yet.</p>
+        <p className="text-sm text-neutral-900">No scope items yet.</p>
       ) : (
         <div className="space-y-3">
           {groups.map((group) => (

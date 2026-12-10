@@ -321,7 +321,7 @@ export function ReviewConfirmSteps({
               {headerClickable ? (
                 <ChevronDown
                   className={cn(
-                    "h-4 w-4 shrink-0 text-[var(--muted)] transition-transform duration-300 ease-out",
+                    "h-4 w-4 shrink-0 text-neutral-900 transition-transform duration-300 ease-out",
                     isOpen && "rotate-180"
                   )}
                   aria-hidden
@@ -345,7 +345,7 @@ export function ReviewConfirmSteps({
                     "hover:shadow-[4px_4px_0_0_#000]"
                 )}
               >
-                <div className="flex items-center gap-3 p-[var(--card-padding)]">
+                <div className="flex items-center gap-3 p-[var(--surface-padding)]">
                   {headerClickable ? (
                     <button
                       type="button"
@@ -368,9 +368,9 @@ export function ReviewConfirmSteps({
                   ) : null}
                 </div>
                 <CollapsiblePanel open={isOpen}>
-                  <div className="space-y-6 px-[var(--card-padding)] pb-[var(--card-padding)]">
+                  <div className="space-y-6 px-[var(--surface-padding)] pb-[var(--surface-padding)]">
                     {step.description ? (
-                      <p className="text-sm text-[var(--muted)]">
+                      <p className="text-sm text-neutral-900">
                         {step.description}
                       </p>
                     ) : null}

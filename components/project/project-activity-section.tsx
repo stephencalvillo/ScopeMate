@@ -110,7 +110,7 @@ export function ProjectActivitySection({
     }
 
     return (
-      <div className="flex items-center gap-2 text-sm text-[var(--muted)]">
+      <div className="flex items-center gap-2 text-sm text-neutral-900">
         <Loader2 className="h-4 w-4 animate-spin" />
         Loading activity
       </div>
@@ -132,7 +132,7 @@ export function ProjectActivitySection({
 
     return (
       <SectionSurface>
-        <p className="text-sm text-neutral-800">
+        <p className="text-sm text-neutral-900">
           No activity yet. Share your scope from Project overview to invite
           contractors and track opens, reviews, and submissions here.
         </p>
@@ -155,7 +155,7 @@ export function ProjectActivitySection({
             >
               <div className="flex gap-3">
                 <Icon
-                  className="mt-0.5 h-4 w-4 shrink-0 text-neutral-500"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-neutral-900"
                   aria-hidden
                 />
                 <div className="min-w-0 flex-1 space-y-1">
@@ -164,14 +164,14 @@ export function ProjectActivitySection({
                       {item.title}
                     </p>
                     <time
-                      className="text-xs text-[var(--muted)]"
+                      className="text-xs text-neutral-900"
                       dateTime={item.occurred_at}
                     >
                       {formatActivityTimestamp(item.occurred_at)}
                     </time>
                   </div>
                   {item.description ? (
-                    <p className="text-sm text-[var(--muted)]">
+                    <p className="text-sm text-neutral-900">
                       {item.description}
                     </p>
                   ) : null}
@@ -207,7 +207,7 @@ export function ProjectActivitySection({
       </ul>
 
       {message ? (
-        <p className="text-sm text-[var(--muted)]">{message}</p>
+        <p className="text-sm text-neutral-900">{message}</p>
       ) : null}
     </SectionSurface>
   );
@@ -215,7 +215,7 @@ export function ProjectActivitySection({
   if (embedded) {
     return (
       <div className="space-y-3">
-        <p className="text-sm text-[var(--muted)]">
+        <p className="text-sm text-neutral-900">
           Opens, invitations, and review milestones for this project.
         </p>
         {feed}

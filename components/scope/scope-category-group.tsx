@@ -49,7 +49,7 @@ export function ScopeCategoryGroup({
   const chevron = (
     <ChevronDown
       className={cn(
-        "h-3.5 w-3.5 shrink-0 text-neutral-500 transition-transform duration-200",
+        "h-3.5 w-3.5 shrink-0 text-neutral-900 transition-transform duration-200",
         !expanded && "-rotate-90"
       )}
       aria-hidden
@@ -64,14 +64,14 @@ export function ScopeCategoryGroup({
         category={category}
         labelClassName="font-display text-base font-semibold text-neutral-900"
       />
-      <span className="text-base tabular-nums text-[var(--muted)]">
+      <span className="text-base tabular-nums text-neutral-900">
         {itemCount}
       </span>
     </div>
   );
 
   const headerIconButtonClassName =
-    "shrink-0 rounded-none p-1 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900";
+    "shrink-0 rounded-none p-1 text-neutral-900 transition-colors hover:bg-neutral-100 hover:text-neutral-900";
 
   const chevronButton = (
     <button

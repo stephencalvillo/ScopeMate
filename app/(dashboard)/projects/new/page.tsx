@@ -13,7 +13,7 @@ export default function NewProjectPage() {
           <h1 className="font-display text-3xl tracking-tight text-neutral-900 text-balance sm:text-4xl">
             {homeowner.title}
           </h1>
-          <p className="text-sm text-[var(--muted)] sm:text-base">
+          <p className="text-sm text-neutral-900 sm:text-base">
             {homeowner.subtitle}
           </p>
         </div>

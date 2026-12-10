@@ -154,7 +154,7 @@ export function ContractorRatesPage({
           <h1 className="font-display text-4xl tracking-tight text-neutral-900">
             Saved rates
           </h1>
-          <p className="text-sm text-[var(--muted)]">
+          <p className="text-sm text-neutral-900">
             Set default price ranges by trade. Use{" "}
             <span className="font-medium text-neutral-900">Apply my rates</span>{" "}
             in a review to prefill matching categories.
@@ -168,7 +168,7 @@ export function ContractorRatesPage({
       >
         {loading ? (
           <SectionSurface>
-            <p className="text-sm text-[var(--muted)]">Loading saved rates...</p>
+            <p className="text-sm text-neutral-900">Loading saved rates...</p>
           </SectionSurface>
         ) : (
           <div className="space-y-3">
@@ -200,7 +200,7 @@ export function ContractorRatesPage({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
           {message ? (
-            <p className="text-sm text-[var(--muted)]">{message}</p>
+            <p className="text-sm text-neutral-900">{message}</p>
           ) : null}
           {error ? <p className="text-sm text-red-600">{error}</p> : null}
         </div>

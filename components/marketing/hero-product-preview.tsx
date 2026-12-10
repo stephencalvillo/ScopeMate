@@ -180,7 +180,7 @@ function HeroDescribeContent({
   return (
     <SceneContentLayer isActive={isActive}>
       <div className="flex h-full min-h-0 flex-col">
-        <p className="mb-3 shrink-0 text-xs font-bold text-[var(--muted)]">
+        <p className="mb-3 shrink-0 text-xs font-bold text-neutral-900">
           New project
         </p>
         <Textarea
@@ -219,7 +219,7 @@ function HeroScopeContent({ isActive }: { isActive: boolean }) {
   return (
     <SceneContentLayer isActive={isActive}>
       <div className="space-y-2 text-left">
-        <div className="flex items-center justify-start gap-2 text-left text-xs font-bold text-[var(--muted)]">
+        <div className="flex items-center justify-start gap-2 text-left text-xs font-bold text-neutral-900">
           <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-foreground)]">
             ✦
           </span>
@@ -236,11 +236,11 @@ function HeroScopeContent({ isActive }: { isActive: boolean }) {
             )}
             aria-hidden={index >= visibleCount}
           >
-            <span className="min-w-0 flex-1 text-left text-sm text-neutral-800">
+            <span className="min-w-0 flex-1 text-left text-sm text-neutral-900">
               {item}
             </span>
             <div
-              className="flex shrink-0 items-center gap-1.5 text-neutral-400"
+              className="flex shrink-0 items-center gap-1.5 text-neutral-900"
               aria-hidden
             >
               <Pencil className="h-3.5 w-3.5" />
@@ -360,7 +360,7 @@ function HeroEstimateContent({ isActive }: { isActive: boolean }) {
           contentVisible ? "scale-100" : "scale-90"
         )}
       >
-        <p className="text-xs font-bold text-[var(--muted)]">
+        <p className="text-xs font-bold text-neutral-900">
           Contractor proposal
         </p>
         <p className="mt-2 font-display text-xl tracking-tight text-neutral-900">
@@ -383,7 +383,7 @@ function HeroEstimateContent({ isActive }: { isActive: boolean }) {
             Accept estimate
           </Button>
         </div>
-        <p className="mt-3 text-sm text-[var(--muted)]">Kitchen remodel</p>
+        <p className="mt-3 text-sm text-neutral-900">Kitchen remodel</p>
       </div>
     </SceneContentLayer>
   );

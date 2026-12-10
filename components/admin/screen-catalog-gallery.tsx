@@ -56,7 +56,7 @@ export function ScreenCatalogGallery({
               onSelect={handleSelect}
             />
           ) : (
-            <p className="text-sm text-[var(--muted)]">
+            <p className="text-sm text-neutral-900">
               No screens configured for this audience yet.
             </p>
           )}

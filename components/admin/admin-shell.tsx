@@ -17,7 +17,7 @@ export function AdminShell({
       <header className="border-b border-[var(--border)] bg-[var(--card)]">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-[var(--page-padding-x)] py-4">
           <div>
-            <p className="text-xs font-bold text-[var(--muted)]">
+            <p className="text-xs font-bold text-neutral-900">
               ScopeBuddy Admin
             </p>
             <h1 className="font-display text-2xl tracking-tight text-neutral-900">
@@ -26,7 +26,7 @@ export function AdminShell({
           </div>
           <div className="flex items-center gap-4">
             {adminEmail ? (
-              <p className="hidden text-sm text-[var(--muted)] sm:block">
+              <p className="hidden text-sm text-neutral-900 sm:block">
                 {adminEmail}
               </p>
             ) : null}
@@ -53,7 +53,7 @@ function ButtonLink({
   return (
     <Link
       href={href}
-      className="inline-flex h-9 items-center rounded-none border border-[var(--border)] bg-white px-3 text-sm text-neutral-700 transition hover:bg-neutral-50"
+      className="inline-flex h-9 items-center rounded-none border border-[var(--border)] bg-white px-3 text-sm text-neutral-900 transition hover:bg-neutral-50"
     >
       {children}
     </Link>

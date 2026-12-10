@@ -321,7 +321,7 @@ function ScopeItemsList({
 
   if (groups.length === 0) {
     return (
-      <p className="text-sm text-[var(--muted)]">No items in this category.</p>
+      <p className="text-sm text-neutral-900">No items in this category.</p>
     );
   }
 
@@ -444,14 +444,14 @@ function NewProjectConfirmSteps({
       content: summary ? (
         <ScopeSummary summary={summary} embedded />
       ) : (
-        <p className="text-sm text-[var(--muted)]">
+        <p className="text-sm text-neutral-900">
           No project summary yet.
         </p>
       ),
       confirmStart: (
         <button
           type="button"
-          className="text-sm text-[var(--muted)] underline underline-offset-4 transition-colors hover:text-neutral-900"
+          className="text-sm text-neutral-900 underline underline-offset-4 transition-colors hover:text-neutral-900"
           onClick={onOpenUpdateDialog}
         >
           Edit summary
@@ -475,7 +475,7 @@ function NewProjectConfirmSteps({
           : ({ confirm }) => (
               <button
                 type="button"
-                className="text-sm text-[var(--muted)] underline underline-offset-4 transition-colors hover:text-neutral-900"
+                className="text-sm text-neutral-900 underline underline-offset-4 transition-colors hover:text-neutral-900"
                 onClick={confirm}
               >
                 Skip photos
@@ -496,7 +496,7 @@ function NewProjectConfirmSteps({
       confirmStart: ({ confirm }) => (
         <button
           type="button"
-          className="text-sm text-[var(--muted)] underline underline-offset-4 transition-colors hover:text-neutral-900"
+          className="text-sm text-neutral-900 underline underline-offset-4 transition-colors hover:text-neutral-900"
           onClick={confirm}
         >
           Skip mockups

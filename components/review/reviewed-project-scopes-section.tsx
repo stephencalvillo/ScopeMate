@@ -75,22 +75,22 @@ function ReviewedScopeCard({
               ) : null}
             </div>
             {!isShareLinkOnlyPlaceholder(invitation) ? (
-              <p className="truncate text-sm text-[var(--muted)]">
+              <p className="truncate text-sm text-neutral-900">
                 {invitation.contractor_email}
               </p>
             ) : null}
             {invitation.contractor_company ? (
-              <p className="text-sm text-[var(--muted)]">
+              <p className="text-sm text-neutral-900">
                 {invitation.contractor_company}
               </p>
             ) : null}
             {notesPreview ? (
-              <p className="line-clamp-2 text-sm text-neutral-800">{notesPreview}</p>
+              <p className="line-clamp-2 text-sm text-neutral-900">{notesPreview}</p>
             ) : null}
-            <p className="text-xs text-[var(--muted)]">{metaParts.join(" · ")}</p>
+            <p className="text-xs text-neutral-900">{metaParts.join(" · ")}</p>
           </div>
           <ChevronRight
-            className="mt-0.5 h-4 w-4 shrink-0 text-[var(--muted)]"
+            className="mt-0.5 h-4 w-4 shrink-0 text-neutral-900"
             aria-hidden
           />
         </div>
@@ -156,7 +156,7 @@ export function ReviewedProjectScopesSection({
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 text-sm text-[var(--muted)]">
+      <div className="flex items-center gap-2 text-sm text-neutral-900">
         <Loader2 className="h-4 w-4 animate-spin" />
         Loading contractor reviews
       </div>
@@ -170,7 +170,7 @@ export function ReviewedProjectScopesSection({
 
     return (
       <SectionSurface>
-        <p className="text-sm text-neutral-800">
+        <p className="text-sm text-neutral-900">
           No contractor reviews yet. Share your scope from Project overview to
           invite contractors.
         </p>
@@ -201,7 +201,7 @@ export function ReviewedProjectScopesSection({
   if (embedded) {
     return (
       <div className="space-y-8">
-        <p className="text-sm text-[var(--muted)]">
+        <p className="text-sm text-neutral-900">
           Each contractor who opens your review link gets their own reviewed
           scope and feedback thread.
         </p>

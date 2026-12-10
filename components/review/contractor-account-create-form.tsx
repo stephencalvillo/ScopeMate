@@ -225,7 +225,7 @@ export function ContractorAccountCreateForm({
 
   if (isInitializing) {
     content = (
-      <p className="text-sm text-[var(--muted)]">Preparing sign up...</p>
+      <p className="text-sm text-neutral-900">Preparing sign up...</p>
     );
   } else if (fetchStatus === "idle" && !signUp) {
     content = (
@@ -237,7 +237,7 @@ export function ContractorAccountCreateForm({
   } else if (pendingVerification) {
     content = (
       <form onSubmit={handleVerifyCode} className="space-y-4">
-        <p className="text-sm text-[var(--muted)]">
+        <p className="text-sm text-neutral-900">
           Enter the verification code sent to {email.trim()}.
         </p>
         <div className="space-y-2">
@@ -304,7 +304,7 @@ export function ContractorAccountCreateForm({
                 <span className="w-full border-t border-[var(--border)]" />
               </div>
               <div className="relative flex justify-center text-xs font-bold">
-                <span className="bg-white px-2 text-[var(--muted)]">or</span>
+                <span className="bg-white px-2 text-neutral-900">or</span>
               </div>
             </div>
 

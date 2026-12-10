@@ -193,13 +193,13 @@ export function AdminUsersTable({
   return (
     <>
       <Card className={cn(selectedIds.length > 0 && "mb-24")}>
-        <CardContent className="overflow-x-auto pt-[var(--card-padding)]">
-          <p className="mb-3 text-xs text-[var(--muted)]">
+        <CardContent className="overflow-x-auto pt-[var(--surface-padding)]">
+          <p className="mb-3 text-xs text-neutral-900">
             Select multiple users with checkboxes, row clicks, or shift-click.
           </p>
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead>
-              <tr className="border-b border-[var(--border)] text-[var(--muted)]">
+              <tr className="border-b border-[var(--border)] text-neutral-900">
                 <th className="w-10 px-3 py-3">
                   <label className="sr-only" htmlFor="select-all-users">
                     Select all users
@@ -275,12 +275,12 @@ export function AdminUsersTable({
                     <td className="px-3 py-3 text-neutral-900">
                       {user.name || "—"}
                       {isCurrentAdmin ? (
-                        <span className="ml-2 text-xs text-[var(--muted)]">
+                        <span className="ml-2 text-xs text-neutral-900">
                           (you)
                         </span>
                       ) : null}
                     </td>
-                    <td className="px-3 py-3 text-neutral-700">{user.email}</td>
+                    <td className="px-3 py-3 text-neutral-900">{user.email}</td>
                     <td className="px-3 py-3">
                       <div className="flex flex-wrap items-center gap-2">
                         <Badge
@@ -301,10 +301,10 @@ export function AdminUsersTable({
                         ) : null}
                       </div>
                     </td>
-                    <td className="px-3 py-3 text-neutral-700">
+                    <td className="px-3 py-3 text-neutral-900">
                       {user.projectCount}
                     </td>
-                    <td className="px-3 py-3 text-neutral-700">
+                    <td className="px-3 py-3 text-neutral-900">
                       {user.joinedAt}
                     </td>
                   </tr>
@@ -357,12 +357,12 @@ export function AdminUsersTable({
 
           <ul className="max-h-48 space-y-2 overflow-y-auto rounded-none border border-[var(--border)] p-3 text-sm">
             {selectedUsers.map((user) => (
-              <li key={user.id} className="text-neutral-700">
+              <li key={user.id} className="text-neutral-900">
                 <span className="font-medium text-neutral-900">
                   {user.name || user.email}
                 </span>
                 {user.name ? (
-                  <span className="text-[var(--muted)]"> · {user.email}</span>
+                  <span className="text-neutral-900"> · {user.email}</span>
                 ) : null}
               </li>
             ))}

@@ -31,7 +31,7 @@ function StatCard({
       </CardHeader>
       {detail ? (
         <CardContent>
-          <p className="text-sm text-[var(--muted)]">{detail}</p>
+          <p className="text-sm text-neutral-900">{detail}</p>
         </CardContent>
       ) : null}
     </Card>
@@ -56,7 +56,7 @@ export function AdminDashboard({
           <h2 className="font-display text-xl tracking-tight text-neutral-900">
             Overview
           </h2>
-          <p className="text-sm text-[var(--muted)]">
+          <p className="text-sm text-neutral-900">
             Snapshot of users, projects, and contractor activity.
           </p>
         </div>
@@ -90,7 +90,7 @@ export function AdminDashboard({
           <h2 className="font-display text-xl tracking-tight text-neutral-900">
             Users
           </h2>
-          <p className="text-sm text-[var(--muted)]">
+          <p className="text-sm text-neutral-900">
             {stats.users.homeowners} homeowners, {stats.users.contractors}{" "}
             contractors, {stats.users.both} with both roles.
           </p>
@@ -107,7 +107,7 @@ export function AdminDashboard({
           <h2 className="font-display text-xl tracking-tight text-neutral-900">
             Screen catalog
           </h2>
-          <p className="text-sm text-[var(--muted)]">
+          <p className="text-sm text-neutral-900">
             Walk the homeowner and contractor flows and preview each screen.
           </p>
         </div>
@@ -128,7 +128,7 @@ export function AdminDashboard({
                   <CardTitle className="capitalize">{audience} views</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-sm text-[var(--muted)]">
+                  <p className="text-sm text-neutral-900">
                     Open the flow map and preview each screen beside it.
                   </p>
                 </CardContent>
@@ -140,7 +140,7 @@ export function AdminDashboard({
         <div>
           <Link
             href="/adminpanel/screens"
-            className="text-sm text-neutral-700 underline-offset-4 hover:underline"
+            className="text-sm text-neutral-900 underline-offset-4 hover:underline"
           >
             Open full screen catalog
           </Link>
@@ -162,14 +162,14 @@ export function AdminDashboard({
                   key={status}
                   className="flex items-center justify-between gap-4 text-sm"
                 >
-                  <span className="capitalize text-neutral-700">
+                  <span className="capitalize text-neutral-900">
                     {status.replaceAll("_", " ")}
                   </span>
                   <span className="font-medium text-neutral-900">{count}</span>
                 </div>
               ))
             ) : (
-              <p className="text-sm text-[var(--muted)]">No projects yet.</p>
+              <p className="text-sm text-neutral-900">No projects yet.</p>
             )}
           </CardContent>
         </Card>
@@ -208,7 +208,7 @@ export function AdminDashboard({
 function MetricRow({ label, value }: { label: string; value: number }) {
   return (
     <div className="flex items-center justify-between gap-4 text-sm">
-      <span className="text-neutral-700">{label}</span>
+      <span className="text-neutral-900">{label}</span>
       <span className={cn("font-medium text-neutral-900")}>{value}</span>
     </div>
   );

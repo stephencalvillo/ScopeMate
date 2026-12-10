@@ -19,7 +19,7 @@ export function ScopeCategoryLabel({
     <span className={cn("inline-flex items-center gap-2", className)}>
       <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center">
         <Icon
-          className={cn("h-4 w-4 shrink-0 text-neutral-500", iconClassName)}
+          className={cn("h-4 w-4 shrink-0 text-neutral-900", iconClassName)}
           aria-hidden
         />
       </span>

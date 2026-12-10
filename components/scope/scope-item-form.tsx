@@ -53,7 +53,7 @@ export function ScopeItemForm({
             <h3 className="text-sm font-semibold text-neutral-900">
               Add a scope item
             </h3>
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-neutral-900">
               Use this if the AI missed something important.
             </p>
           </div>

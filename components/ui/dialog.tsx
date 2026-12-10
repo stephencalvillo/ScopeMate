@@ -28,7 +28,7 @@ export function DialogContent({
         {...props}
       >
         {children}
-        <DialogPrimitive.Close className="absolute right-4 top-4 rounded-none p-1 text-neutral-500 hover:bg-neutral-100">
+        <DialogPrimitive.Close className="absolute right-4 top-4 rounded-none p-1 text-neutral-900 hover:bg-neutral-100">
           <X className="h-4 w-4" />
           <span className="sr-only">Close</span>
         </DialogPrimitive.Close>
@@ -64,7 +64,7 @@ export function DialogDescription({
 }: React.ComponentProps<typeof DialogPrimitive.Description>) {
   return (
     <DialogPrimitive.Description
-      className={cn("text-sm text-neutral-500", className)}
+      className={cn("text-sm text-neutral-900", className)}
       {...props}
     />
   );

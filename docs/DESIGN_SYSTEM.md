@@ -12,7 +12,7 @@ The goal is a tool that feels like a construction drawing: precise, calm and eas
 | Section dividers | `.blueprint-main > section` gets a 1px bottom border | Sections read as panels on one sheet |
 | Content width | `--blueprint-content-width`: 72rem on marketing, 80rem in the app shells | Wider columns for information-heavy app screens |
 | Edge-to-edge grids | Card groups sit flush with the rails and divider, separated by 1px lines (`gap-px` on a black background) | Boxes become cells in the drawing, not floating cards |
-| Sticky app header | The logged-in header (`data-sticky-header`) stays pinned; a project bar slides down under it once the title and Share button scroll away | Keeps the project name and Share project in reach on long pages |
+| Sticky app header | The logged-in header (`data-sticky-header`) stays pinned. Pages that need a second bar portal it into the header's `#app-subnav-slot`, so it moves with the header and never gaps from it, even when the page bounces past the end | Keeps the project name, back link and Share project in reach on long pages |
 
 Sticky sidebars and the confirm-step auto-scroll read the header height (and `--project-bar-height`) so nothing slides underneath the pinned bars.
 
@@ -25,22 +25,25 @@ Sticky sidebars and the confirm-step auto-scroll read the header height (and `--
 | `--accent` / `--accent-foreground` | `#dbe6fb` / `#0f2f7a` | Pale blue fills, icon circles, warning badge |
 | `neutral-50`–`200` | Overridden in `@theme` with a faint blue hue | Hover, active and selected fills |
 | `--border` | `#e3e7ef` | Light dividers inside surfaces |
-| `--muted` | `#171717` | Body and secondary text are black |
+| `--surface-padding` | 10px, 16px from 768px | Inner padding of cards and surfaces (one token; the old `--card-padding` duplicate is gone) |
 
 Gold and warm greys were removed everywhere (including Tailwind `amber` and `stone`). **Why:** one cool accent reads as a single blueprint system, and black body text is easier to read than grey.
 
-Grey stays only where it carries meaning: placeholders, small icons, and done/not-started progress steps.
+All text and icons are black (`text-neutral-900`). The old `--muted`, `--muted-foreground` and `text-neutral-700/800` all rendered black, so they were folded into one. **Why:** one text color means no guessing which grey to use.
+
+Grey stays only where it carries meaning: placeholders, done/not-started progress steps, and the "$" prefix inside rate inputs.
 
 ## Type
 
 - **Font:** Manrope (`next/font/google`, `--font-manrope`).
 - **Headings:** bold by default (`h1`–`h6` in `@layer base`).
-- **Section headers and form labels:** semibold black. This includes the `Label` primitive and scope list category titles.
+- **Labels:** use the `text-label` utility (defined in `globals.css`: 16px, semibold, black). It covers form labels (the `Label` primitive) and the label side of every label / value pair: summary cards, fact lists and readiness cards. **Why:** one class means a label change lands everywhere at once.
+- **Section headers:** semibold black, as are scope list category titles.
 - **Labels are never all caps.** Use bold or semibold mixed case, with no uppercase eyebrow tracking.
 
 ## Shape and shadow
 
-- **Corners:** square everywhere (`--radius-control: 0px`, `rounded-none`). Only small dots and avatars stay round.
+- **Corners:** square everywhere (`rounded-none`), including loading bars. Only small dots, icon circles and avatars stay round.
 - **Hard shadows:** no blur, solid black, sharp corners.
   - Cards in product previews and dialogs: `shadow-[8px_8px_0_0_#000]`.
   - Menus and dropdowns: 4px.
@@ -52,16 +55,22 @@ Grey stays only where it carries meaning: placeholders, small icons, and done/no
 | Component | Rule |
 |---|---|
 | Primary button | Flat blueprint blue, 1px black border, bold text. No shine or gradient. Hard 4px shadow on hover only; presses 2px into a 2px shadow. |
-| Secondary / outline button | White, 1px black border, same hover shadow. |
+| Secondary / outline button | White, 1px black border, same hover shadow. Both names share one class string (`SURFACE` in `button.tsx`). |
 | Card | Square, 1px black border. |
 | Input, textarea, select | Square, grey border that turns black on focus with a 1px black ring. |
 | Answer chip (selected) | Bluish grey fill (`neutral-200`), black border, bold black text. Kept distinct from the blue primary button so the next action stands out from chosen answers. |
 | Label + field | Wrap the pair in `flex flex-col gap-1` (4px). `space-y-*` does not work here because `<label>` is inline. |
+| Photos and mockups | Every thumbnail has a 1px black border. Opening one shows a full-window lightbox (portalled to `<body>`, above the header and footer). |
+| Loader | The scope loader draws a wireframe scope list once, behind the text, fading out under a white gradient (`.scope-wire`, `.scope-wire-text-fade`). |
 | Clerk sign-in | Styled in `lib/clerk/appearance.ts` with Tailwind `!` overrides, because Clerk's own CSS otherwise wins. |
 
 ## Footer
 
 The footer is black, with a fading white grid and the large ScopeBuddy wordmark drawn in white. The wordmark is pushed slightly past the bottom edge (`translate-y-[18%]`) so no gap shows beneath the letters, and the grid fades out before it reaches the logo.
+
+## Cleanup
+
+Removed as duplicates or unused: `--muted`, `--muted-foreground`, `--card-padding`, `--radius-control`, the eight `--button-shadow-*` tokens left from the shiny buttons, and a custom `.text-balance` class that Tailwind already ships.
 
 ## Behavior fixes made alongside the restyle
 

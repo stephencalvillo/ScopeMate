@@ -64,7 +64,7 @@ export function ReviewSubmittedDialog({
                 Review submitted
               </DialogTitle>
             </DialogHeader>
-            <p className="text-sm text-[var(--muted)]">
+            <p className="text-sm text-neutral-900">
               The homeowner can now see your scope feedback, notes, and proposal
               range. Add a contractor profile to this account to track this review
               and switch between homeowner and contractor views anytime.
@@ -88,7 +88,7 @@ export function ReviewSubmittedDialog({
                 Save this review to your account
               </DialogTitle>
             </DialogHeader>
-            <p className="text-sm text-[var(--muted)]">
+            <p className="text-sm text-neutral-900">
               Already use ScopeBuddy as a homeowner? Sign in with the same email to
               add a contractor profile. New here? Create an account below.
             </p>

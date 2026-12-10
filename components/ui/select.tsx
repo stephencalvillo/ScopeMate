@@ -23,7 +23,7 @@ export function SelectTrigger({
     >
       {children}
       <SelectPrimitive.Icon asChild>
-        <ChevronDown className="h-4 w-4 text-neutral-500" />
+        <ChevronDown className="h-4 w-4 text-neutral-900" />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   );

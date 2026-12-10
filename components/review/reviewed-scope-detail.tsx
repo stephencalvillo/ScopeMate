@@ -143,12 +143,12 @@ export function ReviewedScopeDetail({
               {formatReviewedScopeHeadline(invitation, submitted)}
             </h1>
             {identityParts.length > 0 ? (
-              <p className="text-sm text-[var(--muted)]">
+              <p className="text-sm text-neutral-900">
                 {identityParts.join(" · ")}
               </p>
             ) : null}
             {statusParts.length > 0 ? (
-              <p className="text-sm text-[var(--muted)]">
+              <p className="text-sm text-neutral-900">
                 {statusParts.join(" · ")}
               </p>
             ) : null}

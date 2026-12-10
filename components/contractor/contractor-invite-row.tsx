@@ -85,19 +85,19 @@ export function ContractorInviteRow({
           <p className="text-sm font-medium text-neutral-900">
             {invitation.contractor_name}
           </p>
-          <p className="text-sm text-[var(--muted)]">
+          <p className="text-sm text-neutral-900">
             {invitation.contractor_email}
           </p>
           {invitation.contractor_company ? (
-            <p className="text-sm text-[var(--muted)]">
+            <p className="text-sm text-neutral-900">
               {invitation.contractor_company}
             </p>
           ) : null}
         </div>
-        <p className="text-sm text-[var(--muted)]">{statusLabel}</p>
+        <p className="text-sm text-neutral-900">{statusLabel}</p>
       </div>
 
-      <p className="text-xs text-[var(--muted)]">Expires {expiresLabel}</p>
+      <p className="text-xs text-neutral-900">Expires {expiresLabel}</p>
 
       {invitation.status !== "revoked" && invitation.status !== "expired" ? (
         <div className="space-y-3">
@@ -133,7 +133,7 @@ export function ContractorInviteRow({
         </div>
       ) : null}
 
-      {message ? <p className="text-sm text-[var(--muted)]">{message}</p> : null}
+      {message ? <p className="text-sm text-neutral-900">{message}</p> : null}
     </SectionSurface>
   );
 }

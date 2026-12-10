@@ -94,7 +94,7 @@ export function ContractorCompleteSetupPage() {
   }
 
   return (
-    <div className="flex items-center justify-center gap-2 py-16 text-sm text-[var(--muted)]">
+    <div className="flex items-center justify-center gap-2 py-16 text-sm text-neutral-900">
       <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
       Setting up your contractor account
     </div>

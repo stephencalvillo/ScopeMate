@@ -45,7 +45,7 @@ export function ContractorReviewUnlock({
         <h2 className="font-display text-xl tracking-tight text-neutral-900">
           View-only access
         </h2>
-        <p className="text-sm text-[var(--muted)]">
+        <p className="text-sm text-neutral-900">
           You can review this scope, but only the invited contractor can edit the
           quote from their browser. Contractors can verify the email on this
           invitation to unlock editing here.

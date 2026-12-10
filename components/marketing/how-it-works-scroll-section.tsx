@@ -342,7 +342,7 @@ export function HowItWorksScrollSection({
                   {title}
                 </h2>
                 <p
-                  className="font-display text-sm tabular-nums text-[var(--muted)]"
+                  className="font-display text-sm tabular-nums text-neutral-900"
                   aria-hidden
                 >
                   {String(activeStep + 1).padStart(2, "0")} /{" "}
@@ -445,7 +445,7 @@ function StepCellBody({
       <span
         className={cn(
           "w-8 shrink-0 pt-0.5 font-display text-sm tabular-nums transition-colors duration-300 ease-out",
-          isActive ? "font-bold text-neutral-900" : "text-[var(--muted)]",
+          isActive ? "font-bold text-neutral-900" : "text-neutral-900",
         )}
       >
         {String(index + 1).padStart(2, "0")}

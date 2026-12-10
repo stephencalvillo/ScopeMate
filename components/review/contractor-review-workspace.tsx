@@ -123,7 +123,7 @@ export function ContractorReviewWorkspace({
     <div className="space-y-8">
       <PageBreadcrumbHeader breadcrumb={breadcrumb}>
         <div className="space-y-3">
-          <p className="text-sm text-[var(--muted)]">
+          <p className="text-sm text-neutral-900">
             {requireAccountForEstimate && isShareLinkPlaceholder(invitation)
               ? "Shared project review"
               : `Reviewing as ${invitation.contractor_name}${
@@ -135,7 +135,7 @@ export function ContractorReviewWorkspace({
           <h1 className="font-display text-3xl tracking-tight text-balance text-neutral-900 sm:text-4xl">
             {project.title}
           </h1>
-          <p className="text-sm text-[var(--muted)]">
+          <p className="text-sm text-neutral-900">
             {formatProjectTypeLabel(project.project_type)}
           </p>
         </div>

@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
 
 export const breadcrumbLinkClassName =
-  "inline-flex items-center gap-1.5 text-[var(--muted)] underline underline-offset-4 transition-colors hover:text-neutral-900";
+  "inline-flex items-center gap-1.5 text-neutral-900 underline underline-offset-4 transition-colors hover:text-neutral-900";
 
 export function BreadcrumbNav({ children }: { children: ReactNode }) {
   return (

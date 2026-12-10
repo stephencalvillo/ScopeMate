@@ -72,7 +72,7 @@ function DescribePreview({ isActive = true }: { isActive?: boolean }) {
   return (
     <PreviewShell>
       <div className="flex h-full min-h-0 flex-col">
-        <p className="mb-3 shrink-0 text-xs font-bold text-[var(--muted)]">
+        <p className="mb-3 shrink-0 text-xs font-bold text-neutral-900">
           New project
         </p>
         <Textarea
@@ -188,7 +188,7 @@ function ScopePreview({ isActive = true }: { isActive?: boolean }) {
           </div>
         </div>
         <div className="space-y-2 border-t border-[var(--border)] pt-4">
-          <div className="flex items-center gap-2 text-xs font-bold text-[var(--muted)]">
+          <div className="flex items-center gap-2 text-xs font-bold text-neutral-900">
             <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-foreground)]">
               ✦
             </span>
@@ -205,11 +205,11 @@ function ScopePreview({ isActive = true }: { isActive?: boolean }) {
               )}
               aria-hidden={index >= visibleScopeCount}
             >
-              <span className="min-w-0 flex-1 text-sm text-neutral-800">
+              <span className="min-w-0 flex-1 text-sm text-neutral-900">
                 {item}
               </span>
               <div
-                className="flex shrink-0 items-center gap-1.5 text-neutral-400"
+                className="flex shrink-0 items-center gap-1.5 text-neutral-900"
                 aria-hidden
               >
                 <Pencil className="h-3.5 w-3.5" />
@@ -296,13 +296,13 @@ function SharePreview({ isActive = true }: { isActive?: boolean }) {
           )}
         >
           <div className="mb-4 flex items-center gap-2">
-            <Link2 className="h-4 w-4 text-neutral-600" aria-hidden />
+            <Link2 className="h-4 w-4 text-neutral-900" aria-hidden />
             <p className="font-display text-lg text-neutral-900">
               Share project scope
             </p>
           </div>
           <div className="space-y-2">
-            <p className="text-sm font-medium text-neutral-700">Share link</p>
+            <p className="text-sm font-medium text-neutral-900">Share link</p>
             <div className="flex items-center gap-2">
               <Input
                 readOnly
@@ -325,7 +325,7 @@ function SharePreview({ isActive = true }: { isActive?: boolean }) {
             </div>
           </div>
           <div className="mt-4 space-y-2">
-            <p className="text-sm font-medium text-neutral-700">
+            <p className="text-sm font-medium text-neutral-900">
               Send to contractor
             </p>
             <Input
@@ -425,7 +425,7 @@ function ComparePreview({ isActive = true }: { isActive?: boolean }) {
           >
             <div>
               <p className="text-sm font-medium text-neutral-900">{bid.name}</p>
-              <p className="text-xs text-[var(--muted)]">
+              <p className="text-xs text-neutral-900">
                 {bid.aligned ? "Matches your scope" : "Missing key items"}
               </p>
             </div>

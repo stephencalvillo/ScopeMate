@@ -54,7 +54,7 @@ export default function RootLayout({
       afterSignOutUrl="/"
     >
       <html lang="en" className={manrope.variable}>
-        <body className="min-h-screen bg-[var(--background)] text-[var(--foreground)] antialiased">
+        <body className="min-h-screen bg-[var(--background)] text-neutral-900 antialiased">
           {children}
           <Toaster position="top-right" richColors />
         </body>

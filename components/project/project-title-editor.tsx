@@ -113,7 +113,7 @@ export function ProjectTitleEditor({
           type="button"
           variant="ghost"
           size="sm"
-          className="mt-1.5 h-8 shrink-0 px-2 text-[var(--muted)]"
+          className="mt-1.5 h-8 shrink-0 px-2 text-neutral-900"
           onClick={() => setEditing(true)}
           aria-label="Edit project name"
         >

@@ -44,7 +44,7 @@ export default async function ProjectsPage() {
               </Button>
             ) : null}
           </div>
-          <p className="text-base text-[var(--muted)]">
+          <p className="text-base text-neutral-900">
             Describe what you want in plain language. ScopeBuddy turns it into a
             clear scope you can share with contractors.
           </p>

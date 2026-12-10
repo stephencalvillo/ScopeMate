@@ -236,11 +236,11 @@ function FollowUpQuestionsNav({
   return (
     <div className="flex items-center gap-2">
       {showCount ? (
-        <span className="text-sm tabular-nums text-[var(--muted)]">
+        <span className="text-sm tabular-nums text-neutral-900">
           {pendingCount} left
         </span>
       ) : (
-        <span className="hidden text-sm tabular-nums text-[var(--muted)] sm:inline">
+        <span className="hidden text-sm tabular-nums text-neutral-900 sm:inline">
           {pendingCount} left
         </span>
       )}
@@ -302,7 +302,7 @@ function FollowUpQuestionsBody({
 
   if (loading) {
     return (
-      <div className="flex items-center gap-3 text-sm text-[var(--muted)]">
+      <div className="flex items-center gap-3 text-sm text-neutral-900">
         <Loader2 className="h-4 w-4 animate-spin" />
         Checking what might help contractors quote...
       </div>
@@ -311,7 +311,7 @@ function FollowUpQuestionsBody({
 
   if (questions.length === 0) {
     return (
-      <p className="text-sm text-[var(--muted)]">
+      <p className="text-sm text-neutral-900">
         No extra questions for this project.
       </p>
     );
@@ -354,7 +354,7 @@ function FollowUpQuestionsBody({
       ) : null}
 
       {showMobileCount && !allDone && !showScopeAdded ? (
-        <p className="text-right text-sm tabular-nums text-[var(--muted)] sm:hidden">
+        <p className="text-right text-sm tabular-nums text-neutral-900 sm:hidden">
           {pendingCount} left
         </p>
       ) : null}
@@ -394,7 +394,7 @@ export function useFollowUpConfirmStep(
       ? ({ confirm }: { confirm: () => void }) => (
           <button
             type="button"
-            className="text-sm text-[var(--muted)] underline underline-offset-4 transition-colors hover:text-neutral-900"
+            className="text-sm text-neutral-900 underline underline-offset-4 transition-colors hover:text-neutral-900"
             onClick={() => confirm()}
           >
             Skip all questions

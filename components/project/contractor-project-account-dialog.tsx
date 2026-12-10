@@ -94,13 +94,13 @@ export function ContractorProjectAccountDialog({
               <DialogTitle className="font-display text-lg font-normal tracking-tight text-balance sm:text-xl">
                 Finish your contractor profile
               </DialogTitle>
-              <DialogDescription className="text-[var(--muted)]">
+              <DialogDescription className="text-neutral-900">
                 Save this client project to your contractor account so you can
                 estimate and share it.
               </DialogDescription>
             </DialogHeader>
             {error ? <p className="text-sm text-red-600">{error}</p> : null}
-            <div className="flex items-center justify-center gap-2 py-2 text-sm text-[var(--muted)]">
+            <div className="flex items-center justify-center gap-2 py-2 text-sm text-neutral-900">
               {continuing ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -117,7 +117,7 @@ export function ContractorProjectAccountDialog({
               <DialogTitle className="font-display text-lg font-normal tracking-tight text-balance sm:text-xl">
                 Create a contractor account
               </DialogTitle>
-              <DialogDescription className="text-[var(--muted)]">
+              <DialogDescription className="text-neutral-900">
                 Save this client project so you can estimate, refine the scope,
                 and share it with your client.
               </DialogDescription>

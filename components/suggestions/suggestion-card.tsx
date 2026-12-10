@@ -46,7 +46,7 @@ function SuggestionActions({
 }) {
   if (suggestion.status !== "pending") {
     return (
-      <p className="text-sm text-[var(--muted)]">
+      <p className="text-sm text-neutral-900">
         Waiting for contractor response to your follow-up.
       </p>
     );
@@ -118,10 +118,10 @@ function SuggestionFollowUps({
     <div className="space-y-2 rounded-none bg-neutral-50 p-3">
       {suggestion.follow_ups.map((entry) => (
         <div key={entry.id} className="text-sm">
-          <p className="font-medium text-neutral-800">
+          <p className="font-medium text-neutral-900">
             {entry.author_role === "homeowner" ? "You asked" : "Contractor replied"}
           </p>
-          <p className="text-[var(--muted)]">{entry.message}</p>
+          <p className="text-neutral-900">{entry.message}</p>
         </div>
       ))}
     </div>
@@ -226,7 +226,7 @@ export function SuggestionCard({
           {reviewUrl ? (
             <Link
               href={reviewUrl}
-              className="inline-flex shrink-0 items-center gap-0.5 text-sm text-[var(--muted)] transition-colors hover:text-neutral-900"
+              className="inline-flex shrink-0 items-center gap-0.5 text-sm text-neutral-900 transition-colors hover:text-neutral-900"
             >
               View review
               <ChevronRight className="h-4 w-4" aria-hidden />
@@ -235,7 +235,7 @@ export function SuggestionCard({
         </div>
 
         {body ? (
-          <p className="text-sm leading-6 text-neutral-800">{body}</p>
+          <p className="text-sm leading-6 text-neutral-900">{body}</p>
         ) : null}
 
         <SuggestionFollowUps suggestion={suggestion} />
@@ -252,7 +252,7 @@ export function SuggestionCard({
           {TYPE_LABELS[suggestion.suggestion_type]}
         </p>
         {suggestion.contractor_name ? (
-          <p className="text-sm text-[var(--muted)]">
+          <p className="text-sm text-neutral-900">
             From {suggestion.contractor_name}
           </p>
         ) : null}
@@ -262,7 +262,7 @@ export function SuggestionCard({
           </p>
         ) : null}
         {suggestion.contractor_note ? (
-          <p className="text-sm text-[var(--muted)]">{suggestion.contractor_note}</p>
+          <p className="text-sm text-neutral-900">{suggestion.contractor_note}</p>
         ) : null}
       </div>
 

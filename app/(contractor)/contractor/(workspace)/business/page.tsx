@@ -30,7 +30,7 @@ export default async function ContractorBusinessInfoPage() {
           <h1 className="font-display text-3xl tracking-tight text-neutral-900">
             Business info
           </h1>
-          <p className="text-sm text-[var(--muted)]">
+          <p className="text-sm text-neutral-900">
             Update how your business appears to homeowners and keep your service
             area current for future project matching.
           </p>

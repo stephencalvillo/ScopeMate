@@ -241,7 +241,7 @@ function ProposalEstimateCard({
         </p>
         {decisionButtons("beside-price")}
       </div>
-      <p className="text-sm text-[var(--muted)]">{PROPOSAL_DISCLAIMER}</p>
+      <p className="text-sm text-neutral-900">{PROPOSAL_DISCLAIMER}</p>
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
       {decisionButtons("below")}
     </div>
@@ -283,7 +283,7 @@ function ProposalEstimateStatusCard({
     return (
       <Surface className={rowClassName}>
         <Badge variant="success">Proposal accepted</Badge>
-        <p className="text-sm text-neutral-800">
+        <p className="text-sm text-neutral-900">
           You selected this contractor&apos;s proposal
           {rangeLabel ? ` (${rangeLabel})` : ""}. Other contractors have been
           notified.
@@ -296,7 +296,7 @@ function ProposalEstimateStatusCard({
     return (
       <Surface className={rowClassName}>
         <Badge variant="secondary">Rejected</Badge>
-        <p className="text-sm text-neutral-800">
+        <p className="text-sm text-neutral-900">
           You rejected this estimate. The contractor can see that in their
           portal.
         </p>
@@ -308,7 +308,7 @@ function ProposalEstimateStatusCard({
     return (
       <Surface className={rowClassName}>
         <Badge variant="secondary">Not selected</Badge>
-        <p className="text-sm text-neutral-800">
+        <p className="text-sm text-neutral-900">
           You accepted another contractor&apos;s proposal for this project.
         </p>
       </Surface>
@@ -318,7 +318,7 @@ function ProposalEstimateStatusCard({
   if (projectHasSelectedProposal) {
     return (
       <Surface>
-        <p className="text-sm text-neutral-800">
+        <p className="text-sm text-neutral-900">
           You already accepted a proposal for this project.
         </p>
       </Surface>

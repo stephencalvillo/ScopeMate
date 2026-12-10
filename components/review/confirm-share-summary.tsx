@@ -76,7 +76,7 @@ function SnapshotIdentity({
         <h3 className="font-display text-base leading-6 tracking-tight text-neutral-900 lg:text-lg">
           {title}
         </h3>
-        <p className="mt-1 text-sm text-[var(--muted)]">{typeLabel}</p>
+        <p className="mt-1 text-sm text-neutral-900">{typeLabel}</p>
       </div>
     </>
   );
@@ -94,7 +94,7 @@ function FactRow({
   if (stacked) {
     return (
       <div className="space-y-0.5">
-        <p className="text-sm leading-5 text-[var(--muted)]">{label}</p>
+        <p className="text-label leading-5">{label}</p>
         <p className="text-sm leading-6 text-neutral-900">{value}</p>
       </div>
     );
@@ -102,7 +102,7 @@ function FactRow({
 
   return (
     <div className="flex items-start justify-between gap-4">
-      <p className="min-w-0 flex-1 text-sm leading-6 text-[var(--muted)]">
+      <p className="text-label min-w-0 flex-1 leading-6">
         {label}
       </p>
       <p className="shrink-0 text-right text-sm leading-6 text-neutral-900">
@@ -145,7 +145,7 @@ export function ConfirmShareSummary({
   const heroPhoto = photos[0];
 
   return (
-    <Card className="p-[var(--card-padding)]">
+    <Card className="p-[var(--surface-padding)]">
       <button
         type="button"
         className="flex w-full items-start gap-3 rounded-none text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 lg:hidden"
@@ -159,7 +159,7 @@ export function ConfirmShareSummary({
         />
         <ChevronDown
           className={cn(
-            "mt-1 h-4 w-4 shrink-0 text-[var(--muted)] transition-transform duration-300 ease-out",
+            "mt-1 h-4 w-4 shrink-0 text-neutral-900 transition-transform duration-300 ease-out",
             mobileOpen && "rotate-180"
           )}
           aria-hidden
@@ -181,7 +181,7 @@ export function ConfirmShareSummary({
 
         {photos.length > 1 ? (
           <div className="mt-4 border-t border-[var(--border)] pt-4">
-            <p className="mb-3 text-sm text-[var(--muted)]">Photos</p>
+            <p className="mb-3 text-sm text-neutral-900">Photos</p>
             <div className="flex gap-2">
               {extraPhotos.map((photo) => (
                 <SnapshotPhoto
@@ -192,7 +192,7 @@ export function ConfirmShareSummary({
                 />
               ))}
               {extraPhotoCount > 0 ? (
-                <div className="flex h-12 w-12 items-center justify-center rounded-none bg-neutral-50 text-sm text-[var(--muted)]">
+                <div className="flex h-12 w-12 items-center justify-center rounded-none bg-neutral-50 text-sm text-neutral-900">
                   +{extraPhotoCount}
                 </div>
               ) : null}
@@ -202,8 +202,8 @@ export function ConfirmShareSummary({
 
         {showAbout ? (
           <div className="mt-4 border-t border-[var(--border)] pt-4">
-            <p className="mb-2 text-sm text-[var(--muted)]">Summary</p>
-            <p className="line-clamp-4 text-sm leading-6 text-neutral-800">
+            <p className="mb-2 text-sm text-neutral-900">Summary</p>
+            <p className="line-clamp-4 text-sm leading-6 text-neutral-900">
               {confirmedSummary}
             </p>
           </div>
@@ -211,7 +211,7 @@ export function ConfirmShareSummary({
 
         {showDetails ? (
           <div className="mt-4 space-y-3 border-t border-[var(--border)] pt-4">
-            <p className="text-sm text-[var(--muted)]">Details</p>
+            <p className="text-sm text-neutral-900">Details</p>
             {answeredQuestions.map((question) => (
               <FactRow
                 key={question.id}
@@ -226,7 +226,7 @@ export function ConfirmShareSummary({
         {itemCount > 0 ? (
           <div className="mt-4 space-y-3 border-t border-[var(--border)] pt-4">
             <div className="flex items-start justify-between gap-4">
-              <p className="text-sm text-[var(--muted)]">Scope</p>
+              <p className="text-sm text-neutral-900">Scope</p>
               <p className="text-sm text-neutral-900">
                 {itemCount} {itemCount === 1 ? "item" : "items"}
               </p>

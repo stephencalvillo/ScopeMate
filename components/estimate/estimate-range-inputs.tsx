@@ -69,7 +69,7 @@ export function EstimateRangeInputs({
       return (
         <span
           className={cn(
-            "flex h-11 items-center justify-end self-start text-sm text-[var(--muted)]",
+            "flex h-11 items-center justify-end self-start text-sm text-neutral-900",
             className
           )}
         >
@@ -82,7 +82,7 @@ export function EstimateRangeInputs({
       return (
         <div
           className={cn(
-            "flex h-11 items-center justify-end self-start text-sm text-neutral-800",
+            "flex h-11 items-center justify-end self-start text-sm text-neutral-900",
             className
           )}
         >
@@ -94,7 +94,7 @@ export function EstimateRangeInputs({
     return (
       <div
         className={cn(
-          "flex h-11 items-center justify-end gap-2 self-start text-sm text-neutral-800",
+          "flex h-11 items-center justify-end gap-2 self-start text-sm text-neutral-900",
           className
         )}
       >
@@ -162,7 +162,7 @@ export function EstimateRangeHeader({
   return (
     <div className={cn("hidden items-center gap-4 md:flex", className)}>
       <span className="min-w-0 flex-1" aria-hidden />
-      <span className="shrink-0 text-xs font-medium text-[var(--muted)] md:w-[15rem]">
+      <span className="shrink-0 text-xs font-medium text-neutral-900 md:w-[15rem]">
         {inputMode === "flat" ? "Flat cost" : "Range"}
       </span>
     </div>

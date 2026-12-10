@@ -40,7 +40,7 @@ export function ContractorProjectHeader({
           <Badge variant={statusBadge.variant}>{statusBadge.label}</Badge>
         ) : null}
       </div>
-      <p className="text-sm text-[var(--muted)]">
+      <p className="text-sm text-neutral-900">
         {formatProjectTypeLabel(project.project_type)}
       </p>
     </div>
@@ -129,10 +129,10 @@ function ContractorProjectEstimateSection({
         <ProposalDisclaimerInfo />
       </div>
       {detailParts.length > 0 ? (
-        <p className="text-sm text-neutral-800">{detailParts.join(" · ")}</p>
+        <p className="text-sm text-neutral-900">{detailParts.join(" · ")}</p>
       ) : null}
       {description ? (
-        <p className="text-sm text-neutral-800">{description}</p>
+        <p className="text-sm text-neutral-900">{description}</p>
       ) : null}
     </>
   );
@@ -240,7 +240,7 @@ export function ContractorProjectDetailView({
       {notes?.trim() ? (
         <PageSection title="General notes">
           <SectionSurface>
-            <p className="whitespace-pre-wrap text-sm text-neutral-800">
+            <p className="whitespace-pre-wrap text-sm text-neutral-900">
               {notes}
             </p>
           </SectionSurface>

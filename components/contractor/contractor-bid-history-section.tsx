@@ -57,10 +57,10 @@ function BidHistoryRow({ item }: { item: ContractorReviewListItem }) {
                 {bidHistoryOutcomeLabel(outcome)}
               </Badge>
             </div>
-            <p className="text-sm text-[var(--muted)]">{bidHistoryMeta(item)}</p>
+            <p className="text-sm text-neutral-900">{bidHistoryMeta(item)}</p>
           </div>
           <ChevronRight
-            className="mt-0.5 h-4 w-4 shrink-0 text-[var(--muted)]"
+            className="mt-0.5 h-4 w-4 shrink-0 text-neutral-900"
             aria-hidden
           />
         </div>
@@ -84,7 +84,7 @@ export function ContractorBidHistorySection({
     return (
       <SectionSurface className="space-y-2">
         <p className="text-sm font-medium text-neutral-900">No bid history yet</p>
-        <p className="text-sm text-[var(--muted)]">
+        <p className="text-sm text-neutral-900">
           Past proposals and closed reviews will show up here once you have
           finished jobs on ScopeBuddy.
         </p>
@@ -117,7 +117,7 @@ export function ContractorBidHistorySection({
           <p className="text-sm font-medium text-neutral-900">
             No bids match this filter
           </p>
-          <p className="text-sm text-[var(--muted)]">
+          <p className="text-sm text-neutral-900">
             Try another filter to see your past proposals.
           </p>
         </SectionSurface>

@@ -60,7 +60,7 @@ export function ProposalComparisonSection({
     <SectionSurface className="overflow-x-auto">
       <table className="w-full min-w-[32rem] text-left text-sm">
         <thead>
-          <tr className="border-b border-[var(--border)] text-xs font-medium text-[var(--muted)]">
+          <tr className="border-b border-[var(--border)] text-xs font-medium text-neutral-900">
             <th className="pb-3 pr-4 font-medium">Contractor</th>
             <th className="pb-3 pr-4 font-medium">Proposal range</th>
             <th className="pb-3 pr-4 font-medium">Status</th>
@@ -86,7 +86,7 @@ export function ProposalComparisonSection({
                     {displayContractorName(scope.invitation)}
                   </p>
                   {scope.invitation.contractor_company ? (
-                    <p className="text-[var(--muted)]">
+                    <p className="text-neutral-900">
                       {scope.invitation.contractor_company}
                     </p>
                   ) : null}
@@ -110,7 +110,7 @@ export function ProposalComparisonSection({
           })}
         </tbody>
       </table>
-      <p className="mt-4 text-xs text-[var(--muted)]">{PROPOSAL_DISCLAIMER}</p>
+      <p className="mt-4 text-xs text-neutral-900">{PROPOSAL_DISCLAIMER}</p>
     </SectionSurface>
   );
 
@@ -121,7 +121,7 @@ export function ProposalComparisonSection({
           <h3 className="text-base font-medium text-neutral-900">
             Compare proposals
           </h3>
-          <p className="mt-1 text-sm text-[var(--muted)]">
+          <p className="mt-1 text-sm text-neutral-900">
             Side-by-side proposal ranges from contractors who submitted pricing.
           </p>
         </div>

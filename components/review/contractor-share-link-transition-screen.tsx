@@ -47,7 +47,7 @@ export function ContractorShareLinkTransitionScreen({
             <p className="font-display text-2xl tracking-tight text-balance text-neutral-900">
               Setting up your project review
             </p>
-            <p className="text-sm leading-relaxed text-[var(--muted)]">
+            <p className="text-sm leading-relaxed text-neutral-900">
               {projectTitle
                 ? `Getting ${projectTitle} ready for estimating. This usually takes a few seconds.`
                 : "Getting this project ready for estimating. This usually takes a few seconds."}
@@ -89,7 +89,7 @@ export function ContractorShareLinkTransitionScreen({
           })}
         </div>
 
-        <p className="text-xs text-[var(--muted)]" aria-live="polite">
+        <p className="text-xs text-neutral-900" aria-live="polite">
           {activeStep}…
         </p>
       </div>

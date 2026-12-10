@@ -68,7 +68,7 @@ export function ContractorReviewsList({
       return (
         <SectionSurface className="space-y-2">
           <p className="text-sm font-medium text-neutral-900">Nothing in review</p>
-          <p className="text-sm text-[var(--muted)]">
+          <p className="text-sm text-neutral-900">
             Projects you are reviewing or waiting on will show up here.
           </p>
         </SectionSurface>
@@ -78,7 +78,7 @@ export function ContractorReviewsList({
     return (
       <SectionSurface className="space-y-2">
         <p className="text-sm font-medium text-neutral-900">No reviews yet</p>
-        <p className="text-sm text-[var(--muted)]">
+        <p className="text-sm text-neutral-900">
           When a homeowner invites you to review a project, it will show up here.
           You can still open review links from email while you wait.
         </p>
@@ -103,10 +103,10 @@ export function ContractorReviewsList({
                   </p>
                   {reviewStatusBadge(item)}
                 </div>
-                <p className="text-sm text-[var(--muted)]">{reviewMeta(item)}</p>
+                <p className="text-sm text-neutral-900">{reviewMeta(item)}</p>
               </div>
               <ChevronRight
-                className="mt-0.5 h-4 w-4 shrink-0 text-[var(--muted)]"
+                className="mt-0.5 h-4 w-4 shrink-0 text-neutral-900"
                 aria-hidden
               />
             </div>

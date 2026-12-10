@@ -152,7 +152,7 @@ export function ServiceAreaCombobox({
       ) : null}
 
       {value.trim() && !hasSelection ? (
-        <p className="mt-1.5 text-xs text-[var(--muted)]">
+        <p className="mt-1.5 text-xs text-neutral-900">
           Choose a service area from the list.
         </p>
       ) : null}

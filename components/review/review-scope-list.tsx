@@ -233,7 +233,7 @@ export function ReviewScopeList({
 
   if (groups.length === 0 && !editable) {
     return (
-      <p className="text-sm text-[var(--muted)]">
+      <p className="text-sm text-neutral-900">
         This project does not have any scope items yet.
       </p>
     );
@@ -261,7 +261,7 @@ export function ReviewScopeList({
                       className={cn(
                         layout === "stacked" && "w-full justify-start",
                         layout === "summary" &&
-                          "h-auto text-sm tabular-nums text-neutral-800",
+                          "h-auto text-sm tabular-nums text-neutral-900",
                         layout === "inline" && "w-[15rem]"
                       )}
                     />
@@ -306,7 +306,7 @@ export function ReviewScopeList({
                                 )
                               }
                               className={cn(
-                                "rounded-none p-1.5 text-neutral-600 transition-opacity",
+                                "rounded-none p-1.5 text-neutral-900 transition-opacity",
                                 hoverRevealOnDesktopClassName,
                                 (showCommentForm || draft) && "opacity-100",
                                 "hover:bg-white/80 hover:text-neutral-900"
@@ -462,7 +462,7 @@ export function ReviewScopeList({
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="-ml-2 text-[var(--muted)] hover:text-neutral-900"
+                  className="-ml-2 text-neutral-900 hover:text-neutral-900"
                   onClick={() => setActiveAddCategory(group.category)}
                 >
                   <Plus className="h-4 w-4" />
@@ -633,10 +633,10 @@ function FollowUpReplyPanel({
     <div className="space-y-3 rounded-none bg-neutral-50 p-3">
       {suggestion.follow_ups?.map((entry) => (
         <div key={entry.id} className="text-sm">
-          <p className="font-medium text-neutral-800">
+          <p className="font-medium text-neutral-900">
             {entry.author_role === "homeowner" ? "Homeowner asked" : "You replied"}
           </p>
-          <p className="text-[var(--muted)]">{entry.message}</p>
+          <p className="text-neutral-900">{entry.message}</p>
         </div>
       ))}
       <Textarea

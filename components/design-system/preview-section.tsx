@@ -16,7 +16,7 @@ export function PreviewSection({
       <div>
         <h3 className="text-sm font-medium text-neutral-900">{title}</h3>
         {description ? (
-          <p className="mt-1 text-sm text-[var(--muted)]">{description}</p>
+          <p className="mt-1 text-sm text-neutral-900">{description}</p>
         ) : null}
       </div>
       <div

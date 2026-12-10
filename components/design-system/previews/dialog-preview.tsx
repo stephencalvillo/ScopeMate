@@ -21,7 +21,7 @@ export function DialogPreview() {
           <DialogHeader>
             <DialogTitle>Delete scope item?</DialogTitle>
           </DialogHeader>
-          <p className="text-sm text-[var(--muted)]">
+          <p className="text-sm text-neutral-900">
             This removes the item from the project scope. You can add it back
             later if needed.
           </p>

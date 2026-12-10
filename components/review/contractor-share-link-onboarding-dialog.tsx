@@ -175,7 +175,7 @@ export function ContractorShareLinkOnboardingDialog({
               <DialogTitle className="font-display text-lg font-normal tracking-tight text-balance break-words sm:text-xl">
                 {displayHomeownerName} shared a project with you
               </DialogTitle>
-              <DialogDescription className="text-[var(--muted)]">
+              <DialogDescription className="text-neutral-900">
                 Tell us about your business, then create an account when
                 you&apos;re ready to estimate and submit your proposal.
               </DialogDescription>
@@ -238,7 +238,7 @@ export function ContractorShareLinkOnboardingDialog({
               <DialogTitle className="font-display text-lg font-normal tracking-tight text-balance break-words sm:text-xl">
                 {signupTitle}
               </DialogTitle>
-              <DialogDescription className="text-[var(--muted)]">
+              <DialogDescription className="text-neutral-900">
                 {signupDescription}
               </DialogDescription>
             </DialogHeader>

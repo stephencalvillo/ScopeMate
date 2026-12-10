@@ -93,7 +93,7 @@ export function ContractorDraftAddSuggestionRow({
   return (
     <ContractorSuggestionShell>
       <div className="space-y-2">
-        <p className="text-xs text-[var(--muted)]">You are suggesting</p>
+        <p className="text-xs text-neutral-900">You are suggesting</p>
         <div
           className={cn(
             "grid gap-3",

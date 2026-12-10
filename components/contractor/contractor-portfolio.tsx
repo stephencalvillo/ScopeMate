@@ -26,12 +26,12 @@ function ActiveProjectsGrid({
   if (!hasProjects) {
     return (
       <div className="space-y-4">
-        <p className="text-sm text-[var(--muted)]">
+        <p className="text-sm text-neutral-900">
           Client projects you&apos;ve scoped and jobs accepted by homeowners.
         </p>
         <SectionSurface className="space-y-2">
           <p className="text-sm font-medium text-neutral-900">No active projects</p>
-          <p className="text-sm text-[var(--muted)]">
+          <p className="text-sm text-neutral-900">
             Start a client project or wait for a homeowner to accept your
             proposal.
           </p>

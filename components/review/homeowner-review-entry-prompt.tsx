@@ -24,7 +24,7 @@ export function HomeownerReviewEntryPrompt({
             ? "Your contractor shared a project with you"
             : "Are you the homeowner?"}
         </h2>
-        <p className="text-sm text-[var(--muted)]">
+        <p className="text-sm text-neutral-900">
           {isContractorShared
             ? "Create a free homeowner account to save this scope, suggest changes, and keep everything in one place."
             : "This link is for contractors to review your project. Sign in to open your project dashboard instead."}

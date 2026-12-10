@@ -87,7 +87,7 @@ export function MockupsSection({
     <button
       type="button"
       onClick={() => setStudioOpen(true)}
-      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-none text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
+      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-none text-neutral-900 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
       aria-label="Open mock-up studio"
     >
       <Plus className="h-4 w-4" aria-hidden />
@@ -105,7 +105,7 @@ export function MockupsSection({
         {mockups.map((mockup, index) => (
           <div
             key={mockup.id}
-            className="group relative aspect-[4/3] overflow-hidden rounded-none bg-neutral-100"
+            className="group relative aspect-[4/3] overflow-hidden rounded-none border border-black bg-neutral-100"
           >
             <button
               type="button"
@@ -167,7 +167,7 @@ export function MockupsSection({
       {layout === "embedded" ? (
         <div className="space-y-4">
           <div className="flex items-start justify-between gap-4">
-            <p className="max-w-xl text-sm leading-6 text-[var(--muted)]">
+            <p className="max-w-xl text-sm leading-6 text-neutral-900">
               {DESCRIPTION}
             </p>
             {plus}
@@ -181,7 +181,7 @@ export function MockupsSection({
             <h2 className="font-display text-lg text-neutral-900">Mockups</h2>
             {plus}
           </div>
-          <p className="text-sm leading-6 text-[var(--muted)]">{DESCRIPTION}</p>
+          <p className="text-sm leading-6 text-neutral-900">{DESCRIPTION}</p>
           {error ? <p className="text-sm text-red-600">{error}</p> : null}
           {gallery}
         </section>

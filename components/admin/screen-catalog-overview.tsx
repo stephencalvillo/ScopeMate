@@ -34,20 +34,20 @@ export function ScreenCatalogOverview() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-bold text-[var(--muted)]">
+          <p className="text-xs font-bold text-neutral-900">
             Screen catalog
           </p>
           <h1 className="font-display text-3xl tracking-tight text-neutral-900">
             User-facing screens
           </h1>
-          <p className="mt-2 max-w-2xl text-sm text-[var(--muted)]">
+          <p className="mt-2 max-w-2xl text-sm text-neutral-900">
             Walk the path each audience takes. Open a flow, then click a screen
             to view that page beside the map.
           </p>
         </div>
         <Link
           href="/adminpanel"
-          className="text-sm text-neutral-700 underline-offset-4 hover:underline"
+          className="text-sm text-neutral-900 underline-offset-4 hover:underline"
         >
           Back to dashboard
         </Link>
@@ -63,12 +63,12 @@ export function ScreenCatalogOverview() {
               <Card className="h-full transition hover:border-neutral-300">
                 <CardHeader>
                   <CardDescription>{count} screens</CardDescription>
-                  <CardTitle className="group-hover:text-neutral-700">
+                  <CardTitle className="group-hover:text-neutral-900">
                     {meta.title}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-sm text-[var(--muted)]">{meta.description}</p>
+                  <p className="text-sm text-neutral-900">{meta.description}</p>
                 </CardContent>
               </Card>
             </Link>

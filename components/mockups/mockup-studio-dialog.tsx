@@ -204,13 +204,13 @@ function ImageWell({
               aria-label={`Add ${label.toLowerCase()}`}
             >
               {primary ? (
-                <ImageIcon className="h-6 w-6 text-neutral-400" aria-hidden />
+                <ImageIcon className="h-6 w-6 text-neutral-900" aria-hidden />
               ) : null}
             </button>
           );
         })}
       </div>
-      {hint ? <p className="mt-2 text-sm text-[var(--muted)]">{hint}</p> : null}
+      {hint ? <p className="mt-2 text-sm text-neutral-900">{hint}</p> : null}
     </div>
   );
 }
@@ -470,7 +470,7 @@ export function MockupStudioDialog({
         >
           <div className="flex shrink-0 items-center gap-3 border-b border-[var(--border)] px-5 py-4">
             <Dialog.Close
-              className="rounded-none p-1 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900"
+              className="rounded-none p-1 text-neutral-900 transition-colors hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900"
               aria-label="Close"
             >
               <X className="h-4 w-4" />
@@ -557,13 +557,13 @@ export function MockupStudioDialog({
                 <p className="text-sm font-semibold text-neutral-900">
                   {workingCopy}
                 </p>
-                <p className="text-sm text-[var(--muted)]">
+                <p className="text-sm text-neutral-900">
                   Applying your inspiration to the photo of your space. This
                   usually takes a moment.
                 </p>
                 <div className="flex aspect-[16/10] items-center justify-center rounded-none bg-neutral-100">
                   <Loader2
-                    className="h-8 w-8 animate-spin text-neutral-400"
+                    className="h-8 w-8 animate-spin text-neutral-900"
                     aria-hidden
                   />
                 </div>
@@ -578,7 +578,7 @@ export function MockupStudioDialog({
                   </p>
                   <button
                     type="button"
-                    className="mt-2 text-sm text-[var(--muted)] transition-colors hover:text-neutral-900"
+                    className="mt-2 text-sm text-neutral-900 transition-colors hover:text-neutral-900"
                     onClick={handleEdit}
                     disabled={busy || saving}
                   >
@@ -600,7 +600,7 @@ export function MockupStudioDialog({
                       {busy ? (
                         <div className="absolute inset-0 flex items-center justify-center">
                           <Loader2
-                            className="h-8 w-8 animate-spin text-neutral-700"
+                            className="h-8 w-8 animate-spin text-neutral-900"
                             aria-hidden
                           />
                         </div>

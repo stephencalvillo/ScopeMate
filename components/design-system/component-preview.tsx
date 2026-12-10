@@ -32,13 +32,13 @@ export function ComponentPreview({
   return (
     <div className="space-y-8">
       <header className="space-y-3 border-b border-[var(--border)] pb-6">
-        <p className="text-xs font-bold text-[var(--muted-foreground)]">
+        <p className="text-xs font-bold text-neutral-900">
           {componentCategories[component.category].label}
         </p>
         <h1 className="font-display text-3xl tracking-tight text-neutral-900">
           {component.name}
         </h1>
-        <p className="max-w-2xl text-sm leading-6 text-[var(--muted)]">
+        <p className="max-w-2xl text-sm leading-6 text-neutral-900">
           {component.description}
         </p>
         <div className="flex flex-wrap gap-4 text-xs text-neutral-900">

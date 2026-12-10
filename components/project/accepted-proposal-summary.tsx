@@ -28,9 +28,9 @@ export function AcceptedProposalSummary({
             {summary.contractorCompany ? ` · ${summary.contractorCompany}` : ""}
           </p>
           {detailParts.length > 0 ? (
-            <p className="text-sm text-neutral-800">{detailParts.join(" · ")}</p>
+            <p className="text-sm text-neutral-900">{detailParts.join(" · ")}</p>
           ) : null}
-          <p className="text-sm text-[var(--muted)]">
+          <p className="text-sm text-neutral-900">
             Other submitted proposals were declined. Contractors have been
             notified.
           </p>

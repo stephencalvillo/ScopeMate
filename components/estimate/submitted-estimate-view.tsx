@@ -31,7 +31,7 @@ export function ProjectEstimateSummary({
         <p className="font-display text-3xl tracking-tight text-neutral-900">
           {rangeLabel}
         </p>
-        <p className="text-sm text-[var(--muted)]">{PROPOSAL_DISCLAIMER}</p>
+        <p className="text-sm text-neutral-900">{PROPOSAL_DISCLAIMER}</p>
       </SectionSurface>
     </PageSection>
   );
@@ -48,6 +48,6 @@ export function SubmittedEstimateView({
 
 export function EstimateDisclaimerNote() {
   return (
-    <p className="text-xs text-[var(--muted)]">{ESTIMATE_DISCLAIMER}</p>
+    <p className="text-xs text-neutral-900">{ESTIMATE_DISCLAIMER}</p>
   );
 }

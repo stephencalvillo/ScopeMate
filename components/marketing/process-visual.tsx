@@ -25,7 +25,7 @@ export function ProcessVisual({ steps, className }: ProcessVisualProps) {
           </Card>
           {index < steps.length - 1 ? (
             <ArrowRight
-              className="hidden h-5 w-5 shrink-0 text-[var(--muted)] md:block"
+              className="hidden h-5 w-5 shrink-0 text-neutral-900 md:block"
               aria-hidden
             />
           ) : null}

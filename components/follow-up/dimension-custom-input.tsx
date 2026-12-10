@@ -69,7 +69,7 @@ export function DimensionCustomInput({
         </div>
       </div>
       {sqFt ? (
-        <p className="text-sm text-[var(--muted)]">
+        <p className="text-sm text-neutral-900">
           Estimated area: {sqFt.toLocaleString()} sq ft
         </p>
       ) : null}

@@ -33,7 +33,7 @@ export function SharedProjectView({
             {PROJECT_STATUS_LABELS[project.status]}
           </Badge>
         </div>
-        <p className="text-sm text-[var(--muted)]">
+        <p className="text-sm text-neutral-900">
           {formatProjectTypeLabel(project.project_type)}
         </p>
       </div>

@@ -48,14 +48,14 @@ export function ContractorEstimateBar({
           </div>
         )
       ) : (
-        <p className="font-display text-2xl tracking-tight text-[var(--muted)]">
+        <p className="font-display text-2xl tracking-tight text-neutral-900">
           —
         </p>
       )}
-      <p className="text-sm text-[var(--muted)]">
+      <p className="text-sm text-neutral-900">
         {submitted ? PROPOSAL_DISCLAIMER : ESTIMATE_DISCLAIMER}
       </p>
-      {message ? <p className="text-sm text-[var(--muted)]">{message}</p> : null}
+      {message ? <p className="text-sm text-neutral-900">{message}</p> : null}
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
     </div>
   );

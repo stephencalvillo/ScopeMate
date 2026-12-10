@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import {
   PageSection,
@@ -57,9 +58,11 @@ export function PhotoLightbox({
   const photo = photos[index];
   const isRemoving = removingPhotoId === photo.id;
 
-  return (
+  // Portal to <body> so the viewer covers the whole window, including the
+  // sticky header and footer, instead of being trapped inside a page section.
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/90"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-neutral-950/90"
       role="dialog"
       aria-modal="true"
       aria-label="Photo viewer"
@@ -125,7 +128,8 @@ export function PhotoLightbox({
         onClick={onClose}
         aria-label="Close photo viewer"
       />
-    </div>
+    </div>,
+    document.body
   );
 }
 
@@ -141,7 +145,7 @@ export function SharedPhotoGallery({
 
   const gallery =
     photos.length === 0 ? (
-      <p className="text-sm text-[var(--muted)]">
+      <p className="text-sm text-neutral-900">
         No photos were shared for this project.
       </p>
     ) : (
@@ -155,7 +159,7 @@ export function SharedPhotoGallery({
               setLightboxOpen(true);
             }}
             className={cn(
-              "aspect-square overflow-hidden rounded-none border border-[var(--border)] bg-neutral-100",
+              "aspect-square overflow-hidden rounded-none border border-black bg-neutral-100",
               "transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900"
             )}
           >

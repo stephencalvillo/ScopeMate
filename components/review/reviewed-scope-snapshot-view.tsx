@@ -42,9 +42,9 @@ type ScopeView = "submitted" | "current";
 
 function SuggestionTypeLabel({ label }: { label: string }) {
   return (
-    <p className="flex items-center gap-1.5 text-xs text-[var(--muted)]">
+    <p className="flex items-center gap-1.5 text-xs text-neutral-900">
       <MessageSquare
-        className="h-3.5 w-3.5 shrink-0 text-neutral-500"
+        className="h-3.5 w-3.5 shrink-0 text-neutral-900"
         aria-hidden
       />
       <span>{label}</span>
@@ -161,19 +161,19 @@ function InlineSuggestionActions({
 
   if (suggestion.status === "accepted") {
     return (
-      <p className="shrink-0 text-xs font-medium text-[var(--muted)]">Accepted</p>
+      <p className="shrink-0 text-xs font-medium text-neutral-900">Accepted</p>
     );
   }
 
   if (suggestion.status === "rejected") {
     return (
-      <p className="shrink-0 text-xs font-medium text-[var(--muted)]">Declined</p>
+      <p className="shrink-0 text-xs font-medium text-neutral-900">Declined</p>
     );
   }
 
   if (suggestion.status === "follow_up_requested") {
     return (
-      <p className="max-w-[9rem] shrink-0 text-right text-xs text-[var(--muted)]">
+      <p className="max-w-[9rem] shrink-0 text-right text-xs text-neutral-900">
         Waiting for contractor
       </p>
     );
@@ -317,7 +317,7 @@ function InlineSnapshotSuggestion({
                   </p>
                 ) : null}
                 {snapshotSuggestion.contractor_note ? (
-                  <p className="text-sm leading-5 text-neutral-800">
+                  <p className="text-sm leading-5 text-neutral-900">
                     {snapshotSuggestion.contractor_note}
                   </p>
                 ) : null}
@@ -330,7 +330,7 @@ function InlineSnapshotSuggestion({
                   </p>
                 ) : null}
                 {snapshotSuggestion.suggested_text ? (
-                  <p className="text-sm text-neutral-800">
+                  <p className="text-sm text-neutral-900">
                     {snapshotSuggestion.suggested_text}
                   </p>
                 ) : null}
@@ -341,12 +341,12 @@ function InlineSnapshotSuggestion({
               <div className="space-y-1 pt-1">
                 {liveSuggestion.follow_ups.map((entry) => (
                   <div key={entry.id} className="text-sm">
-                    <p className="font-medium text-neutral-800">
+                    <p className="font-medium text-neutral-900">
                       {entry.author_role === "homeowner"
                         ? "You asked"
                         : "Contractor replied"}
                     </p>
-                    <p className="text-[var(--muted)]">{entry.message}</p>
+                    <p className="text-neutral-900">{entry.message}</p>
                   </div>
                 ))}
               </div>
@@ -412,7 +412,7 @@ function CurrentScopeList({
 
   if (groups.length === 0) {
     return (
-      <p className="text-sm text-[var(--muted)]">
+      <p className="text-sm text-neutral-900">
         This project does not have any scope items yet.
       </p>
     );
@@ -507,7 +507,7 @@ function SubmittedScopeList({
 
   if (groups.length === 0) {
     return (
-      <p className="text-sm text-[var(--muted)]">
+      <p className="text-sm text-neutral-900">
         This review did not include any scope items.
       </p>
     );
@@ -596,7 +596,7 @@ function ContractorNotes({ notes }: { notes?: string | null }) {
   return (
     <PageSection title="Notes from contractor">
       <SectionSurface>
-        <p className="whitespace-pre-wrap text-sm text-neutral-800">{trimmed}</p>
+        <p className="whitespace-pre-wrap text-sm text-neutral-900">{trimmed}</p>
       </SectionSurface>
     </PageSection>
   );
@@ -713,7 +713,7 @@ export function ReviewedScopeSnapshotView({
             contractorName={contractorName}
           />
           {view === "submitted" && contractorChangeStatus ? (
-            <p className="text-sm text-[var(--muted)]">{contractorChangeStatus}</p>
+            <p className="text-sm text-neutral-900">{contractorChangeStatus}</p>
           ) : null}
         </div>
       ) : null}
@@ -724,7 +724,7 @@ export function ReviewedScopeSnapshotView({
           <ContractorNotes notes={contractorNotes} />
           {belowNotes}
           <SectionSurface>
-            <p className="text-sm text-neutral-800">
+            <p className="text-sm text-neutral-900">
               No scope snapshot was saved for this review. Use the suggestions
               below to see what this contractor proposed.
             </p>

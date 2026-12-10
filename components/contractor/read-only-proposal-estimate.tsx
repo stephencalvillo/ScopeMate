@@ -36,7 +36,7 @@ export function ReadOnlyProposalEstimate({
 
   if (groups.length === 0) {
     return (
-      <p className="text-sm text-[var(--muted)]">
+      <p className="text-sm text-neutral-900">
         This project does not have any scope items yet.
       </p>
     );

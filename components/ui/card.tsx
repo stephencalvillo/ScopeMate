@@ -22,7 +22,7 @@ export function CardHeader({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("space-y-1.5 p-[var(--card-padding)] pb-4", className)}
+      className={cn("space-y-1.5 p-[var(--surface-padding)] pb-4", className)}
       {...props}
     />
   );
@@ -57,6 +57,6 @@ export function CardContent({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn("p-[var(--card-padding)] pt-0", className)} {...props} />
+    <div className={cn("p-[var(--surface-padding)] pt-0", className)} {...props} />
   );
 }

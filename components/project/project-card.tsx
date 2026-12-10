@@ -43,7 +43,7 @@ export function ProjectCard({
             <Badge variant={statusBadge.variant}>{statusBadge.label}</Badge>
           </div>
         </CardHeader>
-        <CardContent className="space-y-2 text-sm text-[var(--muted)]">
+        <CardContent className="space-y-2 text-sm text-neutral-900">
           {showProjectType ? (
             <p>{formatProjectTypeLabel(project.project_type)}</p>
           ) : null}

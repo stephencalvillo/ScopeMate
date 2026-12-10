@@ -166,7 +166,7 @@ export function ProjectActionsMenu({
           <DialogHeader>
             <DialogTitle>Delete this project?</DialogTitle>
           </DialogHeader>
-          <p className="text-sm text-[var(--muted)]">
+          <p className="text-sm text-neutral-900">
             This permanently removes the project and its scope. This cannot be
             undone.
           </p>

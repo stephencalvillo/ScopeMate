@@ -56,7 +56,7 @@ export function NeedsAttentionPanel({
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 text-sm text-[var(--muted)]">
+      <div className="flex items-center gap-2 text-sm text-neutral-900">
         <Loader2 className="h-4 w-4 animate-spin" />
         Loading items that need your response
       </div>
@@ -66,7 +66,7 @@ export function NeedsAttentionPanel({
   if (needsAttention.length === 0 && awaitingContractor.length === 0) {
     return (
       <SectionSurface>
-        <p className="text-sm text-neutral-800">
+        <p className="text-sm text-neutral-900">
           Nothing needs your response right now. Contractor suggestions will
           appear here when a review is submitted.
         </p>
@@ -78,7 +78,7 @@ export function NeedsAttentionPanel({
     <div className="space-y-8">
       {needsAttention.length > 0 ? (
         <div className="space-y-4">
-          <p className="text-sm text-[var(--muted)]">
+          <p className="text-sm text-neutral-900">
             {needsAttention.length} suggestion
             {needsAttention.length === 1 ? "" : "s"} waiting for your response
           </p>
@@ -99,7 +99,7 @@ export function NeedsAttentionPanel({
         </div>
       ) : (
         <SectionSurface>
-          <p className="text-sm text-neutral-800">
+          <p className="text-sm text-neutral-900">
             All suggestions have been addressed. Check back when new reviews come
             in.
           </p>
@@ -120,12 +120,12 @@ export function NeedsAttentionPanel({
                   </p>
                   <Link
                     href={`/projects/${projectId}/reviews/${suggestion.invitation_id}`}
-                    className="text-sm text-[var(--muted)] hover:text-neutral-900"
+                    className="text-sm text-neutral-900 hover:text-neutral-900"
                   >
                     View review
                   </Link>
                 </div>
-                <p className="text-sm text-[var(--muted)]">
+                <p className="text-sm text-neutral-900">
                   Waiting for a reply to your follow-up question.
                 </p>
               </SectionSurface>

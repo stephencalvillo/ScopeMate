@@ -11,6 +11,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import { createPortal } from "react-dom";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import { ArrowLeft, Link2 } from "lucide-react";
@@ -487,7 +488,7 @@ export function ProjectShareProvider({
       ) : null}
 
       {isClaimingProject ? (
-        <div className="rounded-none border border-neutral-200 bg-white px-4 py-3 text-sm text-[var(--muted)]">
+        <div className="rounded-none border border-neutral-200 bg-white px-4 py-3 text-sm text-neutral-900">
           Saving this project to your account...
         </div>
       ) : null}
@@ -526,7 +527,7 @@ export function ProjectShareProvider({
                   <p className="font-display text-lg text-neutral-900">
                     {shareCopy.sectionTitle}
                   </p>
-                  <p className="text-sm text-[var(--muted)]">
+                  <p className="text-sm text-neutral-900">
                     {shareCopy.description}
                   </p>
                 </div>
@@ -589,9 +590,19 @@ function ProjectStickyBar({
   backHref: "/projects" | "/contractor";
   onShare: () => void;
 }) {
-  return (
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    setSlot(document.getElementById("app-subnav-slot"));
+  }, []);
+
+  const bar = (
     <div
-      className="pointer-events-none fixed inset-x-0 top-16 z-30 overflow-hidden"
+      className={cn(
+        "pointer-events-none inset-x-0 overflow-hidden",
+        // Inside the sticky header it moves with it; elsewhere pin under it.
+        slot ? "absolute top-0" : "fixed top-16 z-30"
+      )}
       aria-hidden={!visible}
       inert={!visible}
     >
@@ -630,6 +641,8 @@ function ProjectStickyBar({
       </div>
     </div>
   );
+
+  return slot ? createPortal(bar, slot) : bar;
 }
 
 export function ProjectShareHeaderRow({ children }: { children: ReactNode }) {

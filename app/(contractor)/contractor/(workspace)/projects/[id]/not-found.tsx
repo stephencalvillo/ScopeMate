@@ -11,7 +11,7 @@ export default function ContractorProjectNotFound() {
         <h1 className="font-display text-2xl tracking-tight text-neutral-900">
           Project not found
         </h1>
-        <p className="text-sm text-[var(--muted)]">
+        <p className="text-sm text-neutral-900">
           This client project may have been removed, or you may not have access to
           it. Try creating a new one from your contractor portal.
         </p>

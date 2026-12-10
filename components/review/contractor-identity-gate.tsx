@@ -67,7 +67,7 @@ export function ContractorIdentityGate({
         <h1 className="font-display text-3xl tracking-tight text-neutral-900">
           Confirm your details
         </h1>
-        <p className="text-sm text-[var(--muted)]">
+        <p className="text-sm text-neutral-900">
           Before reviewing the project scope, confirm how we should show your name
           to the homeowner.
         </p>

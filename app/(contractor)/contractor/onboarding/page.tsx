@@ -23,7 +23,7 @@ export default async function ContractorOnboardingPage() {
         <h1 className="font-display text-3xl tracking-tight text-balance text-neutral-900 sm:text-4xl">
           Set up your contractor profile
         </h1>
-        <p className="text-sm text-[var(--muted)]">
+        <p className="text-sm text-neutral-900">
           Confirm your business details so ScopeBuddy can link your past and
           future project reviews. You can switch back to homeowner projects
           anytime from the account menu.

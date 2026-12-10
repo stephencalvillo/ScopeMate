@@ -68,11 +68,11 @@ function ProjectHeaderMeta({
       </div>
       {showLocationMeta ? (
         locationOnly ? (
-          <p className="text-sm text-[var(--muted)]">
+          <p className="text-sm text-neutral-900">
             {formatProjectLocation(project)}
           </p>
         ) : (
-          <p className="flex flex-wrap items-center gap-1.5 text-sm text-[var(--muted)]">
+          <p className="flex flex-wrap items-center gap-1.5 text-sm text-neutral-900">
             <span>{formatProjectTypeLabel(project.project_type)}</span>
             <span aria-hidden>{"\u00b7"}</span>
             <span className="inline-flex items-center gap-1.5">
@@ -321,7 +321,7 @@ export function ProjectDetailView({
 
         <Suspense
           fallback={
-            <div className="text-sm text-[var(--muted)]">Loading project...</div>
+            <div className="text-sm text-neutral-900">Loading project...</div>
           }
         >
           {useOwnerWorkspace ? (

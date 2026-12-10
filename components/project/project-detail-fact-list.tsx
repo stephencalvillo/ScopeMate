@@ -11,8 +11,8 @@ export function ProjectDetailFactList({
     <ul className="space-y-3">
       {facts.map((fact) => (
         <li key={fact.id} className="space-y-0.5">
-          <p className="text-sm text-[var(--muted)]">{fact.label}</p>
-          <p className="text-sm leading-6 text-neutral-800">{fact.value}</p>
+          <p className="text-label">{fact.label}</p>
+          <p className="text-sm leading-6 text-neutral-900">{fact.value}</p>
         </li>
       ))}
     </ul>

@@ -22,7 +22,7 @@ export function TimelineStartChoices({
     <div className="space-y-3">
       <div className="space-y-1">
         <Label>{label}</Label>
-        <p className="text-sm text-[var(--muted)]">{helperText}</p>
+        <p className="text-sm text-neutral-900">{helperText}</p>
       </div>
       <div className="flex flex-wrap gap-2">
         {TIMELINE_CHOICES.map((choice) => (

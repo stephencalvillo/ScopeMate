@@ -35,7 +35,7 @@ export default function ProjectsError({
                   : "Something went wrong"}
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4 text-sm text-[var(--muted)]">
+        <CardContent className="space-y-4 text-sm text-neutral-900">
           {isDatabaseError ? (
             <p>
               You signed in successfully, but ScopeBuddy still needs Supabase to

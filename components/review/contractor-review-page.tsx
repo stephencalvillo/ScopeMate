@@ -289,7 +289,7 @@ export function ContractorReviewPage({ token }: { token: string }) {
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 text-sm text-[var(--muted)]">
+      <div className="flex items-center gap-2 text-sm text-neutral-900">
         <Loader2 className="h-4 w-4 animate-spin" />
         Loading project review
       </div>

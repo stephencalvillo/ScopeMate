@@ -149,7 +149,7 @@ export function AdminPreviewScreen({ screen }: { screen: ScreenCatalogEntry }) {
 
 function PreviewLoading() {
   return (
-    <div className="py-12 text-sm text-[var(--muted)]">Loading preview…</div>
+    <div className="py-12 text-sm text-neutral-900">Loading preview…</div>
   );
 }
 
@@ -169,7 +169,7 @@ function HomeownerProjectsListPreview() {
           <h1 className="font-display text-4xl tracking-tight text-neutral-900 text-balance">
             Your projects
           </h1>
-          <p className="text-base text-[var(--muted)]">
+          <p className="text-base text-neutral-900">
             Describe what you want in plain language. ScopeBuddy turns it into a
             clear scope you can share with contractors.
           </p>
@@ -195,7 +195,7 @@ function HomeownerNewProjectPreview() {
           <h1 className="font-display text-3xl tracking-tight text-neutral-900 text-balance sm:text-4xl">
             {homeowner.title}
           </h1>
-          <p className="text-sm text-[var(--muted)] sm:text-base">
+          <p className="text-sm text-neutral-900 sm:text-base">
             {homeowner.subtitle}
           </p>
         </div>
@@ -215,7 +215,7 @@ function ContractorNewProjectPreview() {
           <h1 className="font-display text-3xl tracking-tight text-balance text-neutral-900 sm:text-4xl">
             {getStartedContractor.title}
           </h1>
-          <p className="text-sm text-[var(--muted)] sm:text-base">
+          <p className="text-sm text-neutral-900 sm:text-base">
             {getStartedContractor.subtitle}
           </p>
         </div>
@@ -239,7 +239,7 @@ function ContractorBusinessPreview() {
           <h1 className="font-display text-3xl tracking-tight text-neutral-900">
             Business info
           </h1>
-          <p className="text-sm text-[var(--muted)]">
+          <p className="text-sm text-neutral-900">
             Update how your business appears to homeowners and keep your service
             area current for future project matching.
           </p>
@@ -268,7 +268,7 @@ function ContractorOnboardingPreview() {
           <h1 className="font-display text-3xl tracking-tight text-balance text-neutral-900 sm:text-4xl">
             Set up your contractor profile
           </h1>
-          <p className="text-sm text-[var(--muted)]">
+          <p className="text-sm text-neutral-900">
             Confirm your business details so ScopeBuddy can link your past and
             future project reviews.
           </p>
@@ -289,7 +289,7 @@ function ContractorOnboardingPreview() {
 
 function AdminPreviewContractorCompleteSetup() {
   return (
-    <div className="flex items-center justify-center gap-2 py-16 text-sm text-[var(--muted)]">
+    <div className="flex items-center justify-center gap-2 py-16 text-sm text-neutral-900">
       <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
       Setting up your contractor account
     </div>

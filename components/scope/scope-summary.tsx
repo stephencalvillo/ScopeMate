@@ -18,7 +18,7 @@ export function ScopeSummary({
   if (!summary && !headerAction) return null;
 
   const body = summary ? (
-    <p className="text-sm leading-6 text-neutral-800">{summary}</p>
+    <p className="text-sm leading-6 text-neutral-900">{summary}</p>
   ) : null;
 
   if (embedded) {

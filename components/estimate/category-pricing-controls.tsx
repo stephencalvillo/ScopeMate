@@ -56,7 +56,7 @@ export function ScopePricingModeControl({ className }: { className?: string }) {
 
   return (
     <div className={cn("flex items-center gap-2", className)}>
-      <span className="text-sm text-[var(--muted)]">Price as:</span>
+      <span className="text-sm text-neutral-900">Price as:</span>
       <SegmentedToggle
         value={pricingMode}
         disabled={saving || generating}

@@ -79,14 +79,14 @@ export function OwnerProjectWorkspace({
           Project summary
         </h2>
         {summary ? (
-          <p className="text-sm leading-6 text-neutral-800">{summary}</p>
+          <p className="text-sm leading-6 text-neutral-900">{summary}</p>
         ) : (
-          <p className="text-sm text-[var(--muted)]">No project summary yet.</p>
+          <p className="text-sm text-neutral-900">No project summary yet.</p>
         )}
         {summary ? (
           <button
             type="button"
-            className="text-sm text-[var(--muted)] transition-colors hover:text-neutral-900"
+            className="text-sm text-neutral-900 transition-colors hover:text-neutral-900"
             onClick={() => setUpdateDialogOpen(true)}
           >
             Edit summary

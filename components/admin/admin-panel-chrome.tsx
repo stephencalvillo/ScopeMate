@@ -35,26 +35,26 @@ export function AdminPanelChrome({
           }
         >
           <div className="min-w-0">
-            <p className="text-xs font-bold text-[var(--muted)]">
+            <p className="text-xs font-bold text-neutral-900">
               ScopeBuddy Admin
             </p>
             <h1 className="font-display text-2xl tracking-tight text-neutral-900">
               {title}
             </h1>
             {subtitle ? (
-              <p className="mt-1 max-w-2xl text-sm text-[var(--muted)]">{subtitle}</p>
+              <p className="mt-1 max-w-2xl text-sm text-neutral-900">{subtitle}</p>
             ) : null}
           </div>
           <div className="flex items-center gap-4">
             <Link
               href={backHref}
-              className="hidden text-sm text-neutral-700 underline-offset-4 hover:underline sm:inline"
+              className="hidden text-sm text-neutral-900 underline-offset-4 hover:underline sm:inline"
             >
               {backLabel}
             </Link>
             <Link
               href="/"
-              className="inline-flex h-9 items-center rounded-none border border-[var(--border)] bg-white px-3 text-sm text-neutral-700 transition hover:bg-neutral-50"
+              className="inline-flex h-9 items-center rounded-none border border-[var(--border)] bg-white px-3 text-sm text-neutral-900 transition hover:bg-neutral-50"
             >
               View site
             </Link>

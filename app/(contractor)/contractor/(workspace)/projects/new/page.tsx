@@ -26,7 +26,7 @@ export default async function ContractorNewClientProjectPage() {
           <h1 className="font-display text-3xl tracking-tight text-balance text-neutral-900 sm:text-4xl">
             {getStartedContractor.title}
           </h1>
-          <p className="text-sm text-[var(--muted)] sm:text-base">
+          <p className="text-sm text-neutral-900 sm:text-base">
             {getStartedContractor.subtitle}
           </p>
         </div>

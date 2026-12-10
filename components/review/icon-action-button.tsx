@@ -28,7 +28,7 @@ export function IconActionButton({
         disabled={isDisabled}
         onClick={onClick}
         className={cn(
-          "rounded-none p-1.5 text-neutral-600 transition-colors",
+          "rounded-none p-1.5 text-neutral-900 transition-colors",
           hoverRevealOnDesktopClassName,
           "hover:bg-white hover:text-neutral-900",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-1",

@@ -69,14 +69,14 @@ export function ContractorDraftSuggestionCard({
     <ContractorSuggestionShell indented>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1 space-y-1">
-          <p className="text-xs text-[var(--muted)]">
+          <p className="text-xs text-neutral-900">
             {draftSuggestionLabel(suggestion)}
           </p>
           {copy ? (
-            <p className="text-sm leading-5 text-neutral-800">{copy}</p>
+            <p className="text-sm leading-5 text-neutral-900">{copy}</p>
           ) : null}
           {note ? (
-            <p className="text-sm leading-5 text-[var(--muted)]">{note}</p>
+            <p className="text-sm leading-5 text-neutral-900">{note}</p>
           ) : null}
         </div>
         {editable ? (
@@ -99,10 +99,10 @@ export function ContractorSuggestionGenerating() {
   return (
     <ContractorSuggestionShell>
       <div className="space-y-2">
-        <p className="text-xs text-[var(--muted)]">
+        <p className="text-xs text-neutral-900">
           {AI_ASSISTED_SUGGESTION_LABEL}
         </p>
-        <div className="flex items-center gap-2 text-sm text-[var(--muted)]">
+        <div className="flex items-center gap-2 text-sm text-neutral-900">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
           Generating scope item...
         </div>
@@ -133,14 +133,14 @@ export function ContractorSuggestionPreviewConfirm({
     <ContractorSuggestionShell>
       <div className="space-y-3">
         <div className="space-y-1">
-          <p className="text-xs text-[var(--muted)]">
+          <p className="text-xs text-neutral-900">
           {AI_ASSISTED_SUGGESTION_LABEL}
         </p>
           {copy ? (
-            <p className="text-sm leading-5 text-neutral-800">{copy}</p>
+            <p className="text-sm leading-5 text-neutral-900">{copy}</p>
           ) : null}
           {note ? (
-            <p className="text-sm leading-5 text-[var(--muted)]">{note}</p>
+            <p className="text-sm leading-5 text-neutral-900">{note}</p>
           ) : null}
         </div>
 
@@ -169,7 +169,7 @@ export function ContractorSuggestionPreviewConfirm({
         </div>
 
         {manualDescription.trim() && manualDescription.trim() !== copy ? (
-          <p className="text-xs text-[var(--muted)]">
+          <p className="text-xs text-neutral-900">
             Your input: {manualDescription.trim()}
           </p>
         ) : null}

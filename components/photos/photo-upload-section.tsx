@@ -98,19 +98,19 @@ function PhotoDropZone({
         {uploading ? (
           <Loader2
             className={cn(
-              "animate-spin text-neutral-400",
+              "animate-spin text-neutral-900",
               short ? "h-5 w-5" : "h-8 w-8",
               compact && !short ? "mb-3" : undefined
             )}
           />
         ) : short ? (
-          <ImagePlus className="h-5 w-5 shrink-0 text-neutral-400" />
+          <ImagePlus className="h-5 w-5 shrink-0 text-neutral-900" />
         ) : compact || hint ? (
-          <ImagePlus className="mb-3 h-8 w-8 text-neutral-400" />
+          <ImagePlus className="mb-3 h-8 w-8 text-neutral-900" />
         ) : null}
-        <p className="text-sm text-neutral-800">{label}</p>
+        <p className="text-sm text-neutral-900">{label}</p>
         {hint ? (
-          <p className="mt-1 text-sm text-[var(--muted)]">{hint}</p>
+          <p className="mt-1 text-sm text-neutral-900">{hint}</p>
         ) : null}
       </button>
     </>
@@ -263,14 +263,14 @@ export function PhotoUploadSection({
       disabled={uploading}
       onClick={openPhotoPicker}
       className={cn(
-        "flex h-14 w-full items-center gap-3 rounded-none bg-neutral-100 px-4 text-left text-sm text-neutral-500 transition-colors hover:bg-neutral-200/80",
+        "flex h-14 w-full items-center gap-3 rounded-none bg-neutral-100 px-4 text-left text-sm text-neutral-900 transition-colors hover:bg-neutral-200/80",
         uploading && "cursor-wait opacity-70"
       )}
     >
       {uploading ? (
-        <Loader2 className="h-5 w-5 shrink-0 animate-spin text-neutral-400" aria-hidden />
+        <Loader2 className="h-5 w-5 shrink-0 animate-spin text-neutral-900" aria-hidden />
       ) : (
-        <ImagePlus className="h-5 w-5 shrink-0 text-neutral-400" aria-hidden />
+        <ImagePlus className="h-5 w-5 shrink-0 text-neutral-900" aria-hidden />
       )}
       Click or add photos here
     </button>
@@ -306,8 +306,8 @@ export function PhotoUploadSection({
               className={cn(
                 "group relative aspect-square overflow-hidden rounded-none",
                 isSidebar
-                  ? "bg-neutral-100"
-                  : "border border-[var(--border)] bg-white"
+                  ? "border border-black bg-neutral-100"
+                  : "border border-black bg-white"
               )}
             >
               <button
@@ -394,7 +394,7 @@ export function PhotoUploadSection({
           type="button"
           onClick={openPhotoPicker}
           disabled={uploading}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-none text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 disabled:opacity-50"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-none text-neutral-900 transition-colors hover:bg-neutral-100 hover:text-neutral-900 disabled:opacity-50"
           aria-label="Add photos"
         >
           <Plus className="h-4 w-4" aria-hidden />

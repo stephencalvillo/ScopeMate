@@ -206,7 +206,7 @@ export function ScreenFlowMap({
                   : "border-[var(--border)]"
               )}
             >
-              <span className="text-[10px] font-bold text-[var(--muted)]">
+              <span className="text-[10px] font-bold text-neutral-900">
                 {screen.category}
               </span>
               <span className="mt-1 text-sm font-medium leading-5 text-neutral-900">

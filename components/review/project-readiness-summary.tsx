@@ -10,7 +10,7 @@ function ReadinessCard({
 }) {
   return (
     <SectionSurface className="space-y-1">
-      <p className="text-sm text-[var(--muted)]">{label}</p>
+      <p className="text-label">{label}</p>
       <p className="text-sm font-medium text-neutral-900">{value}</p>
     </SectionSurface>
   );

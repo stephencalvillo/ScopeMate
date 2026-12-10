@@ -64,7 +64,7 @@ export function FeatureCard({
 
   return (
     <Card className={cn("h-full", className)}>
-      <CardContent className="space-y-3 p-[var(--card-padding)]">
+      <CardContent className="space-y-3 p-[var(--surface-padding)]">
         <FeatureCardContent title={title} description={description} icon={icon} />
       </CardContent>
     </Card>

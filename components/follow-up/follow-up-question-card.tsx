@@ -126,14 +126,14 @@ export function FollowUpQuestionCard({
       <div className="space-y-1">
         <p className="text-sm font-medium text-neutral-900">{question.question}</p>
         {isPending && isFinishLevelMaterialsQuestion(question) ? (
-          <p className="text-sm text-[var(--muted)]">{FINISH_LEVEL_PLANNING_NOTE}</p>
+          <p className="text-sm text-neutral-900">{FINISH_LEVEL_PLANNING_NOTE}</p>
         ) : null}
         {isAnswered && question.answer ? (
-          <p className="text-sm text-[var(--muted)]">
+          <p className="text-sm text-neutral-900">
             Your answer: {formatFollowUpAnswer(question, projectType)}
           </p>
         ) : question.skipped ? (
-          <p className="text-sm text-[var(--muted)]">Skipped for now</p>
+          <p className="text-sm text-neutral-900">Skipped for now</p>
         ) : null}
       </div>
 

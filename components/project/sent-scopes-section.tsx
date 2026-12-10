@@ -30,7 +30,7 @@ import type {
  * with no fill, stroke, or shadow until hover. `text-sm` is 16px here.
  */
 const sentScopeActionClassName =
-  "inline-flex h-11 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-none border-0 bg-transparent px-5 py-2 text-sm font-medium text-neutral-800 shadow-none transition-colors duration-150 hover:bg-black/10 hover:text-neutral-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] active:bg-black/10 active:shadow-none";
+  "inline-flex h-11 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-none border-0 bg-transparent px-5 py-2 text-sm font-medium text-neutral-900 shadow-none transition-colors duration-150 hover:bg-black/10 hover:text-neutral-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] active:bg-black/10 active:shadow-none";
 
 function RowIcon({ kind }: { kind: SentScopeRow["kind"] }) {
   if (kind === "question") {
@@ -51,7 +51,7 @@ function RowIcon({ kind }: { kind: SentScopeRow["kind"] }) {
     );
   }
 
-  return <FileText className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden />;
+  return <FileText className="h-4 w-4 shrink-0 text-neutral-900" aria-hidden />;
 }
 
 export function SentScopesSection({
@@ -126,12 +126,12 @@ export function SentScopesSection({
       <h2 className="font-display text-lg text-neutral-900">Sent scopes</h2>
 
       {loading ? (
-        <p className="flex items-center gap-2 text-sm text-[var(--muted)]">
+        <p className="flex items-center gap-2 text-sm text-neutral-900">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
           Loading sent scopes
         </p>
       ) : rows.length === 0 ? (
-        <p className="text-sm text-[var(--muted)]">
+        <p className="text-sm text-neutral-900">
           No one has opened a scope yet. A row shows up here after someone
           opens the link.
         </p>
@@ -176,7 +176,7 @@ export function SentScopesSection({
                       <p className="text-sm font-medium text-neutral-900">
                         {row.title}
                       </p>
-                      <p className="text-sm text-[var(--muted)]">{row.meta}</p>
+                      <p className="text-sm text-neutral-900">{row.meta}</p>
                     </div>
                     </div>
                     {row.action === "share" ? (

@@ -113,7 +113,7 @@ export function ContractorBusinessInfoForm({
       </div>
 
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
-      {message ? <p className="text-sm text-neutral-700">{message}</p> : null}
+      {message ? <p className="text-sm text-neutral-900">{message}</p> : null}
 
       <Button
         type="submit"
