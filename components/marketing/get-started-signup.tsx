@@ -26,7 +26,7 @@ export function GetStartedSignup({
 
       <Card>
         <CardContent className="space-y-6 p-6 md:p-8">
-          <h2 className="text-left font-display text-lg tracking-tight text-neutral-900 text-balance">
+          <h2 className="text-left font-display text-lg font-semibold tracking-tight text-neutral-900 text-balance">
             {copy.title}
           </h2>
 
