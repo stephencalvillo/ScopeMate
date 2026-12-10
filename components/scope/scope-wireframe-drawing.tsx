@@ -8,8 +8,7 @@ type WireCategory = {
 
 /**
  * Wireframe outlines of the scope list (category boxes, icon, title, count and
- * item rows), drawn line by line once while the scope is generated. The sheet is
- * tilted in 3D so it reads as a drawing laid out in space.
+ * item rows), drawn line by line once while the scope is generated.
  */
 const CATEGORIES: WireCategory[] = [
   { y: 1, titleWidth: 72, rows: [196, 148] },
@@ -31,13 +30,13 @@ export function ScopeWireframeDrawing({ className }: { className?: string }) {
     ({ "--wire-delay": `${(order++ * STEP_SECONDS).toFixed(2)}s` }) as CSSProperties;
 
   return (
-    <div className={`scope-wire-space ${className ?? ""}`}>
+    <div className={className}>
     <svg
       viewBox="0 0 360 268"
-      className="scope-wire-sheet block w-full"
+      className="block w-full"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.25}
+      strokeWidth={0.75}
       strokeLinecap="square"
       aria-hidden
     >
@@ -72,7 +71,7 @@ export function ScopeWireframeDrawing({ className }: { className?: string }) {
               y1={top + 17.5}
               x2={33 + category.titleWidth}
               y2={top + 17.5}
-              strokeWidth={2.5}
+              strokeWidth={1.75}
               pathLength={1}
             />
             <line

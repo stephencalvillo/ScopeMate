@@ -114,8 +114,8 @@ export function ScopeGeneratingLoader({
       helperText={helperText}
       steps={steps}
       stepIndex={stepIndex}
-      visual={
-        <ScopeWireframeDrawing className="mt-2 mb-14 w-full max-w-sm text-neutral-900" />
+      backdrop={
+        <ScopeWireframeDrawing className="w-full max-w-lg text-neutral-900" />
       }
     />
   );
