@@ -58,6 +58,8 @@ npm run dev
 - [ARCHITECTURE.md](./ARCHITECTURE.md)
 - [ROADMAP.md](./ROADMAP.md)
 - [SECURITY.md](./SECURITY.md)
+- [docs/DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md) — blueprint look: layout, color, type, components and why
+- [docs/ADMIN_SCREEN_CATALOG.md](./docs/ADMIN_SCREEN_CATALOG.md)
 - [PHASE_3_PUNCH_LIST.md](./PHASE_3_PUNCH_LIST.md)
 - [PHASE_4_PLAN.md](./PHASE_4_PLAN.md)
 

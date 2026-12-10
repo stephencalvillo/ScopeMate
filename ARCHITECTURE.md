@@ -6,9 +6,9 @@ ScopeBuddy is a Next.js full-stack application that helps homeowners define cons
 
 | Layer | Technology |
 |---|---|
-| Framework | Next.js 14+ (App Router) |
+| Framework | Next.js 16 (App Router), React 19 |
 | Language | TypeScript |
-| Styling | Tailwind CSS + shadcn/ui |
+| Styling | Tailwind CSS v4 + Radix primitives, blueprint design system — see [docs/DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md) |
 | Auth | Clerk |
 | Database | Supabase Postgres |
 | Storage | Supabase Storage *(Phase 2)* |

@@ -1,4 +1,4 @@
-# ScopeMate  -  Security
+# ScopeBuddy — Security
 
 ## Authentication
 
@@ -13,6 +13,23 @@
 - Use **Supabase Row Level Security (RLS)** on all tables.
 - Never trust client-side permissions.
 - Validate ownership server-side in every API route and Server Action.
+
+**How it works today:** sign-in is handled by Clerk, not Supabase Auth, so `auth.uid()` policies do not apply. The server talks to the database with the service role key, and RLS is enabled with **no permissive policies** (migration `018`), which denies all direct client access. That means every access check lives in app code, so each route must call the shared auth helpers before reading or writing.
+
+## Secrets and env files
+
+- `.gitignore` ignores **every** `.env*` file except `.env.example` and `.env.migration.example`.
+  - **Why:** production env pulls (`.env.prod.*`, `.env.vercel.production*` and `.tmp` copies) were sitting untracked in the repo root, one `git add -A` away from being committed.
+- `scripts/user-id-mapping.json` is ignored too. **Why:** it is output from the Clerk dev → prod migration and lists real users' email addresses.
+- Never commit real keys. Keep production values in Vercel, and pull them only when needed.
+
+## Environments
+
+- Local development must not use the production database.
+  - **Why:** `scripts/migrate-dev-to-prod.mjs` ran in its "same database" mode. It remapped user IDs to production Clerk IDs in the one Supabase project (`ScopeMateMVP`).
+  - Since then, local dev (Clerk development keys) has been reading and writing production data. Signing in locally with an existing email also fails with "An account with this email already exists", because the stored ID is now the production one.
+- **Done:** a separate Supabase project, `ScopeMate-dev` (`uyjyvvvwxetoigyanunj`), now holds development data. All 21 migrations are applied and the private `project-photos` bucket is created. `.env.local` points at it, and the previous production values are saved in `.env.local.prod-db.bak` (git-ignored). Production keeps `ScopeMateMVP`.
+- **Schema drift found:** production has no `contractor_rate_items` table, so migration `014` was never applied there. Apply it before relying on saved contractor rates in production.
 
 ## Share Links
 
