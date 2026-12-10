@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { auth } from "@clerk/nextjs/server";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -9,6 +10,7 @@ import { HomeownerReviewRedirect } from "@/components/review/homeowner-review-re
 import { resolveClerkUserIdFromHeaders } from "@/lib/auth/clerk";
 import { getInvitationByToken } from "@/lib/contractor/invitations";
 import { getHomeownerReviewRedirect } from "@/lib/contractor/review-homeowner-redirect";
+import { getShareLinkPreview } from "@/lib/share/link-preview";
 
 async function reviewPageRequest() {
   const headersList = await headers();
@@ -40,6 +42,29 @@ async function shouldUseContractorShellForReview(token: string) {
   } catch {
     return false;
   }
+}
+
+// Link previews (iMessage, Slack, email) show the project's name and city.
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ token: string }>;
+}): Promise<Metadata> {
+  const { token } = await params;
+  const preview = await getShareLinkPreview(token);
+  if (!preview) return {};
+
+  const title = `${preview.title} — ScopeBuddy`;
+  const description = preview.location
+    ? `Review the scope for ${preview.title} in ${preview.location} on ScopeBuddy.`
+    : `Review the scope for ${preview.title} on ScopeBuddy.`;
+
+  return {
+    title,
+    description,
+    openGraph: { title, description, siteName: "ScopeBuddy", type: "website" },
+    twitter: { card: "summary_large_image", title, description },
+  };
 }
 
 export default async function ReviewPage({

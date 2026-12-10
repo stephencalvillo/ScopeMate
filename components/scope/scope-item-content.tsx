@@ -14,7 +14,7 @@ export function ScopeItemBullet({ className }: { className?: string }) {
       className={cn(SCOPE_LIST_MARKER_COLUMN_CLASSNAME, className)}
       aria-hidden
     >
-      <span className="h-1 w-1 rounded-full bg-neutral-400" />
+      <span className="h-1 w-1 rounded-full bg-neutral-900" />
     </span>
   );
 }

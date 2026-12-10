@@ -11,6 +11,8 @@ const isPublicRoute = createRouteMatcher([
   "/sign-up(.*)",
   "/share(.*)",
   "/review(.*)",
+  // Link preview image for the whole site; crawlers are never signed in.
+  "/opengraph-image(.*)",
   "/api/share(.*)",
   "/api/review(.*)",
   "/api/webhooks/clerk(.*)",

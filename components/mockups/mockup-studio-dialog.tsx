@@ -3,7 +3,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useAuth } from "@clerk/nextjs";
-import { Image as ImageIcon, Loader2, X } from "lucide-react";
+import { ArrowLeft, Image as ImageIcon, X } from "lucide-react";
+import { GridBackground } from "@/components/marketing/grid-background";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { fetchPhotos } from "@/lib/phase2/client";
@@ -85,13 +86,29 @@ async function compressImageFile(file: File) {
   }
 }
 
-function previewUrlFromBase64(b64: string, mimeType: string) {
+function blobFromBase64(b64: string, mimeType: string) {
   const binary = atob(b64);
   const bytes = new Uint8Array(binary.length);
   for (let index = 0; index < binary.length; index += 1) {
     bytes[index] = binary.charCodeAt(index);
   }
-  return URL.createObjectURL(new Blob([bytes], { type: mimeType }));
+  return new Blob([bytes], { type: mimeType });
+}
+
+function previewUrlFromBase64(b64: string, mimeType: string) {
+  return URL.createObjectURL(blobFromBase64(b64, mimeType));
+}
+
+/** Animated blueprint grid shown in place of an image while it is generated. */
+function GeneratingGrid({ label }: { label: string }) {
+  return (
+    <div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden rounded-none border border-black bg-white">
+      <GridBackground fade="none" />
+      <p className="relative z-10 border border-black bg-white px-4 py-2 text-sm font-semibold text-neutral-900">
+        {label}
+      </p>
+    </div>
+  );
 }
 
 function ImageWell({
@@ -230,6 +247,7 @@ export function MockupStudioDialog({
 }) {
   const { getToken, isSignedIn } = useAuth();
   const descriptionId = useId();
+  const changesId = useId();
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const sessionRef = useRef({ getToken, isSignedIn });
@@ -237,6 +255,10 @@ export function MockupStudioDialog({
   const [space, setSpace] = useState<StudioImage[]>([]);
   const [inspiration, setInspiration] = useState<StudioImage[]>([]);
   const [prompt, setPrompt] = useState("");
+  // Optional follow-up instructions typed under a result before regenerating.
+  const [changes, setChanges] = useState("");
+  // Changes already applied to the current result, shown under the description.
+  const [appliedChanges, setAppliedChanges] = useState<string[]>([]);
   const [results, setResults] = useState<GeneratedPreview[]>([]);
   const [view, setView] = useState<"compose" | "working" | "result">("compose");
   const [busy, setBusy] = useState(false);
@@ -258,6 +280,8 @@ export function MockupStudioDialog({
 
     setSpace([]);
     setInspiration([]);
+    setChanges("");
+    setAppliedChanges([]);
     setPrompt("");
     setResults([]);
     setView("compose");
@@ -350,6 +374,16 @@ export function MockupStudioDialog({
     }
 
     const keepResult = view === "result";
+    const changeRequest = keepResult ? changes.trim() : "";
+    // With changes typed under the result, edit the generated image itself so
+    // the new instructions build on it instead of starting over.
+    const requestPrompt = changeRequest
+      ? `${description}\n\nNow make these changes to this mock-up: ${changeRequest}`
+      : description;
+    if (requestPrompt.length > MAX_MOCKUP_PROMPT_LENGTH) {
+      setError("That description is too long.");
+      return;
+    }
     setError(null);
     setBusy(true);
     if (!keepResult) setView("working");
@@ -360,13 +394,27 @@ export function MockupStudioDialog({
 
     try {
       const formData = new FormData();
-      formData.set("prompt", description);
+      formData.set("prompt", requestPrompt);
       const slots: Array<
         { type: "photo"; id: string } | { type: "file"; index: number }
       > = [];
       let fileIndex = 0;
 
-      for (const image of space) {
+      const sources: StudioImage[] = changeRequest
+        ? results.map((result) => ({
+            id: result.id,
+            kind: "local" as const,
+            name: "mock-up.jpg",
+            url: result.url,
+            file: new File(
+              [blobFromBase64(result.b64, result.mimeType)],
+              "mock-up.jpg",
+              { type: result.mimeType }
+            ),
+          }))
+        : space;
+
+      for (const image of sources) {
         if (image.kind === "project" && image.photoId) {
           slots.push({ type: "photo", id: image.photoId });
           continue;
@@ -403,6 +451,12 @@ export function MockupStudioDialog({
         for (const image of current) URL.revokeObjectURL(image.url);
         return previews;
       });
+      if (changeRequest) {
+        setAppliedChanges((current) => [...current, changeRequest]);
+        setChanges("");
+      } else {
+        setAppliedChanges([]);
+      }
       setView("result");
     } catch (err) {
       if (controller.signal.aborted) return;
@@ -423,7 +477,10 @@ export function MockupStudioDialog({
       await saveMockups(
         projectId,
         {
-          prompt: prompt.trim(),
+          prompt: [
+            prompt.trim(),
+            ...appliedChanges.map((change) => `Change: ${change}`),
+          ].join("\n"),
           images: results.map(({ b64, mimeType }) => ({ b64, mimeType })),
         },
         isSignedIn ? getToken : undefined
@@ -475,7 +532,7 @@ export function MockupStudioDialog({
             >
               <X className="h-4 w-4" />
             </Dialog.Close>
-            <Dialog.Title className="text-base font-medium text-neutral-900">
+            <Dialog.Title className="text-base font-semibold text-neutral-900">
               Mock-up studio
             </Dialog.Title>
           </div>
@@ -561,52 +618,67 @@ export function MockupStudioDialog({
                   Applying your inspiration to the photo of your space. This
                   usually takes a moment.
                 </p>
-                <div className="flex aspect-[16/10] items-center justify-center rounded-none bg-neutral-100">
-                  <Loader2
-                    className="h-8 w-8 animate-spin text-neutral-900"
-                    aria-hidden
-                  />
-                </div>
+                <GeneratingGrid label="Generating..." />
               </div>
             ) : null}
 
             {view === "result" ? (
               <div className="mx-auto flex max-w-4xl flex-col gap-4">
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1.5 self-start rounded-none text-sm font-semibold text-neutral-900 hover:underline disabled:opacity-50"
+                  onClick={handleEdit}
+                  disabled={busy || saving}
+                >
+                  <ArrowLeft className="h-4 w-4" aria-hidden />
+                  Back
+                </button>
                 <div>
                   <p className="text-sm font-semibold text-neutral-900">
                     {prompt.trim()}
                   </p>
-                  <button
-                    type="button"
-                    className="mt-2 text-sm text-neutral-900 transition-colors hover:text-neutral-900"
-                    onClick={handleEdit}
-                    disabled={busy || saving}
-                  >
-                    Edit
-                  </button>
+                  {appliedChanges.length > 0 ? (
+                    <ul className="mt-1 space-y-0.5 text-sm text-neutral-900">
+                      {appliedChanges.map((change, index) => (
+                        <li key={index}>Change: {change}</li>
+                      ))}
+                    </ul>
+                  ) : null}
                 </div>
                 <div className="space-y-4">
-                  {results.map((image) => (
-                    <div key={image.id} className="relative">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {results.map((image) =>
+                    busy ? (
+                      <GeneratingGrid key={image.id} label="Regenerating..." />
+                    ) : (
+                      // eslint-disable-next-line @next/next/no-img-element
                       <img
+                        key={image.id}
                         src={image.url}
                         alt="Generated mock-up"
-                        className={cn(
-                          "w-full rounded-none",
-                          busy && "opacity-60"
-                        )}
+                        className="w-full rounded-none border border-black"
                       />
-                      {busy ? (
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <Loader2
-                            className="h-8 w-8 animate-spin text-neutral-900"
-                            aria-hidden
-                          />
-                        </div>
-                      ) : null}
-                    </div>
-                  ))}
+                    )
+                  )}
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label htmlFor={changesId} className="text-label">
+                    Changes for the next version
+                  </label>
+                  <Textarea
+                    id={changesId}
+                    value={changes}
+                    disabled={busy || saving}
+                    maxLength={Math.max(
+                      0,
+                      MAX_MOCKUP_PROMPT_LENGTH - prompt.trim().length - 60
+                    )}
+                    placeholder="Optional. For example: make the plaster warmer and add a wood mantel."
+                    className="min-h-20 rounded-none"
+                    onChange={(event) => {
+                      setChanges(event.target.value);
+                      setError(null);
+                    }}
+                  />
                 </div>
                 {error ? <p className="text-sm text-red-600">{error}</p> : null}
               </div>
