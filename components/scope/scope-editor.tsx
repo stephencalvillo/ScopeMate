@@ -539,7 +539,7 @@ function NewProjectConfirmSteps({
 
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-8 xl:grid-cols-[minmax(0,1fr)_19rem] xl:gap-10">
-      <aside className="mb-6 lg:order-2 lg:mb-0 lg:sticky lg:top-[5.5rem] lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
+      <aside className="mb-6 lg:order-2 lg:mb-0 lg:sticky lg:top-[calc(5.5rem+var(--project-bar-height,0px))] lg:transition-[top] lg:duration-300 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
         {snapshot}
       </aside>
       <div className="lg:order-1">

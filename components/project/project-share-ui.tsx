@@ -13,12 +13,14 @@ import {
 } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
-import { Link2 } from "lucide-react";
+import { ArrowLeft, Link2 } from "lucide-react";
+import Link from "next/link";
 import { ContractorProjectAccountDialog } from "@/components/project/contractor-project-account-dialog";
 import { HomeownerAccountCreateDialog } from "@/components/project/homeowner-account-create-dialog";
 import { ShareLinkDialog } from "@/components/project/share-link-dialog-content";
 import { SectionSurface } from "@/components/layout/page-section";
 import { Button } from "@/components/ui/button";
+import { formatProjectLocation } from "@/lib/location/parse";
 import { getProjectShareCopy } from "@/lib/project/share-copy";
 import { claimGuestProjectClient } from "@/lib/project/claim-guest-project-client";
 import {
@@ -234,6 +236,19 @@ export function ProjectShareProvider({
         : "header"
     : "header";
 
+  const showStickyBar = !isGuestProject && headerObserved && !headerInView;
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty(
+      "--project-bar-height",
+      showStickyBar ? "3.5rem" : "0px"
+    );
+    return () => {
+      root.style.removeProperty("--project-bar-height");
+    };
+  }, [showStickyBar]);
+
   const claimProject = useCallback(async () => {
     setIsClaimingProject(true);
     try {
@@ -416,7 +431,7 @@ export function ProjectShareProvider({
         setHeaderObserved(true);
         setHeaderInView(entry.isIntersecting);
       },
-      { threshold: 0, rootMargin: "0px 0px -8px 0px" }
+      { threshold: 0, rootMargin: "-64px 0px -8px 0px" }
     );
 
     observer.observe(node);
@@ -487,6 +502,16 @@ export function ProjectShareProvider({
         />
       </Suspense>
 
+      {!isGuestProject ? (
+        <ProjectStickyBar
+          visible={showStickyBar}
+          title={project.title}
+          location={formatProjectLocation(project)}
+          backHref={isContractorProject ? "/contractor" : "/projects"}
+          onShare={openShareDialogRef}
+        />
+      ) : null}
+
       {mode === "float" && isGuestProject ? (
         <div
           className={cn(
@@ -548,6 +573,62 @@ export function ProjectShareProvider({
         }}
       />
     </ProjectShareContext.Provider>
+  );
+}
+
+function ProjectStickyBar({
+  visible,
+  title,
+  location,
+  backHref,
+  onShare,
+}: {
+  visible: boolean;
+  title: string;
+  location: string;
+  backHref: "/projects" | "/contractor";
+  onShare: () => void;
+}) {
+  return (
+    <div
+      className="pointer-events-none fixed inset-x-0 top-16 z-30 overflow-hidden"
+      aria-hidden={!visible}
+      inert={!visible}
+    >
+      <div
+        className={cn(
+          "border-b border-[var(--blueprint-line)] bg-white transition-transform duration-300 ease-out motion-reduce:transition-none",
+          visible ? "pointer-events-auto translate-y-0" : "-translate-y-full"
+        )}
+      >
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-[var(--page-padding-x)]">
+          <div className="flex min-w-0 items-center gap-2">
+            <Link
+              href={backHref}
+              aria-label="Back to your projects"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center border border-transparent text-neutral-900 transition-colors hover:border-black hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-black"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden />
+            </Link>
+            <p className="min-w-0 truncate text-sm text-neutral-900">
+            <span className="font-semibold">{title}</span>
+            {location ? (
+              <>
+                <span aria-hidden className="mx-2">
+                  {"\u00b7"}
+                </span>
+                <span>{location}</span>
+              </>
+            ) : null}
+            </p>
+          </div>
+          <ShareProjectTriggerButton
+            onClick={onShare}
+            className="h-9 shrink-0 px-4 text-xs"
+          />
+        </div>
+      </div>
+    </div>
   );
 }
 

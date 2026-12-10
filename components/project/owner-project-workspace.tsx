@@ -94,7 +94,7 @@ export function OwnerProjectWorkspace({
         ) : null}
       </section>
 
-      <aside className="space-y-8 lg:sticky lg:top-[5.5rem] lg:row-span-3">
+      <aside className="space-y-8 lg:sticky lg:top-[calc(5.5rem+var(--project-bar-height,0px))] lg:transition-[top] lg:duration-300 lg:row-span-3">
         <OwnerProjectDetails
           projectId={project.id}
           projectType={project.project_type}

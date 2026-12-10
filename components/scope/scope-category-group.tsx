@@ -111,7 +111,7 @@ export function ScopeCategoryGroup({
   ) : null;
 
   return (
-    <SectionSurface className="space-y-3">
+    <SectionSurface className="space-y-3 border-black">
       {usesStackedAside ? (
         <>
           <div className="flex w-full items-center gap-3">
