@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { enforceRateLimit } from "@/lib/api/rate-limit";
 import { jsonError } from "@/lib/api/response";
 import { ForbiddenError } from "@/lib/auth/clerk";
 import { assertReviewEditor } from "@/lib/contractor/review-access";
@@ -23,6 +24,7 @@ export async function POST(
       throw new ForbiddenError("This proposal has already been submitted.");
     }
 
+    await enforceRateLimit("estimate", { request, actor: `review:${review.id}` });
     const estimate = await generateDraftEstimateForReview({ review, project });
     return NextResponse.json({ estimate });
   } catch (error) {

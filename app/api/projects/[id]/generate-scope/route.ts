@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { checkScopeGenerationLimit } from "@/lib/api/rate-limit";
+import { enforceRateLimit } from "@/lib/api/rate-limit";
 import { jsonError } from "@/lib/api/response";
 import { getAccessibleProject } from "@/lib/api/project-access";
 import { generateFollowUpQuestionsForProject } from "@/lib/ai/generate-follow-up";
@@ -16,17 +16,10 @@ export async function POST(
   try {
     const { id } = await context.params;
     const project = await getAccessibleProject(id, { request });
-    const rateLimitKey = project.homeowner_id ?? `guest:${project.id}`;
-
-    if (!checkScopeGenerationLimit(rateLimitKey)) {
-      return NextResponse.json(
-        {
-          error:
-            "You have reached the limit for scope generation. Try again in an hour.",
-        },
-        { status: 429 }
-      );
-    }
+    await enforceRateLimit("scope", {
+      request,
+      actor: project.homeowner_id ?? `guest:${project.id}`,
+    });
 
     const rawBody = await request.json().catch(() => ({}));
     const { additional_notes: additionalNotes, updated_summary: updatedSummary } =

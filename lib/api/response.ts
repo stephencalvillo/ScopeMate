@@ -2,8 +2,16 @@ import { NextResponse } from "next/server";
 import { AuthError, ForbiddenError, NotFoundError } from "@/lib/auth/clerk";
 import { EmailConfigError, EmailDeliveryError } from "@/lib/email/client";
 import { ZodError } from "zod";
+import { RateLimitError } from "@/lib/api/rate-limit";
 
 export function jsonError(error: unknown) {
+  if (error instanceof RateLimitError) {
+    return NextResponse.json(
+      { error: error.message },
+      { status: 429, headers: { "Retry-After": String(error.retryAfterSeconds) } }
+    );
+  }
+
   if (error instanceof AuthError) {
     return NextResponse.json({ error: error.message }, { status: 401 });
   }

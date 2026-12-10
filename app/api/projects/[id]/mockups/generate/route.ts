@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
+import { enforceRateLimit, RateLimitError } from "@/lib/api/rate-limit";
 import { jsonError } from "@/lib/api/response";
 import { AuthError, ForbiddenError, NotFoundError } from "@/lib/auth/clerk";
 import { getAccessibleProject } from "@/lib/api/project-access";
@@ -81,7 +82,11 @@ export async function POST(
 ) {
   try {
     const { id } = await context.params;
-    await getAccessibleProject(id, { request });
+    const project = await getAccessibleProject(id, { request });
+    await enforceRateLimit("mockup", {
+      request,
+      actor: project.homeowner_id ?? `guest:${project.id}`,
+    });
     const formData = await request.formData();
     const promptValue = formData.get("prompt");
     const prompt = typeof promptValue === "string" ? promptValue.trim() : "";
@@ -215,7 +220,8 @@ export async function POST(
     if (
       error instanceof AuthError ||
       error instanceof ForbiddenError ||
-      error instanceof NotFoundError
+      error instanceof NotFoundError ||
+      error instanceof RateLimitError
     ) {
       return jsonError(error);
     }

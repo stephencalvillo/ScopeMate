@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { enforceRateLimit } from "@/lib/api/rate-limit";
 import { jsonError } from "@/lib/api/response";
 import {
   generateGuestAccessToken,
@@ -11,6 +12,7 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
     const input = createGuestProjectSchema.parse(body);
+    await enforceRateLimit("guest_project", { request });
     const guestAccessToken = generateGuestAccessToken();
 
     const data = await createDraftProject({

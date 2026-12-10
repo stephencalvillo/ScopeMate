@@ -51,8 +51,30 @@
   - Supabase service role keys
 - Use:
   - Input validation (Zod)
-  - Rate limiting
+  - Rate limiting (below)
   - Request logging
+
+### Rate limits
+
+Every feature that calls OpenAI, plus guest project creation, is limited in `lib/api/rate-limit.ts`. **Why:** each call costs money, and guests need no account, so without limits anyone could run up the OpenAI bill.
+
+- **Shared counters.** Counts live in the database (`rate_limit_counters`, migration 022), updated atomically by `consume_rate_limit()`. The old counter lived in server memory, so each Vercel instance had its own count and restarts reset it.
+- **Two keys per feature.** One per actor (signed-in user, guest project or review link) and one per IP address. The IP limit stops someone from resetting the count by starting a fresh guest project. IPs are hashed before they are stored.
+- **Defaults:**
+
+| Feature | Per actor | Per IP |
+|---|---|---|
+| Scope generation | 10 / hour | 30 / hour |
+| Follow-up questions | 20 / hour | 60 / hour |
+| Mock-ups | 10 / hour, 30 / day | 20 / hour |
+| Draft estimates | 10 / hour | 30 / hour |
+| Contractor scope suggestions | 30 / hour | 60 / hour |
+| Guest project creation | — | 10 / hour, 30 / day |
+
+- **Raising a limit:** set `RATE_LIMIT_<FEATURE>_<ACTOR|IP>`, for example `RATE_LIMIT_MOCKUP_ACTOR=20`. It applies to every window for that feature and key.
+- **Over the limit:** the API returns 429 with a `Retry-After` header and a plain message ("Try again in 9 minutes").
+- **If the limiter fails** (for example the database is unreachable), the request is allowed and the failure is logged, so a limiter outage never takes a feature down.
+- Only the server can call the limiter: the function is granted to `service_role` only and the table has RLS on with no policies.
 
 ## AI Safety
 

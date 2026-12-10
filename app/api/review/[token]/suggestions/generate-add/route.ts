@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { enforceRateLimit } from "@/lib/api/rate-limit";
 import { jsonError } from "@/lib/api/response";
 import { parseContractorScopeAddition } from "@/lib/ai/parse-contractor-scope-addition";
 import { assertReviewEditor } from "@/lib/contractor/review-access";
@@ -16,6 +17,7 @@ export async function POST(
     const body = await request.json();
     const input = generateAddSuggestionSchema.parse(body);
     const { project } = await getReviewProjectByInvitationToken(token, request);
+    await enforceRateLimit("scope_addition", { request, actor: `review:${token}` });
 
     const parsed = await parseContractorScopeAddition({
       category: input.category,
