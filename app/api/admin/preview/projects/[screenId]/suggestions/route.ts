@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { jsonError } from "@/lib/api/response";
 import { requireAdmin } from "@/lib/auth/admin";
-import { getPreviewHomeownerOwnerSuggestions } from "@/lib/admin/fixtures";
+import { getPreviewProjectApiData } from "@/lib/admin/fixtures";
 import { getScreenById } from "@/lib/admin/screen-catalog";
+import { parsePreviewKey } from "@/lib/admin/screen-states";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -15,15 +16,18 @@ export async function GET(
 ) {
   try {
     await requireAdmin(_request);
-    const { screenId } = await params;
+    const { screenId: previewKey } = await params;
+    const { screenId, stateId } = parsePreviewKey(previewKey);
     const screen = getScreenById(screenId);
 
     if (screen?.id !== "homeowner-project-detail") {
       return NextResponse.json({ error: "Preview not found." }, { status: 404 });
     }
 
+    const data = getPreviewProjectApiData(stateId);
+
     return NextResponse.json(
-      { suggestions: getPreviewHomeownerOwnerSuggestions() },
+      { suggestions: data.suggestions },
       { headers: noStoreHeaders }
     );
   } catch (error) {

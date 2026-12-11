@@ -5,9 +5,9 @@ Internal tool for previewing homeowner and contractor pages with mock data.
 | Route | Purpose |
 |---|---|
 | `/adminpanel/screens` | Audience overview and screen counts |
-| `/adminpanel/screens/homeowner` | Homeowner flow map + side-by-side preview |
-| `/adminpanel/screens/contractor` | Contractor flow map + side-by-side preview |
-| `/adminpanel/preview/[screenId]` | Embeddable preview (admin-only) |
+| `/adminpanel/screens/homeowner` | Homeowner user flows, all screens, side-by-side preview |
+| `/adminpanel/screens/contractor` | Contractor user flows, all screens, side-by-side preview |
+| `/adminpanel/preview/[screenId]?state=[stateId]` | Embeddable preview of one screen state (admin-only) |
 
 Access requires admin configuration (`ADMIN_EMAILS` or `ADMIN_USER_IDS`).
 
@@ -44,13 +44,20 @@ One catalog entry = **one page**, not one tab. Tabs stay interactive inside the 
 
 5. **Add a preview renderer** in `components/admin/preview/admin-preview-screen.tsx`
 
-6. **Add preview API routes** under `app/api/admin/preview/` if client tabs or forms fetch data after load (see homeowner project detail for the pattern)
+6. **Add its states** in `lib/admin/screen-states.ts` (main, empty, edge case, error, loading), build their fixtures in `lib/admin/fixtures/variants.ts` and switch on `stateId` in the preview renderer
+
+7. **Put the states in a flow** in `lib/admin/user-flows.ts`. The flows view lists every state no flow reaches yet
+
+8. **Add preview API routes** under `app/api/admin/preview/` if client tabs or forms fetch data after load (see homeowner project detail for the pattern)
 
 ## Key files
 
 | File | Role |
 |---|---|
 | `lib/admin/screen-catalog.ts` | Source of truth for screen list and counts |
+| `lib/admin/screen-states.ts` | Every state of each screen (empty, edge case, error, loading) |
+| `lib/admin/user-flows.ts` | User journeys: steps are screen states, arrows say what the user did |
+| `lib/admin/fixtures/variants.ts` | Fixture changes per state |
 | `lib/admin/fixtures/` | Mock project, contractor, and tab data |
 | `components/admin/preview/admin-preview-screen.tsx` | Maps screen IDs to rendered UI |
 | `scripts/check-screen-catalog.mjs` | Route ↔ catalog sync check |
@@ -58,5 +65,6 @@ One catalog entry = **one page**, not one tab. Tabs stay interactive inside the 
 ## Preview conventions
 
 - Preview routes use fixtures, not production URLs or real Supabase rows.
+- Preview API routes take `screenId` or `screenId.stateId` as their path segment, so tab data matches the state.
 - Project detail tabs use `ProjectPreviewContext` (`detailPath` + `apiBasePath`) so tab navigation and tab APIs work inside the iframe.
 - `/adminpanel/preview/*` allows same-origin iframe embedding only.

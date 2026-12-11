@@ -81,13 +81,16 @@ export function ContractorPortfolio({
   accepted,
   inReview,
   history,
+  initialTab = "active",
 }: {
   clientProjects: Project[];
   accepted: ContractorReviewListItem[];
   inReview: ContractorReviewListItem[];
   history: ContractorReviewListItem[];
+  /** Admin previews open a specific tab. */
+  initialTab?: ContractorPortfolioTabId;
 }) {
-  const [activeTab, setActiveTab] = useState<ContractorPortfolioTabId>("active");
+  const [activeTab, setActiveTab] = useState<ContractorPortfolioTabId>(initialTab);
 
   const counts = {
     active: clientProjects.length + accepted.length,

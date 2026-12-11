@@ -20,27 +20,36 @@ import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import {
-  previewContractorBidDetail,
-  previewContractorClientProject,
-  previewContractorDashboard,
+  getPreviewAcceptedProposal,
+  getPreviewBidDetail,
+  getPreviewContractorDashboard,
+  getPreviewContractorProject,
+  getPreviewHomeownerProject,
+  getPreviewProjectList,
+  getPreviewReviewedScope,
   previewContractorProfile,
   previewHomeownerKitchenProject,
-  previewHomeownerProjectList,
-  previewHomeownerReviewedScopeDetail,
   previewHomeownerFollowUpQuestions,
   previewHomeownerReviewScopeItems,
 } from "@/lib/admin/fixtures";
 import { getProjectPreviewContext } from "@/lib/admin/preview-context";
 import type { ScreenCatalogEntry } from "@/lib/admin/screen-catalog";
+import { DEFAULT_STATE_ID } from "@/lib/admin/screen-states";
 import { marketingCopy } from "@/lib/marketing/copy";
 import { cn } from "@/lib/utils";
 
-export function AdminPreviewScreen({ screen }: { screen: ScreenCatalogEntry }) {
+export function AdminPreviewScreen({
+  screen,
+  stateId = DEFAULT_STATE_ID,
+}: {
+  screen: ScreenCatalogEntry;
+  stateId?: string;
+}) {
   switch (screen.id) {
     case "homeowner-projects-list":
       return (
         <AppShell>
-          <HomeownerProjectsListPreview />
+          <HomeownerProjectsListPreview stateId={stateId} />
         </AppShell>
       );
     case "homeowner-projects-new":
@@ -49,50 +58,64 @@ export function AdminPreviewScreen({ screen }: { screen: ScreenCatalogEntry }) {
           <HomeownerNewProjectPreview />
         </AppShell>
       );
-    case "homeowner-project-detail":
+    case "homeowner-project-detail": {
+      const project = getPreviewHomeownerProject(stateId);
       return (
         <AppShell>
           <Suspense fallback={<PreviewLoading />}>
             <ProjectDetailView
-              project={previewHomeownerKitchenProject}
+              project={project}
               autoGenerate={false}
-              previewContext={getProjectPreviewContext(screen.id)}
+              isGuestProject={project.homeowner_id === null}
+              acceptedProposal={getPreviewAcceptedProposal(stateId)}
+              previewContext={getProjectPreviewContext(screen.id, stateId)}
             />
           </Suspense>
         </AppShell>
       );
+    }
     case "homeowner-project-setup":
       return (
         <AppShell>
-          <AdminPreviewProjectSetup />
+          <AdminPreviewProjectSetup stateId={stateId} />
         </AppShell>
       );
-    case "homeowner-project-review":
+    case "homeowner-project-review": {
+      const { scope, estimate } = getPreviewReviewedScope(stateId);
+      const project =
+        stateId === "accepted"
+          ? getPreviewHomeownerProject("accepted")
+          : previewHomeownerKitchenProject;
       return (
         <AppShell>
           <ReviewedScopeDetail
-            projectId={previewHomeownerKitchenProject.id}
-            project={previewHomeownerKitchenProject}
-            scope={previewHomeownerReviewedScopeDetail}
-            suggestions={previewHomeownerReviewedScopeDetail.suggestions}
-            currentSummary={previewHomeownerKitchenProject.ai_summary}
+            projectId={project.id}
+            project={project}
+            scope={scope}
+            suggestions={scope.suggestions}
+            currentSummary={project.ai_summary}
             currentScopeItems={previewHomeownerReviewScopeItems}
             followUpQuestions={previewHomeownerFollowUpQuestions}
-            estimate={previewContractorBidDetail.estimate}
+            estimate={estimate}
           />
         </AppShell>
       );
-    case "contractor-dashboard":
+    }
+    case "contractor-dashboard": {
+      const dashboard = getPreviewContractorDashboard(stateId);
       return (
         <ContractorShell>
           <ContractorPortfolio
-            clientProjects={previewContractorDashboard.clientProjects}
-            accepted={previewContractorDashboard.accepted}
-            inReview={previewContractorDashboard.inReview}
-            history={previewContractorDashboard.history}
+            key={stateId}
+            clientProjects={dashboard.clientProjects}
+            accepted={dashboard.accepted}
+            inReview={dashboard.inReview}
+            history={dashboard.history}
+            initialTab={dashboard.initialTab}
           />
         </ContractorShell>
       );
+    }
     case "contractor-projects-new":
       return (
         <ContractorShell>
@@ -104,11 +127,11 @@ export function AdminPreviewScreen({ screen }: { screen: ScreenCatalogEntry }) {
         <ContractorShell>
           <Suspense fallback={<PreviewLoading />}>
             <ProjectDetailView
-              project={previewContractorClientProject}
+              project={getPreviewContractorProject(stateId)}
               autoGenerate={false}
               isGuestProject
               projectsBreadcrumbHref="/contractor"
-              previewContext={getProjectPreviewContext(screen.id)}
+              previewContext={getProjectPreviewContext(screen.id, stateId)}
               actionPreviewListHref="/adminpanel/preview/contractor-dashboard"
             />
           </Suspense>
@@ -117,7 +140,7 @@ export function AdminPreviewScreen({ screen }: { screen: ScreenCatalogEntry }) {
     case "contractor-bid-detail":
       return (
         <ContractorShell>
-          <ContractorBidDetailView bid={previewContractorBidDetail} />
+          <ContractorBidDetailView bid={getPreviewBidDetail(stateId)} />
         </ContractorShell>
       );
     case "contractor-business":
@@ -133,15 +156,15 @@ export function AdminPreviewScreen({ screen }: { screen: ScreenCatalogEntry }) {
         </ContractorShell>
       );
     case "contractor-onboarding":
-      return <ContractorOnboardingPreview />;
+      return <ContractorOnboardingPreview blank={stateId === "blank"} />;
     case "contractor-complete-setup":
       return (
         <ContractorShell>
-          <AdminPreviewContractorCompleteSetup />
+          <AdminPreviewContractorCompleteSetup failed={stateId === "error"} />
         </ContractorShell>
       );
     case "contractor-review-share-link":
-      return <AdminPreviewReviewWorkspace />;
+      return <AdminPreviewReviewWorkspace stateId={stateId} />;
     default:
       return null;
   }
@@ -153,8 +176,8 @@ function PreviewLoading() {
   );
 }
 
-function HomeownerProjectsListPreview() {
-  const projects = previewHomeownerProjectList;
+function HomeownerProjectsListPreview({ stateId }: { stateId: string }) {
+  const projects = getPreviewProjectList(stateId);
   const hasProjects = projects.length > 0;
 
   return (
@@ -258,8 +281,10 @@ function ContractorBusinessPreview() {
   );
 }
 
-function ContractorOnboardingPreview() {
-  const profile = previewContractorProfile;
+function ContractorOnboardingPreview({ blank }: { blank: boolean }) {
+  const profile = blank
+    ? { company_name: "", contact_name: "", service_area: "" }
+    : previewContractorProfile;
 
   return (
     <div className="min-h-screen bg-[var(--background)] px-[var(--page-padding-x)] py-12">
@@ -287,7 +312,21 @@ function ContractorOnboardingPreview() {
   );
 }
 
-function AdminPreviewContractorCompleteSetup() {
+function AdminPreviewContractorCompleteSetup({ failed }: { failed: boolean }) {
+  if (failed) {
+    return (
+      <div className="mx-auto max-w-md space-y-3 text-center">
+        <p className="text-sm text-red-600">Could not finish contractor setup.</p>
+        <button
+          type="button"
+          className="text-sm font-medium text-neutral-900 underline"
+        >
+          Continue to profile setup
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="flex items-center justify-center gap-2 py-16 text-sm text-neutral-900">
       <Loader2 className="h-4 w-4 animate-spin" aria-hidden />

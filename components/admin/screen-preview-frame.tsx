@@ -16,7 +16,7 @@ export function ScreenPreviewFrame({
   return (
     <div
       className={cn(
-        "flex h-full min-h-0 flex-col overflow-hidden rounded-none border border-[var(--border)] bg-white shadow-none",
+        "flex h-full min-h-0 flex-col overflow-hidden rounded-none border border-black bg-white shadow-none",
         className
       )}
     >

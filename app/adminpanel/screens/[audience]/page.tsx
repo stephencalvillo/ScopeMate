@@ -36,9 +36,8 @@ export default async function AdminScreensAudiencePage({
   return (
     <AdminPanelChrome
       title={flowTitles[audience]}
-      subtitle="Click a screen to view it on the right. The map stays open, so you can switch screens without closing the preview."
-      backHref="/adminpanel/screens"
-      backLabel="All audiences"
+      subtitle="Pick a user flow, then click a step to preview that screen in that state. Lower rows are branches and edge cases. Switch states from the preview panel."
+      back={{ href: "/adminpanel/screens", label: "Screen catalog" }}
       contentLayout="canvas"
     >
       <ScreenCatalogGallery audience={audience} screens={screens} />

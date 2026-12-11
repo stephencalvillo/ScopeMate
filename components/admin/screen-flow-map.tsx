@@ -6,6 +6,7 @@ import type {
   ScreenAudience,
   ScreenCatalogEntry,
 } from "@/lib/admin/screen-catalog";
+import { adminNodeClassName } from "@/components/admin/admin-panel-chrome";
 import { cn } from "@/lib/utils";
 
 type Box = {
@@ -197,19 +198,12 @@ export function ScreenFlowMap({
                 gridColumn: node.column + 1,
                 gridRow: node.row + 1,
               }}
-              className={cn(
-                "relative z-10 flex h-full w-full flex-col justify-center rounded-none border bg-white px-3.5 py-3 text-left shadow-none transition",
-                "hover:border-neutral-400",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2",
-                selected
-                  ? "border-neutral-900 ring-2 ring-neutral-900/10"
-                  : "border-[var(--border)]"
-              )}
+              className={cn(adminNodeClassName(selected), "justify-center")}
             >
-              <span className="text-[10px] font-bold text-neutral-900">
+              <span className="text-xs font-bold text-neutral-900">
                 {screen.category}
               </span>
-              <span className="mt-1 text-sm font-medium leading-5 text-neutral-900">
+              <span className="mt-1 text-sm leading-5 text-neutral-900">
                 {screen.title}
               </span>
             </button>

@@ -11,7 +11,11 @@ export default async function AdminScreensPage() {
   }
 
   return (
-    <AdminPanelChrome title="Screen catalog">
+    <AdminPanelChrome
+      title="Screen catalog"
+      subtitle="Every homeowner and contractor screen, its states, and the user flows that connect them."
+      back={{ href: "/adminpanel", label: "Dashboard" }}
+    >
       <ScreenCatalogOverview />
     </AdminPanelChrome>
   );

@@ -199,7 +199,7 @@ export function AdminUsersTable({
           </p>
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead>
-              <tr className="border-b border-[var(--border)] text-neutral-900">
+              <tr className="border-b border-black text-neutral-900">
                 <th className="w-10 px-3 py-3">
                   <label className="sr-only" htmlFor="select-all-users">
                     Select all users
@@ -214,11 +214,11 @@ export function AdminUsersTable({
                     className="h-4 w-4 rounded-none border-[var(--border)] accent-neutral-900"
                   />
                 </th>
-                <th className="px-3 py-3 font-medium">Name</th>
-                <th className="px-3 py-3 font-medium">Email</th>
-                <th className="px-3 py-3 font-medium">Account type</th>
-                <th className="px-3 py-3 font-medium">Projects</th>
-                <th className="px-3 py-3 font-medium">Joined</th>
+                <th className="px-3 py-3 font-bold">Name</th>
+                <th className="px-3 py-3 font-bold">Email</th>
+                <th className="px-3 py-3 font-bold">Account type</th>
+                <th className="px-3 py-3 font-bold">Projects</th>
+                <th className="px-3 py-3 font-bold">Joined</th>
               </tr>
             </thead>
             <tbody>
@@ -355,7 +355,7 @@ export function AdminUsersTable({
             </DialogDescription>
           </DialogHeader>
 
-          <ul className="max-h-48 space-y-2 overflow-y-auto rounded-none border border-[var(--border)] p-3 text-sm">
+          <ul className="max-h-48 space-y-2 overflow-y-auto rounded-none border border-black p-3 text-sm">
             {selectedUsers.map((user) => (
               <li key={user.id} className="text-neutral-900">
                 <span className="font-medium text-neutral-900">

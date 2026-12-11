@@ -1,15 +1,11 @@
 import Link from "next/link";
+import { adminLinkCardClassName } from "@/components/admin/admin-panel-chrome";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  countScreensByAudience,
+  getScreensByAudience,
   type ScreenAudience,
 } from "@/lib/admin/screen-catalog";
+import { getScreenStates } from "@/lib/admin/screen-states";
+import { getFlowsByAudience } from "@/lib/admin/user-flows";
 
 const audienceMeta: Record<
   ScreenAudience,
@@ -31,50 +27,30 @@ const audienceMeta: Record<
 
 export function ScreenCatalogOverview() {
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-bold text-neutral-900">
-            Screen catalog
-          </p>
-          <h1 className="font-display text-3xl tracking-tight text-neutral-900">
-            User-facing screens
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-neutral-900">
-            Walk the path each audience takes. Open a flow, then click a screen
-            to view that page beside the map.
-          </p>
-        </div>
-        <Link
-          href="/adminpanel"
-          className="text-sm text-neutral-900 underline-offset-4 hover:underline"
-        >
-          Back to dashboard
-        </Link>
-      </div>
+    <div className="grid gap-5 md:grid-cols-2">
+      {(Object.keys(audienceMeta) as ScreenAudience[]).map((audience) => {
+        const meta = audienceMeta[audience];
+        const screens = getScreensByAudience(audience);
+        const stateCount = screens.reduce(
+          (sum, screen) => sum + getScreenStates(screen.id).length,
+          0
+        );
+        const flowCount = getFlowsByAudience(audience).length;
 
-      <div className="grid gap-4 md:grid-cols-2">
-        {(Object.keys(audienceMeta) as ScreenAudience[]).map((audience) => {
-          const meta = audienceMeta[audience];
-          const count = countScreensByAudience(audience);
-
-          return (
-            <Link key={audience} href={meta.href} className="group block">
-              <Card className="h-full transition hover:border-neutral-300">
-                <CardHeader>
-                  <CardDescription>{count} screens</CardDescription>
-                  <CardTitle className="group-hover:text-neutral-900">
-                    {meta.title}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-neutral-900">{meta.description}</p>
-                </CardContent>
-              </Card>
-            </Link>
-          );
-        })}
-      </div>
+        return (
+          <Link key={audience} href={meta.href} className={adminLinkCardClassName}>
+            <div className="space-y-2 p-[var(--surface-padding)]">
+              <p className="text-sm text-neutral-900">
+                {flowCount} flows · {screens.length} screens · {stateCount} states
+              </p>
+              <h2 className="font-display text-xl font-bold tracking-tight text-neutral-900">
+                {meta.title}
+              </h2>
+              <p className="text-sm text-neutral-900">{meta.description}</p>
+            </div>
+          </Link>
+        );
+      })}
     </div>
   );
 }

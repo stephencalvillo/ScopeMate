@@ -5,7 +5,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { adminLinkCardClassName } from "@/components/admin/admin-panel-chrome";
 import { AdminUsersTable } from "@/components/admin/admin-users-table";
+import { Button } from "@/components/ui/button";
+import { getFlowsByAudience } from "@/lib/admin/user-flows";
 import type { AdminStats } from "@/lib/admin/stats";
 import {
   countScreensByAudience,
@@ -108,43 +111,37 @@ export function AdminDashboard({
             Screen catalog
           </h2>
           <p className="text-sm text-neutral-900">
-            Walk the homeowner and contractor flows and preview each screen.
+            Walk the homeowner and contractor flows and preview every screen state.
           </p>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-5 sm:grid-cols-2">
           {(["homeowner", "contractor"] as ScreenAudience[]).map((audience) => (
             <Link
               key={audience}
               href={`/adminpanel/screens/${audience}`}
               prefetch={false}
-              className="block h-full"
+              className={adminLinkCardClassName}
             >
-              <Card className="h-full transition hover:border-neutral-300">
-                <CardHeader className="pb-2">
-                  <CardDescription>
-                    {countScreensByAudience(audience)} screens
-                  </CardDescription>
-                  <CardTitle className="capitalize">{audience} views</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-neutral-900">
-                    Open the flow map and preview each screen beside it.
-                  </p>
-                </CardContent>
-              </Card>
+              <div className="space-y-2 p-[var(--surface-padding)]">
+                <p className="text-sm text-neutral-900">
+                  {getFlowsByAudience(audience).length} flows ·{" "}
+                  {countScreensByAudience(audience)} screens
+                </p>
+                <h3 className="font-display text-xl font-bold tracking-tight text-neutral-900">
+                  {audience === "homeowner" ? "Homeowner flows" : "Contractor flows"}
+                </h3>
+                <p className="text-sm text-neutral-900">
+                  Walk each journey step by step and preview every state.
+                </p>
+              </div>
             </Link>
           ))}
         </div>
 
-        <div>
-          <Link
-            href="/adminpanel/screens"
-            className="text-sm text-neutral-900 underline-offset-4 hover:underline"
-          >
-            Open full screen catalog
-          </Link>
-        </div>
+        <Button asChild variant="outline" size="sm">
+          <Link href="/adminpanel/screens">Open screen catalog</Link>
+        </Button>
       </section>
 
       <section className="grid gap-4 lg:grid-cols-2">
