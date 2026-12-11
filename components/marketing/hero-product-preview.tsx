@@ -15,11 +15,14 @@ const HERO_SCOPE_ITEMS = [
   "Remove existing cabinets and countertops",
   "Install new shaker-style cabinets",
   "Install quartz countertops with undermount sink",
+  "Extend island and add seating overhang",
+  "Add recessed lighting and under-cabinet LEDs",
+  "Patch, prime and paint walls and ceiling",
 ] as const;
 
-const HERO_PHASE_DURATIONS_MS = [4500, 4200, 4200] as const;
+const HERO_PHASE_DURATIONS_MS = [4500, 5000, 4200] as const;
 const TYPEWRITER_INTERVAL_MS = 18;
-const SCOPE_ITEM_STAGGER_MS = 350;
+const SCOPE_ITEM_STAGGER_MS = 300;
 const SCOPE_ITEMS_START_DELAY_MS = 250;
 const ESTIMATE_CONTENT_DELAY_MS = 200;
 const ESTIMATE_BUTTON_PRESS_DELAY_MS = 1200;
@@ -219,7 +222,7 @@ function HeroScopeContent({ isActive }: { isActive: boolean }) {
 
   return (
     <SceneContentLayer isActive={isActive}>
-      <div className="space-y-2 text-left">
+      <div className="space-y-1.5 text-left md:space-y-2">
         <div className="flex items-center justify-start gap-2 text-left text-xs font-bold text-neutral-900">
           <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-foreground)]">
             ✦
@@ -230,14 +233,14 @@ function HeroScopeContent({ isActive }: { isActive: boolean }) {
           <div
             key={item}
             className={cn(
-              "flex items-center gap-2 rounded-none bg-neutral-50 px-3 py-2 motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-out",
+              "flex items-center gap-2 rounded-none bg-neutral-50 px-3 py-1 motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-out",
               index < visibleCount
                 ? "translate-y-0 opacity-100"
                 : "pointer-events-none translate-y-2 opacity-0"
             )}
             aria-hidden={index >= visibleCount}
           >
-            <span className="min-w-0 flex-1 text-left text-sm text-neutral-900">
+            <span className="min-w-0 flex-1 truncate text-left text-sm text-neutral-900">
               {item}
             </span>
             <div
@@ -357,7 +360,7 @@ function HeroEstimateContent({ isActive }: { isActive: boolean }) {
     <SceneContentLayer isActive={isActive}>
       <div
         className={cn(
-          "flex h-full flex-col items-center justify-start pt-2 text-center motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out md:pt-4",
+          "flex h-full flex-col items-center justify-center text-center motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out",
           contentVisible ? "scale-100" : "scale-90"
         )}
       >
