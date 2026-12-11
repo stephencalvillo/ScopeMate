@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Pencil, Sparkles, Trash2 } from "lucide-react";
+import { ProjectCoverPlaceholder } from "@/components/project/project-cover-placeholder";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
@@ -416,16 +417,21 @@ export function HeroProductPreview() {
       className="pointer-events-none mx-auto w-full max-w-lg origin-bottom scale-[1.08] md:max-w-2xl md:scale-110"
       aria-hidden
     >
-      <div className="relative h-[19rem] translate-y-[12%] md:h-[21rem] md:translate-y-[14%]">
-        <PreviewShell>
-          <div className="relative h-full">
-            <HeroDescribeContent
-              isActive={phase === 0}
-            />
-            <HeroScopeContent isActive={phase === 1} />
-            <HeroEstimateContent isActive={phase === 2} />
-          </div>
-        </PreviewShell>
+      {/* The whole card stays inside the hero so its button is never cut off. */}
+      <div className="pb-10 md:pb-14">
+        {/* The house's ground line sits on the preview card's top edge. */}
+        <ProjectCoverPlaceholder transparent driveIn className="-mb-px block h-auto w-full" />
+        <div className="relative h-[19rem] md:h-[21rem]">
+          <PreviewShell>
+            <div className="relative h-full">
+              <HeroDescribeContent
+                isActive={phase === 0}
+              />
+              <HeroScopeContent isActive={phase === 1} />
+              <HeroEstimateContent isActive={phase === 2} />
+            </div>
+          </PreviewShell>
+        </div>
       </div>
     </div>
   );

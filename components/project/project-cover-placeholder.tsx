@@ -2,26 +2,42 @@
  * Cover art for a project with no photos: a mid-century modern house under
  * construction, drawn in the blueprint style with black strokes, hard offset
  * shadows, square corners and a grid. The flat roof overhangs a wall of
- * floor-to-ceiling glass, the right side is still open framing, and a work
- * truck is parked out front.
+ * floor-to-ceiling glass, the right side is still open framing, and a pickup
+ * truck with a ladder in the bed is parked out front.
+ *
+ * `transparent` drops the white fill and grid and crops to the drawing, so
+ * it can sit on another background (the home page hero). `driveIn` makes the
+ * truck drive in from the left when the page loads.
  */
-export function ProjectCoverPlaceholder({ className }: { className?: string }) {
+export function ProjectCoverPlaceholder({
+  className,
+  transparent = false,
+  driveIn = false,
+}: {
+  className?: string;
+  transparent?: boolean;
+  driveIn?: boolean;
+}) {
   const glass = [196, 220, 244];
   const studs = [312, 326, 340, 354];
   return (
     <svg
-      viewBox="0 0 540 148"
-      preserveAspectRatio="xMidYMid slice"
+      viewBox={transparent ? "0 44 540 86" : "0 0 540 148"}
+      preserveAspectRatio={transparent ? "xMidYMax meet" : "xMidYMid slice"}
       className={className}
       aria-hidden
     >
-      <defs>
-        <pattern id="cover-grid" width="12" height="12" patternUnits="userSpaceOnUse">
-          <path d="M12 0H0V12" fill="none" stroke="#e3e7ef" strokeWidth="1" />
-        </pattern>
-      </defs>
-      <rect width="540" height="148" fill="#fff" />
-      <rect width="540" height="148" fill="url(#cover-grid)" />
+      {transparent ? null : (
+        <>
+          <defs>
+            <pattern id="cover-grid" width="12" height="12" patternUnits="userSpaceOnUse">
+              <path d="M12 0H0V12" fill="none" stroke="#e3e7ef" strokeWidth="1" />
+            </pattern>
+          </defs>
+          <rect width="540" height="148" fill="#fff" />
+          <rect width="540" height="148" fill="url(#cover-grid)" />
+        </>
+      )}
 
       <g stroke="#171717" strokeWidth="2" strokeLinejoin="miter" strokeLinecap="square" fill="#fff">
         {/* Ground */}
@@ -62,17 +78,24 @@ export function ProjectCoverPlaceholder({ className }: { className?: string }) {
         <rect x="452" y="114" width="56" height="14" />
         <path d="M452 121H508" fill="none" strokeWidth="1.25" />
 
-        {/* Work truck with shadow and a ladder on the rack */}
-        <path d="M44 108H104V96H128L142 110V124H44Z" fill="#000" stroke="none" />
-        <path d="M40 104H100V92H124L138 106V120H40Z" />
-        <path d="M104 96H121L131 106H104Z" fill="none" strokeWidth="1.25" />
-        <path d="M100 92V120" fill="none" strokeWidth="1.25" />
-        <path d="M46 98H96M46 98V104M96 98V104" fill="none" strokeWidth="1.25" />
-        <path d="M48 88V104M98 88V92M44 88H102M44 84H102M52 84V88M62 84V88M72 84V88M82 84V88M92 84V88" fill="none" strokeWidth="1" />
-        <circle cx="60" cy="121" r="7" />
-        <circle cx="120" cy="121" r="7" />
-        <circle cx="60" cy="121" r="2" fill="#171717" />
-        <circle cx="120" cy="121" r="2" fill="#171717" />
+        <g className={driveIn ? "hero-truck-drive-in" : undefined}>
+          {/* Pickup truck with shadow: cab up front, open bed with a ladder */}
+          <path d="M44 104H96V90H116L126 104H142V120H44Z" fill="#000" stroke="none" />
+          <path d="M40 100H92V86H112L122 100H138V116H40Z" />
+          {/* Cab side window and door seam */}
+          <path d="M96 90H110L117 100H96Z" fill="#171717" strokeWidth="1.25" />
+          <path d="M108 100V112" fill="none" strokeWidth="1" />
+          {/* Bed wall and tailgate seam */}
+          <path d="M44 104H88M44 100V116" fill="none" strokeWidth="1" />
+          {/* Ladder resting on the bed */}
+          <path d="M34 94H90M34 97H90M40 94V97M50 94V97M60 94V97M70 94V97M80 94V97" fill="none" strokeWidth="1" />
+          {/* Bumper */}
+          <path d="M134 114H141" fill="none" />
+          <circle cx="58" cy="119" r="9" />
+          <circle cx="122" cy="119" r="9" />
+          <circle cx="58" cy="119" r="3" fill="#171717" />
+          <circle cx="122" cy="119" r="3" fill="#171717" />
+        </g>
 
         {/* Cone */}
         <path d="M156 128L165 106L174 128Z" fill="#1f4fd1" />

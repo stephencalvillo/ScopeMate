@@ -218,15 +218,27 @@ body {
   );
 }
 
-.hero-preview-bottom-fade {
-  background: linear-gradient(
-    to top,
-    #ffffff 0%,
-    rgb(255 255 255 / 0.98) 18%,
-    rgb(255 255 255 / 0.82) 42%,
-    rgb(255 255 255 / 0.35) 68%,
-    transparent 100%
-  );
+/* Home hero: the pickup drives in from the left and brakes beside the cone. */
+@keyframes hero-truck-drive-in {
+  0% {
+    transform: translateX(-180px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.hero-truck-drive-in {
+  animation: hero-truck-drive-in 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-truck-drive-in {
+    animation: none;
+  }
 }
 
 .hero-sparkle {

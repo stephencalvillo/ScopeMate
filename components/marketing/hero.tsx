@@ -50,12 +50,6 @@ export function Hero({
       )}
     >
       {gridBackground ? <GridBackground /> : null}
-      {hasPreview ? (
-        <div
-          className="hero-preview-bottom-fade pointer-events-none absolute inset-x-0 bottom-0 z-20 h-36 md:h-44"
-          aria-hidden
-        />
-      ) : null}
       <div
         className={cn(
           "relative z-10 mx-auto flex w-full flex-col",
