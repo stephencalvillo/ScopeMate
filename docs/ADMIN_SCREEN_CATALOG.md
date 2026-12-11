@@ -4,12 +4,11 @@ Internal tool for previewing homeowner and contractor pages with mock data.
 
 | Route | Purpose |
 |---|---|
-| `/adminpanel/screens` | Audience overview and screen counts |
 | `/adminpanel/screens/homeowner` | Homeowner user flows, all screens, side-by-side preview |
 | `/adminpanel/screens/contractor` | Contractor user flows, all screens, side-by-side preview |
 | `/adminpanel/preview/[screenId]?state=[stateId]` | Embeddable preview of one screen state (admin-only) |
 
-Access requires admin configuration (`ADMIN_EMAILS` or `ADMIN_USER_IDS`).
+Both flow pages are linked from the dashboard's Screen catalog section. Access requires admin configuration (`ADMIN_EMAILS` or `ADMIN_USER_IDS`).
 
 ## When to update the catalog
 

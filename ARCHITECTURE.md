@@ -25,7 +25,7 @@ ScopeBuddy is a Next.js full-stack application that helps homeowners define cons
 
 ### Admin screen catalog
 
-Admins can browse and iframe-preview homeowner and contractor pages with mock data at `/adminpanel/screens`. When adding a new user-facing page under `(dashboard)/`, `(contractor)/`, or `review/`, update the catalog — see [docs/ADMIN_SCREEN_CATALOG.md](./docs/ADMIN_SCREEN_CATALOG.md). CI enforces sync via `npm run check:screen-catalog`.
+Admins can browse and iframe-preview homeowner and contractor pages with mock data at `/adminpanel/screens/homeowner` and `/adminpanel/screens/contractor`, linked from the admin dashboard. When adding a new user-facing page under `(dashboard)/`, `(contractor)/`, or `review/`, update the catalog — see [docs/ADMIN_SCREEN_CATALOG.md](./docs/ADMIN_SCREEN_CATALOG.md). CI enforces sync via `npm run check:screen-catalog`.
 
 ### Contractor Access Levels *(Phase 3+)*
 

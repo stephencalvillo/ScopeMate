@@ -7,7 +7,6 @@ import {
 } from "@/components/ui/card";
 import { adminLinkCardClassName } from "@/components/admin/admin-panel-chrome";
 import { AdminUsersTable } from "@/components/admin/admin-users-table";
-import { Button } from "@/components/ui/button";
 import { getFlowsByAudience } from "@/lib/admin/user-flows";
 import type { AdminStats } from "@/lib/admin/stats";
 import {
@@ -138,10 +137,6 @@ export function AdminDashboard({
             </Link>
           ))}
         </div>
-
-        <Button asChild variant="outline" size="sm">
-          <Link href="/adminpanel/screens">Open screen catalog</Link>
-        </Button>
       </section>
 
       <section className="grid gap-4 lg:grid-cols-2">
