@@ -417,10 +417,16 @@ export function HeroProductPreview() {
       className="pointer-events-none mx-auto w-full max-w-lg origin-bottom scale-[1.08] md:max-w-2xl md:scale-110"
       aria-hidden
     >
-      {/* The whole card stays inside the hero so its button is never cut off. */}
-      <div className="pb-10 md:pb-14">
+      {/* The whole card stays inside the hero so its button is never cut off.
+          The top margin makes room for the scale-up above, which grows the
+          preview upward from its bottom edge, so it never runs into the CTAs. */}
+      <div className="mt-8 pb-10 md:mt-12 md:pb-14">
         {/* The house's ground line sits on the preview card's top edge. */}
-        <ProjectCoverPlaceholder transparent animated className="-mb-px block h-auto w-full" />
+        <ProjectCoverPlaceholder
+          transparent
+          animated
+          className="-mb-px block h-16 w-full sm:h-20 md:h-24"
+        />
         <div className="relative h-[19rem] md:h-[21rem]">
           <PreviewShell>
             <div className="relative h-full">
