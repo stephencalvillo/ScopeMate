@@ -354,6 +354,100 @@ export async function sendFollowUpAnsweredEmail({
   });
 }
 
+export type SuggestionDecisionForEmail = {
+  accepted: boolean;
+  text: string;
+  reason: string | null;
+};
+
+export async function sendSuggestionDecisionsEmail({
+  to,
+  contractorName,
+  homeownerName,
+  projectTitle,
+  reviewToken,
+  decisions,
+  request,
+}: {
+  to: string;
+  contractorName: string;
+  homeownerName: string;
+  projectTitle: string;
+  reviewToken: string;
+  decisions: SuggestionDecisionForEmail[];
+  request?: Request;
+}) {
+  const accepted = decisions.filter((decision) => decision.accepted);
+  const declined = decisions.filter((decision) => !decision.accepted);
+  const list = (items: SuggestionDecisionForEmail[]) =>
+    `<ul>${items
+      .map(
+        (item) =>
+          `<li>${escapeHtml(item.text)}${
+            item.reason
+              ? `<br /><span style="color:#404040;">Reason: ${escapeHtml(item.reason)}</span>`
+              : ""
+          }</li>`
+      )
+      .join("")}</ul>`;
+
+  const counts = [
+    accepted.length ? `accepted ${accepted.length}` : null,
+    declined.length ? `declined ${declined.length}` : null,
+  ]
+    .filter(Boolean)
+    .join(" and ");
+
+  await sendResendEmail({
+    from: getEmailFrom(),
+    to,
+    subject: `${homeownerName} responded to your suggestions on ${projectTitle}`,
+    html: `
+      <p>Hi ${escapeHtml(contractorName)},</p>
+      <p><strong>${escapeHtml(homeownerName)}</strong> ${counts} of your suggestions for <strong>${escapeHtml(projectTitle)}</strong>.</p>
+      ${accepted.length ? `<p><strong>Accepted</strong> (now part of the scope)</p>${list(accepted)}` : ""}
+      ${declined.length ? `<p><strong>Declined</strong></p>${list(declined)}` : ""}
+      <p><a href="${buildReviewUrl(reviewToken, request)}">Open the project</a></p>
+    `,
+  });
+}
+
+export async function sendScopeUpdatedEmail({
+  to,
+  contractorName,
+  homeownerName,
+  projectTitle,
+  reviewToken,
+  hasSubmitted,
+  request,
+}: {
+  to: string;
+  contractorName: string;
+  homeownerName: string;
+  projectTitle: string;
+  reviewToken: string;
+  hasSubmitted: boolean;
+  request?: Request;
+}) {
+  await sendResendEmail({
+    from: getEmailFrom(),
+    to,
+    subject: `${homeownerName} updated the scope for ${projectTitle}`,
+    html: `
+      <p>Hi ${escapeHtml(contractorName)},</p>
+      <p><strong>${escapeHtml(homeownerName)}</strong> changed the scope for <strong>${escapeHtml(projectTitle)}</strong>${
+        hasSubmitted ? " after you sent your review" : ""
+      }.</p>
+      <p>${
+        hasSubmitted
+          ? "Check that your estimate still matches what they're asking for."
+          : "Take a look at the latest version before you finish your review."
+      }</p>
+      <p><a href="${buildReviewUrl(reviewToken, request)}">See the latest scope</a></p>
+    `,
+  });
+}
+
 function escapeHtml(value: string) {
   return value
     .replace(/&/g, "&amp;")

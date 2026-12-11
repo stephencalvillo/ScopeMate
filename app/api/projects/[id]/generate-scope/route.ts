@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { enforceRateLimit } from "@/lib/api/rate-limit";
 import { jsonError } from "@/lib/api/response";
 import { getAccessibleProject } from "@/lib/api/project-access";
+import { scheduleScopeChangeEmails } from "@/lib/contractor/change-notifications";
 import { generateFollowUpQuestionsForProject } from "@/lib/ai/generate-follow-up";
 import { generateScopeForProject } from "@/lib/ai/generate-scope";
 import { syncAllFollowUpAnswersToScope } from "@/lib/follow-up/to-scope-item";
@@ -68,6 +69,8 @@ export async function POST(
     } catch (followUpError) {
       console.error("Follow-up question generation failed:", followUpError);
     }
+
+    await scheduleScopeChangeEmails(request, updatedProject);
 
     return NextResponse.json({
       ...result,

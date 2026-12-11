@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { jsonError } from "@/lib/api/response";
 import { getAccessibleProject } from "@/lib/api/project-access";
+import { scheduleScopeChangeEmails } from "@/lib/contractor/change-notifications";
 import { createServiceClient } from "@/lib/db/supabase";
 import { updateScopeItemSchema } from "@/lib/validators/scope";
 
@@ -10,7 +11,7 @@ export async function PATCH(
 ) {
   try {
     const { id, itemId } = await context.params;
-    await getAccessibleProject(id, { request });
+    const project = await getAccessibleProject(id, { request });
     const body = await request.json();
     const input = updateScopeItemSchema.parse(body);
     const supabase = createServiceClient();
@@ -28,6 +29,7 @@ export async function PATCH(
       .single();
 
     if (error) throw error;
+    await scheduleScopeChangeEmails(request, project);
     return NextResponse.json(data);
   } catch (error) {
     return jsonError(error);
@@ -40,7 +42,7 @@ export async function DELETE(
 ) {
   try {
     const { id, itemId } = await context.params;
-    await getAccessibleProject(id, { request });
+    const project = await getAccessibleProject(id, { request });
     const supabase = createServiceClient();
 
     const { data, error } = await supabase
@@ -52,6 +54,7 @@ export async function DELETE(
       .single();
 
     if (error) throw error;
+    await scheduleScopeChangeEmails(request, project);
     return NextResponse.json(data);
   } catch (error) {
     return jsonError(error);

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { jsonError } from "@/lib/api/response";
 import { getAccessibleProject } from "@/lib/api/project-access";
+import { scheduleScopeChangeEmails } from "@/lib/contractor/change-notifications";
 import { createServiceClient } from "@/lib/db/supabase";
 import { createScopeItemSchema } from "@/lib/validators/scope";
 
@@ -33,7 +34,7 @@ export async function POST(
 ) {
   try {
     const { id } = await context.params;
-    await getAccessibleProject(id, { request });
+    const project = await getAccessibleProject(id, { request });
     const body = await request.json();
     const input = createScopeItemSchema.parse(body);
     const supabase = createServiceClient();
@@ -62,6 +63,7 @@ export async function POST(
       .single();
 
     if (error) throw error;
+    await scheduleScopeChangeEmails(request, project);
     return NextResponse.json(data, { status: 201 });
   } catch (error) {
     return jsonError(error);
