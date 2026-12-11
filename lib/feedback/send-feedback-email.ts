@@ -1,4 +1,5 @@
 import { getEmailFrom, sendResendEmail } from "@/lib/email/client";
+import { getTeamInbox } from "@/lib/email/team-inbox";
 
 export const FEEDBACK_TYPES = ["feedback", "bug", "suggestion"] as const;
 export type FeedbackType = (typeof FEEDBACK_TYPES)[number];
@@ -8,11 +9,6 @@ const TYPE_LABELS: Record<FeedbackType, string> = {
   bug: "Bug",
   suggestion: "Feature suggestion",
 };
-
-/** Where feedback goes. Override with FEEDBACK_EMAIL. */
-function feedbackInbox() {
-  return process.env.FEEDBACK_EMAIL?.trim() || "admin@scopebuddy.ai";
-}
 
 export async function sendFeedbackEmail({
   type,
@@ -31,7 +27,7 @@ export async function sendFeedbackEmail({
 
   await sendResendEmail({
     from: getEmailFrom(),
-    to: feedbackInbox(),
+    to: getTeamInbox(),
     replyTo: user.email,
     subject: `[${label}] ${preview}${message.length > 60 ? "…" : ""}`,
     text: [

@@ -1,3 +1,4 @@
+import { ContentFlaggedError } from "@/lib/moderation/content-check";
 import { NextResponse } from "next/server";
 import { AuthError, ForbiddenError, NotFoundError } from "@/lib/auth/clerk";
 import { EmailConfigError, EmailDeliveryError } from "@/lib/email/client";
@@ -5,6 +6,10 @@ import { ZodError } from "zod";
 import { RateLimitError } from "@/lib/api/rate-limit";
 
 export function jsonError(error: unknown) {
+  if (error instanceof ContentFlaggedError) {
+    return NextResponse.json({ error: error.message }, { status: 422 });
+  }
+
   if (error instanceof RateLimitError) {
     return NextResponse.json(
       { error: error.message },

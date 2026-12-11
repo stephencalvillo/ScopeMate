@@ -16,6 +16,14 @@ import {
 } from "@/lib/mockups/limits";
 import { isAllowedPhotoMimeType } from "@/lib/storage/photos";
 import { downloadProjectPhotoBytes } from "@/lib/storage/mockups";
+import {
+  checkContent,
+  ContentFlaggedError,
+  contentActorFor,
+  isOpenAIRefusal,
+  mockupRefusedMessage,
+  recordContentFlag,
+} from "@/lib/moderation/content-check";
 import type { ProjectPhoto } from "@/types";
 
 export const runtime = "nodejs";
@@ -178,6 +186,14 @@ export async function POST(
     }
 
     const inspiration = await Promise.all(inspirationFiles.map(fileToSource));
+
+    // Check the request and every image before paying for generation.
+    const who = await contentActorFor(request, id);
+    await checkContent(who, "mockup_generate", {
+      text: prompt,
+      images: [...spaceImages, ...inspiration],
+    });
+
     const bases = spaceImages.slice(0, MAX_MOCKUPS_PER_GENERATION);
     const outcomes = await Promise.allSettled(
       bases.map((space) =>
@@ -202,6 +218,11 @@ export async function POST(
 
     if (images.length === 0) {
       const failure = outcomes.find((outcome) => outcome.status === "rejected");
+      const reason = failure && failure.status === "rejected" ? failure.reason : null;
+      if (isOpenAIRefusal(reason)) {
+        await recordContentFlag(who, "mockup_generate", "openai_refusal", []);
+        return NextResponse.json({ error: mockupRefusedMessage() }, { status: 422 });
+      }
       console.error(
         failure && failure.status === "rejected" ? failure.reason : "Mock-up generation failed."
       );
@@ -221,7 +242,8 @@ export async function POST(
       error instanceof AuthError ||
       error instanceof ForbiddenError ||
       error instanceof NotFoundError ||
-      error instanceof RateLimitError
+      error instanceof RateLimitError ||
+      error instanceof ContentFlaggedError
     ) {
       return jsonError(error);
     }

@@ -5,6 +5,7 @@ import {
 } from "@/lib/config/phase2";
 import { jsonError } from "@/lib/api/response";
 import { getAccessibleProject } from "@/lib/api/project-access";
+import { checkContent, contentActorFor } from "@/lib/moderation/content-check";
 import { isMissingTableError } from "@/lib/db/errors";
 import { createServiceClient } from "@/lib/db/supabase";
 import {
@@ -77,6 +78,10 @@ export async function POST(
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
+    await checkContent(await contentActorFor(request, id), "photo_upload", {
+      images: [{ bytes: buffer, mimeType: file.type }],
+    });
+
     const photo = await uploadProjectPhoto({
       homeownerId: project.homeowner_id ?? `guest-${id}`,
       projectId: id,

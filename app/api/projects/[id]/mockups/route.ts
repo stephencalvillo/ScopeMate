@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { jsonError } from "@/lib/api/response";
 import { getAccessibleProject } from "@/lib/api/project-access";
+import { checkContent, contentActorFor } from "@/lib/moderation/content-check";
 import { isAllowedPhotoMimeType } from "@/lib/storage/photos";
 import {
   listProjectMockupsWithUrls,
@@ -89,8 +90,10 @@ export async function POST(
       );
     }
 
-    const saved = [];
-    for (const [index, image] of body.images.entries()) {
+    // Images arrive from the browser, so check them like any upload: the
+    // client could send something other than what the studio generated.
+    const checked: { bytes: Buffer; mimeType: string }[] = [];
+    for (const image of body.images) {
       if (
         !image ||
         typeof image !== "object" ||
@@ -102,7 +105,6 @@ export async function POST(
           { status: 400 }
         );
       }
-
       const mimeType = (image as { mimeType: string }).mimeType;
       if (!isAllowedPhotoMimeType(mimeType)) {
         return NextResponse.json(
@@ -110,7 +112,6 @@ export async function POST(
           { status: 400 }
         );
       }
-
       const bytes = Buffer.from((image as { b64: string }).b64, "base64");
       if (bytes.length === 0 || bytes.length > MAX_MOCKUP_IMAGE_BYTES) {
         return NextResponse.json(
@@ -118,7 +119,16 @@ export async function POST(
           { status: 400 }
         );
       }
+      checked.push({ bytes, mimeType });
+    }
 
+    await checkContent(await contentActorFor(request, id), "mockup_save", {
+      text: prompt,
+      images: checked,
+    });
+
+    const saved = [];
+    for (const [index, { bytes, mimeType }] of checked.entries()) {
       const mockup = await uploadProjectMockup({
         homeownerId: project.homeowner_id ?? `guest-${id}`,
         projectId: id,

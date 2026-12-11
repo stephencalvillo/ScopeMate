@@ -89,6 +89,23 @@ AI must:
 
 Use **"Contractor must verify"** when uncertain.
 
+## Image content checks
+
+Everything that feeds or stores images is checked with OpenAI's free moderation model (`omni-moderation-latest`, text and images) before anything is generated or stored. The code is in `lib/moderation/content-check.ts`.
+
+| Where | What is checked |
+| --- | --- |
+| Photo upload (`/api/projects/[id]/photos`) | The photo |
+| Mock-up generation (`/mockups/generate`) | The description (including change requests), every space photo and inspiration image |
+| Saving mock-ups (`/mockups`) | The images and description, because they arrive from the browser |
+
+- A flagged request gets a 422 with a plain message, and nothing is generated or stored.
+- When OpenAI's image model refuses a request itself, the user gets the same message and the refusal is recorded too.
+- Every refusal is stored in `content_flags` (actor, user, project, feature, categories, hashed IP). Migration `023_content_flags.sql`.
+- At 3 flags in 24 hours, the team inbox (`FEEDBACK_EMAIL`, default admin@scopebuddy.ai) gets one safety email.
+- At 5 flags in 7 days, photo uploads and mock-ups are paused for that person until the flags are older than a week. To lift a block early, delete their rows from `content_flags`.
+- If the moderation service is down, requests go ahead (the image model still has its own filter) and the failure is logged.
+
 ## Privacy
 
 **Avoid collecting:**
