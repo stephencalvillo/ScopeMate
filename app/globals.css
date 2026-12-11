@@ -218,25 +218,102 @@ body {
   );
 }
 
-/* Home hero: the pickup drives in from the left and brakes beside the cone. */
-@keyframes hero-truck-drive-in {
-  0% {
-    transform: translateX(-180px);
+/*
+ * Home hero illustration: the ground, house and props draw in line by line
+ * and stay as line art (no fills), then the pickup appears at the drawing's left edge and
+ * rolls a short way to park beside the cone. The dash length (600) is longer than any outline
+ * in the drawing, so every line draws fully.
+ */
+@keyframes hero-house-draw {
+  to {
+    stroke-dashoffset: 0;
   }
-  80% {
-    transform: translateX(4px);
+}
+
+.hero-house-draw > * {
+  stroke-dasharray: 600;
+  stroke-dashoffset: 600;
+  fill-opacity: 0;
+  animation: hero-house-draw 1.8s ease-out 0.2s forwards;
+}
+
+/* The two boards on the right drop onto the stack one at a time. */
+@keyframes hero-board-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(1px);
   }
   100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-board {
+  animation: hero-board-drop 0.4s cubic-bezier(0.4, 0, 0.6, 1) both;
+}
+
+.hero-board-1 {
+  animation-delay: 1.5s;
+}
+
+.hero-board-2 {
+  animation-delay: 1.85s;
+}
+
+/* The cone rises out of the ground line (clipped in the SVG) before the truck arrives. */
+@keyframes hero-cone-rise {
+  0% {
+    transform: translateY(26px);
+  }
+  80% {
+    transform: translateY(-2px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.hero-cone-rise {
+  animation: hero-cone-rise 0.6s cubic-bezier(0.3, 0, 0.3, 1) 1.3s both;
+}
+
+/* The truck's rear sits at x=34, so -34 puts it at the drawing's left edge. */
+@keyframes hero-truck-drive-in {
+  0% {
+    opacity: 0;
+    transform: translateX(-34px);
+  }
+  25% {
+    opacity: 1;
+    transform: translateX(-34px);
+  }
+  90% {
+    transform: translateX(2px);
+  }
+  100% {
+    opacity: 1;
     transform: translateX(0);
   }
 }
 
 .hero-truck-drive-in {
-  animation: hero-truck-drive-in 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+  animation: hero-truck-drive-in 2s cubic-bezier(0.45, 0, 0.25, 1) 1.4s both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-truck-drive-in {
+  .hero-house-draw > * {
+    stroke-dasharray: none;
+    animation: none;
+  }
+
+  .hero-truck-drive-in,
+  .hero-cone-rise,
+  .hero-board {
     animation: none;
   }
 }

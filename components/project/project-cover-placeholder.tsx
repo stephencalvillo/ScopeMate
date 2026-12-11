@@ -6,18 +6,22 @@
  * truck with a ladder in the bed is parked out front.
  *
  * `transparent` drops the white fill and grid and crops to the drawing, so
- * it can sit on another background (the home page hero). `driveIn` makes the
- * truck drive in from the left when the page loads.
+ * it can sit on another background (the home page hero). `animated` draws
+ * the ground, house and props in line by line on page load (as line art,
+ * without fills), then the truck
+ * fades in at the drawing's left edge and rolls up to the cone (styles in
+ * `app/globals.css`).
  */
 export function ProjectCoverPlaceholder({
   className,
   transparent = false,
-  driveIn = false,
+  animated = false,
 }: {
   className?: string;
   transparent?: boolean;
-  driveIn?: boolean;
+  animated?: boolean;
 }) {
+  const drawClass = animated ? "hero-house-draw" : undefined;
   const glass = [196, 220, 244];
   const studs = [312, 326, 340, 354];
   return (
@@ -40,6 +44,7 @@ export function ProjectCoverPlaceholder({
       )}
 
       <g stroke="#171717" strokeWidth="2" strokeLinejoin="miter" strokeLinecap="square" fill="#fff">
+        <g className={drawClass}>
         {/* Ground */}
         <path d="M0 128H540" fill="none" />
 
@@ -73,12 +78,24 @@ export function ProjectCoverPlaceholder({
         <path d="M398 128V62M430 128V62M392 62H436M392 84H436M392 106H436" fill="none" />
         <path d="M398 84L430 106M430 62L398 84" fill="none" strokeWidth="1.25" />
 
-        {/* Material stack with shadow */}
-        <rect x="456" y="118" width="56" height="10" fill="#000" stroke="none" />
-        <rect x="452" y="114" width="56" height="14" />
-        <path d="M452 121H508" fill="none" strokeWidth="1.25" />
+        {/* Material stack with shadow (animated: two boards drop in below) */}
+        {animated ? null : (
+          <>
+            <rect x="456" y="118" width="56" height="10" fill="#000" stroke="none" />
+            <rect x="452" y="114" width="56" height="14" />
+            <path d="M452 121H508" fill="none" strokeWidth="1.25" />
+          </>
+        )}
+        </g>
 
-        <g className={driveIn ? "hero-truck-drive-in" : undefined}>
+        {animated ? (
+          <g fill="none">
+            <rect className="hero-board hero-board-1" x="452" y="121" width="56" height="7" />
+            <rect className="hero-board hero-board-2" x="452" y="114" width="56" height="7" />
+          </g>
+        ) : null}
+
+        <g className={animated ? "hero-truck-drive-in" : undefined}>
           {/* Pickup truck with shadow: cab up front, open bed with a ladder */}
           <path d="M44 104H96V90H116L126 104H142V120H44Z" fill="#000" stroke="none" />
           <path d="M40 100H92V86H112L122 100H138V116H40Z" />
@@ -97,9 +114,26 @@ export function ProjectCoverPlaceholder({
           <circle cx="122" cy="119" r="3" fill="#171717" />
         </g>
 
-        {/* Cone */}
-        <path d="M156 128L165 106L174 128Z" fill="#1f4fd1" />
-        <path d="M159.5 119H170.5" fill="none" stroke="#fff" strokeWidth="2" />
+        {/* Cone: keeps its blue fill. Animated, it slides up out of the
+            ground line, clipped so nothing shows below it. */}
+        {animated ? (
+          <>
+            <clipPath id="hero-cone-clip">
+              <rect x="150" y="96" width="30" height="33" />
+            </clipPath>
+            <g clipPath="url(#hero-cone-clip)">
+              <g className="hero-cone-rise">
+                <path d="M156 128L165 106L174 128Z" fill="#1f4fd1" />
+                <path d="M159.5 119H170.5" fill="none" stroke="#fff" strokeWidth="2" />
+              </g>
+            </g>
+          </>
+        ) : (
+          <>
+            <path d="M156 128L165 106L174 128Z" fill="#1f4fd1" />
+            <path d="M159.5 119H170.5" fill="none" stroke="#fff" strokeWidth="2" />
+          </>
+        )}
       </g>
     </svg>
   );

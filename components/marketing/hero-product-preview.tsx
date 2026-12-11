@@ -420,7 +420,7 @@ export function HeroProductPreview() {
       {/* The whole card stays inside the hero so its button is never cut off. */}
       <div className="pb-10 md:pb-14">
         {/* The house's ground line sits on the preview card's top edge. */}
-        <ProjectCoverPlaceholder transparent driveIn className="-mb-px block h-auto w-full" />
+        <ProjectCoverPlaceholder transparent animated className="-mb-px block h-auto w-full" />
         <div className="relative h-[19rem] md:h-[21rem]">
           <PreviewShell>
             <div className="relative h-full">
