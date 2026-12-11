@@ -69,6 +69,7 @@ Every feature that calls OpenAI, plus guest project creation, is limited in `lib
 | Mock-ups | 10 / hour, 30 / day | 20 / hour |
 | Draft estimates | 10 / hour | 30 / hour |
 | Contractor scope suggestions | 30 / hour | 60 / hour |
+| Feedback (`/api/feedback`) | 10 / hour | 20 / hour |
 | Guest project creation | — | 10 / hour, 30 / day |
 
 - **Raising a limit:** set `RATE_LIMIT_<FEATURE>_<ACTOR|IP>`, for example `RATE_LIMIT_MOCKUP_ACTOR=20`. It applies to every window for that feature and key.

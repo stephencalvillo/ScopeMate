@@ -38,6 +38,10 @@ const LIMITS = {
     { by: "actor", max: 30, windowSeconds: HOUR },
     { by: "ip", max: 60, windowSeconds: HOUR },
   ],
+  feedback: [
+    { by: "actor", max: 10, windowSeconds: HOUR },
+    { by: "ip", max: 20, windowSeconds: HOUR },
+  ],
   guest_project: [
     { by: "ip", max: 10, windowSeconds: HOUR },
     { by: "ip", max: 30, windowSeconds: DAY },
@@ -52,6 +56,7 @@ const MESSAGES: Record<RateLimitedFeature, string> = {
   mockup: "You have reached the limit for mock-ups.",
   estimate: "You have reached the limit for draft estimates.",
   scope_addition: "You have reached the limit for scope suggestions.",
+  feedback: "You have sent a lot of feedback.",
   guest_project: "Too many new projects from this network.",
 };
 
