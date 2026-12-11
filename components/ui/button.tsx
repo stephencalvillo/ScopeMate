@@ -15,7 +15,7 @@ const buttonVariants = cva(
         // Primary and secondary sit flat; a hard black offset shadow appears on hover
         // and the button sinks into it when pressed.
         default:
-          "border-black bg-[var(--blueprint-blue)] text-white shadow-none hover:bg-[#1a43b3] hover:shadow-[4px_4px_0_0_#000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_0_#000]",
+          "border-black bg-[var(--blueprint-blue)] text-white shadow-none hover:shadow-[4px_4px_0_0_#000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_0_#000]",
         secondary: SURFACE,
         // Same look as secondary; kept as a name so existing call sites read naturally.
         outline: SURFACE,
@@ -26,7 +26,7 @@ const buttonVariants = cva(
       },
       size: {
         default: "h-11 px-5 py-2",
-        sm: "h-9 px-4 text-xs",
+        sm: "h-9 px-4",
         lg: "h-12 px-7 text-base",
         icon: "h-9 w-9 p-0",
       },

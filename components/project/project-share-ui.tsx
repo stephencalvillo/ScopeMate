@@ -635,7 +635,7 @@ function ProjectStickyBar({
           </div>
           <ShareProjectTriggerButton
             onClick={onShare}
-            className="h-9 shrink-0 px-4 text-xs"
+            className="h-9 shrink-0 px-4"
           />
         </div>
       </div>

@@ -54,7 +54,8 @@ Grey stays only where it carries meaning: placeholders, done/not-started progres
 
 | Component | Rule |
 |---|---|
-| Primary button | Flat blueprint blue, 1px black border, bold text. No shine or gradient. Hard 4px shadow on hover only; presses 2px into a 2px shadow. |
+| Primary button | Flat blueprint blue, 1px black border, bold text. No shine or gradient. The colour never changes on hover: only a hard 4px shadow appears; presses 2px into a 2px shadow. |
+| Button text | Every size, small included, uses body size (16px, `text-sm`), so buttons never read smaller than the text around them. |
 | Secondary / outline button | White, 1px black border, same hover shadow. Both names share one class string (`SURFACE` in `button.tsx`). |
 | Card | Square, 1px black border. |
 | Input, textarea, select | Square, grey border that turns black on focus with a 1px black ring. |
