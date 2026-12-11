@@ -223,7 +223,7 @@ function HeroScopeContent({ isActive }: { isActive: boolean }) {
   return (
     <SceneContentLayer isActive={isActive}>
       <div className="space-y-1.5 text-left md:space-y-2">
-        <div className="flex items-center justify-start gap-2 text-left text-xs font-bold text-neutral-900">
+        <div className="flex items-center justify-start gap-2 pb-1.5 text-left text-xs font-bold text-neutral-900 md:pb-2">
           <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-foreground)]">
             ✦
           </span>
