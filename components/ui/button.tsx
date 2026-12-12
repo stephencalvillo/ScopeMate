@@ -21,6 +21,11 @@ const buttonVariants = cva(
         outline: SURFACE,
         ghost:
           "border-transparent bg-transparent text-neutral-900 shadow-none hover:bg-neutral-900/10 hover:text-neutral-900 active:border-transparent active:bg-neutral-900/15 active:shadow-none active:translate-y-0",
+        // For mock buttons inside marketing illustrations: a blue outline with blue
+        // text over light blue diagonal hatching, so it reads as a drawing, not a
+        // real control.
+        wireframe:
+          "border-[var(--blueprint-blue)] bg-white bg-[repeating-linear-gradient(-45deg,rgb(31_79_209/0.14)_0_1px,transparent_1px_7px)] text-[var(--blueprint-blue)] shadow-none",
         destructive:
           "border-red-900 bg-red-600 text-white shadow-none hover:bg-red-700 hover:shadow-[4px_4px_0_0_#000] active:translate-x-[2px] active:translate-y-[2px] active:bg-red-800 active:shadow-[2px_2px_0_0_#000]",
       },

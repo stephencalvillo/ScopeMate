@@ -83,6 +83,7 @@ function DescribePreview({ isActive = true }: { isActive?: boolean }) {
         />
         <Button
           type="button"
+          variant="wireframe"
           className="mt-4 w-full shrink-0 pointer-events-none"
           tabIndex={-1}
           aria-hidden
@@ -313,6 +314,7 @@ function SharePreview({ isActive = true }: { isActive?: boolean }) {
               <Button
                 type="button"
                 size="icon"
+                variant="wireframe"
                 className={cn(
                   "h-11 w-11 shrink-0 pointer-events-none motion-safe:transition-transform motion-safe:duration-150",
                   copyPressed && "scale-90 translate-y-px",

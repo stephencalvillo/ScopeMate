@@ -200,6 +200,7 @@ function HeroDescribeContent({
         />
         <Button
           type="button"
+          variant="wireframe"
           className="mt-4 w-full shrink-0 pointer-events-none"
           tabIndex={-1}
           aria-hidden
@@ -377,8 +378,9 @@ function HeroEstimateContent({ isActive }: { isActive: boolean }) {
           <SparkleBurst active={sparklesVisible} />
           <Button
             type="button"
+            variant="wireframe"
             className={cn(
-              "pointer-events-none text-white shadow-none motion-safe:transition-transform motion-safe:duration-150",
+              "pointer-events-none motion-safe:transition-transform motion-safe:duration-150",
               buttonPressed && "scale-90 translate-y-px"
             )}
             tabIndex={-1}
