@@ -136,7 +136,7 @@ export function SentScopesSection({
           opens the link.
         </p>
       ) : (
-        <SectionSurface className="p-0">
+        <SectionSurface className="border-black p-0">
           <ul>
             {rows.map((row, index) => {
               const isReview = row.action === "review";
