@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
-import { Plus, X } from "lucide-react";
+import { Plus } from "lucide-react";
 import { PhotoLightbox } from "@/components/share/shared-photo-gallery";
 import { MockupStudioDialog } from "@/components/mockups/mockup-studio-dialog";
 import { Button } from "@/components/ui/button";
@@ -29,7 +29,6 @@ export function MockupsSection({
   const [mockups, setMockups] = useState<ProjectMockupWithUrl[]>([]);
   const [studioOpen, setStudioOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -69,7 +68,6 @@ export function MockupsSection({
       const deletedIndex = mockups.findIndex((mockup) => mockup.id === mockupId);
       const next = mockups.filter((mockup) => mockup.id !== mockupId);
       setMockups(next);
-      setPendingDeleteId(null);
       if (lightboxOpen) {
         if (next.length === 0) setLightboxOpen(false);
         else setLightboxIndex(Math.min(deletedIndex, next.length - 1));
@@ -123,40 +121,6 @@ export function MockupsSection({
                 className="h-full w-full object-cover"
               />
             </button>
-            {pendingDeleteId === mockup.id ? (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-neutral-950/75 p-2 text-center">
-                <p className="text-xs font-medium text-white">Remove this mock-up?</p>
-                <div className="flex flex-wrap justify-center gap-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="destructive"
-                    disabled={deletingId === mockup.id}
-                    onClick={() => void handleDelete(mockup.id)}
-                  >
-                    {deletingId === mockup.id ? "Removing..." : "Remove"}
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="secondary"
-                    disabled={deletingId === mockup.id}
-                    onClick={() => setPendingDeleteId(null)}
-                  >
-                    Cancel
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setPendingDeleteId(mockup.id)}
-                className="absolute right-2 top-2 rounded-none border border-black bg-white p-1.5 text-neutral-900 opacity-0 transition-opacity hover:bg-white hover:text-neutral-900 focus-visible:opacity-100 group-hover:opacity-100"
-                aria-label="Remove mock-up"
-              >
-                <X className="h-4 w-4" aria-hidden />
-              </button>
-            )}
           </div>
         ))}
       </div>
