@@ -599,7 +599,8 @@ function ProjectStickyBar({
   const bar = (
     <div
       className={cn(
-        "pointer-events-none inset-x-0 overflow-hidden",
+        // pb-2 leaves room below the bar for its shadow inside the clip.
+        "pointer-events-none inset-x-0 overflow-hidden pb-2",
         // Inside the sticky header it moves with it; elsewhere pin under it.
         slot ? "absolute top-0" : "fixed top-16 z-30"
       )}
@@ -608,10 +609,18 @@ function ProjectStickyBar({
     >
       <div
         className={cn(
-          "border-b border-[var(--blueprint-line)] bg-white transition-transform duration-300 ease-out motion-reduce:transition-none",
+          "relative border-b border-[var(--blueprint-line)] bg-white transition-transform duration-300 ease-out motion-reduce:transition-none",
           visible ? "pointer-events-auto translate-y-0" : "-translate-y-full"
         )}
       >
+        {/* Hard black shadow, only between the page's side rails. */}
+        <div
+          aria-hidden
+          className={cn(
+            "project-bar-shadow absolute top-full h-1 bg-black transition-opacity duration-300 motion-reduce:transition-none",
+            visible ? "opacity-100" : "opacity-0"
+          )}
+        />
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-[var(--page-padding-x)]">
           <div className="flex min-w-0 items-center gap-2">
             <Link

@@ -561,6 +561,12 @@ body {
   right: max(calc(50% - var(--blueprint-content-width) / 2), 0px);
 }
 
+/* Spans the same width as the content between the blueprint rails. */
+.project-bar-shadow {
+  left: max(calc(50% - var(--blueprint-content-width) / 2), 0px);
+  right: max(calc(50% - var(--blueprint-content-width) / 2), 0px);
+}
+
 @media (max-width: 767px) {
   .blueprint-rails {
     display: none;
