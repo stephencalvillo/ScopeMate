@@ -14,6 +14,7 @@ import {
 const menuItems = [
   { href: "/contractor/business", label: "Business info" },
   { href: "/contractor/rates", label: "Saved rates" },
+  { href: "/contractor/billing", label: "Billing" },
 ] as const;
 
 export function ContractorNavMenu() {

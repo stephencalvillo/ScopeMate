@@ -16,6 +16,7 @@ const isPublicRoute = createRouteMatcher([
   "/api/share(.*)",
   "/api/review(.*)",
   "/api/webhooks/clerk(.*)",
+  "/api/webhooks/stripe(.*)",
   "/api/projects/guest",
 ]);
 

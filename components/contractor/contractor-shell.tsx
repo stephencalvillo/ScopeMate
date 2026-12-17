@@ -37,6 +37,12 @@ export function ContractorShell({ children }: { children: React.ReactNode }) {
               >
                 Saved rates
               </Link>
+              <Link
+                href="/contractor/billing"
+                className="hidden text-sm font-semibold text-black underline-offset-4 decoration-1 hover:underline md:inline"
+              >
+                Billing
+              </Link>
               <AccountMenu variant="contractor" />
             </div>
           </div>

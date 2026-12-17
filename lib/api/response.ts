@@ -4,6 +4,7 @@ import { AuthError, ForbiddenError, NotFoundError } from "@/lib/auth/clerk";
 import { EmailConfigError, EmailDeliveryError } from "@/lib/email/client";
 import { ZodError } from "zod";
 import { RateLimitError } from "@/lib/api/rate-limit";
+import { BillingNotConfiguredError } from "@/lib/billing/stripe";
 
 export function jsonError(error: unknown) {
   if (error instanceof ContentFlaggedError) {
@@ -27,6 +28,10 @@ export function jsonError(error: unknown) {
 
   if (error instanceof NotFoundError) {
     return NextResponse.json({ error: error.message }, { status: 404 });
+  }
+
+  if (error instanceof BillingNotConfiguredError) {
+    return NextResponse.json({ error: error.message }, { status: 503 });
   }
 
   if (error instanceof EmailConfigError) {

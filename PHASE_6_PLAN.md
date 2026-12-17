@@ -173,7 +173,7 @@ Yes — you need a real **Stripe account** (business), not just API keys in `.en
 
 | Item | Notes |
 | --- | --- |
-| Migration `016` — subscription fields on `contractor_profiles` or `contractor_subscriptions` | `stripe_customer_id`, `subscription_status`, `current_period_end` |
+| Migration `025_contractor_subscriptions.sql` *(built)* | `contractor_subscriptions` table: `stripe_customer_id`, `status`, `current_period_end`, … — see `docs/BILLING.md` |
 | Stripe Checkout for upgrade | `/contractor/billing` |
 | Customer Portal link | Manage payment method / cancel |
 | Webhook `checkout.session.completed`, `customer.subscription.*` | Sync status |

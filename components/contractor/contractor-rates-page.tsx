@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { EstimateRangeInputs } from "@/components/estimate/estimate-range-inputs";
 import { MyProjectsBreadcrumb } from "@/components/layout/my-projects-breadcrumb";
 import { PageBreadcrumbHeader } from "@/components/layout/page-breadcrumb-header";
@@ -58,6 +59,8 @@ export function ContractorRatesPage({
   );
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  // Older API responses (and the admin preview) have no canSave: treat as allowed.
+  const [canSave, setCanSave] = useState(true);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -74,6 +77,7 @@ export function ContractorRatesPage({
       }
 
       setDrafts(buildInitialDrafts(data.rates ?? []));
+      setCanSave(data.canSave !== false);
     } catch (loadError) {
       setError(
         loadError instanceof Error
@@ -162,6 +166,18 @@ export function ContractorRatesPage({
         </div>
       </PageBreadcrumbHeader>
 
+      {canSave ? null : (
+        <div className="flex flex-col gap-3 border border-black bg-[var(--accent)] p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-neutral-900">
+            <span className="font-semibold">Saving rates needs Contractor Pro.</span>{" "}
+            You can still see the rates you saved before.
+          </p>
+          <Button asChild className="shrink-0">
+            <Link href="/contractor/billing">Upgrade to Pro</Link>
+          </Button>
+        </div>
+      )}
+
       <PageSection
         title="Default rates by category"
         description={`${configuredCount} of ${SCOPE_CATEGORIES.length} categories configured.`}
@@ -207,7 +223,7 @@ export function ContractorRatesPage({
         <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
           <Button
             type="button"
-            disabled={loading || saving}
+            disabled={loading || saving || !canSave}
             onClick={() => void handleSave()}
           >
             {saving ? "Saving..." : "Save rates"}

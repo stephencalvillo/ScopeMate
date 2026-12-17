@@ -98,7 +98,7 @@ Contractors generate draft estimates from scope, edit line items, and submit pro
 
 **Plan:** [`PHASE_6_PLAN.md`](./PHASE_6_PLAN.md) · **Business / legal:** [`BUSINESS_CHECKLIST.md`](./BUSINESS_CHECKLIST.md)
 
-**Status:** In progress — 6A, 6B and the 6C foundation shipped. The paid pieces (6D′, 6E, 6F) are not built.
+**Status:** In progress — 6A, 6B and the 6C foundation shipped; 6E built in Stripe test mode. 6D′ and 6F are not built.
 
 **Build (phased):**
 
@@ -108,7 +108,7 @@ Contractors generate draft estimates from scope, edit line items, and submit pro
 | **6B** | Bid history | Shipped — bids list and per-bid detail in the contractor workspace |
 | **6C** | Saved rates | Foundation shipped — rates page in the contractor workspace |
 | **6D′** | Duplicate from past bid (replaces template library) | Not started |
-| **6E** | Stripe subscription (Contractor Pro) | Not started — needs the business decisions in `BUSINESS_CHECKLIST.md` |
+| **6E** | Stripe subscription (Contractor Pro) | Built in test mode — billing page, checkout, portal, webhook sync; saving rates needs Pro. Going live needs the business steps in `BUSINESS_CHECKLIST.md`. See [`docs/BILLING.md`](./docs/BILLING.md) |
 | **6F** | Contracts from accepted proposals | Proposed — see [`PHASE_6F_PLAN.md`](./PHASE_6F_PLAN.md) |
 
 **Features:**
