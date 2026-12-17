@@ -98,17 +98,17 @@ Contractors generate draft estimates from scope, edit line items, and submit pro
 
 **Plan:** [`PHASE_6_PLAN.md`](./PHASE_6_PLAN.md) · **Business / legal:** [`BUSINESS_CHECKLIST.md`](./BUSINESS_CHECKLIST.md)
 
-**Status:** In progress — 6A shipped.
+**Status:** In progress — 6A, 6B and the 6C foundation shipped. The paid pieces (6D′, 6E, 6F) are not built.
 
 **Build (phased):**
 
 | Slice | Focus | Status |
 | --- | --- | --- |
-| **6A** | Contractor accounts, profile, dashboard, invitation linking | Shipped |
-| **6B** | Bid history | Planned |
-| **6C** | Saved rates | Planned |
-| **6D′** | Duplicate from past bid (replaces template library) | Planned |
-| **6E** | Stripe subscription (Contractor Pro) | Planned |
+| **6A** | Contractor accounts, profile, dashboard, invitation linking | Shipped — contractors can also start their own client projects |
+| **6B** | Bid history | Shipped — bids list and per-bid detail in the contractor workspace |
+| **6C** | Saved rates | Foundation shipped — rates page in the contractor workspace |
+| **6D′** | Duplicate from past bid (replaces template library) | Not started |
+| **6E** | Stripe subscription (Contractor Pro) | Not started — needs the business decisions in `BUSINESS_CHECKLIST.md` |
 | **6F** | Contracts from accepted proposals | Proposed — see [`PHASE_6F_PLAN.md`](./PHASE_6F_PLAN.md) |
 
 **Features:**
@@ -120,7 +120,7 @@ Contractors generate draft estimates from scope, edit line items, and submit pro
 
 Subscription product.
 
-**Starting point:** Marketing signup + post-review account form exist; dashboard, profile linking, and Pro features not built yet.
+**Next up:** 6D′ duplicate from past bid, which builds on bid history and saved rates.
 
 ---
 
@@ -128,18 +128,33 @@ Subscription product.
 
 **Plan:** [`PHASE_6.5_PLAN.md`](./PHASE_6.5_PLAN.md)
 
-**Status:** Planned — after 6B or in parallel.
+**Status:** Partly shipped.
 
 **Goal:** Richer optional context for contractors without becoming a pricing engine or blocking share.
 
-| Slice | Focus |
-| --- | --- |
-| **6.5A** | Trade-aware quantity follow-ups (cabinets, hardscape, paint, etc.) |
-| **6.5B** | Photo types — current vs inspiration |
-| **6.5C** | Visual finish tiers + homeowner-only planning bands |
-| **6.5D** | Project readiness summary on contractor review |
+| Slice | Focus | Status |
+| --- | --- | --- |
+| **6.5A** | Trade-aware quantity follow-ups (cabinets, hardscape, paint, etc.) | Partly shipped — room size and cabinet follow-ups; other trades not yet |
+| **6.5B** | Photo types — current vs inspiration | Partly shipped — share and review pages read a photo type (default current); no way to set it on upload yet |
+| **6.5C** | Visual finish tiers + homeowner-only planning bands | Not started |
+| **6.5D** | Project readiness summary on contractor review | Shipped |
 
 **Precedes:** Phase 7 marketplace / qualified leads.
+
+---
+
+## Shipped outside the phases (Sep–Dec 2026)
+
+- Confirm-and-share walkthrough for new projects, then a two-column owner project page
+- Mock-up studio: AI mock-ups of the project, with follow-up refinements
+- Phone menu in the contractor portal
+- Clearer estimate review for owners: accept or reject a proposal
+- Blueprint restyle of the site and app, with a sticky project bar
+- Share link previews with the project name and scope
+- Safety and cost limits: per-user and per-IP limits on OpenAI features and guest projects, plus moderation of photo uploads and mock-up requests
+- Feedback button for signed-in users
+- Contractor emails when the homeowner decides on suggestions or changes the scope
+- Admin screen catalog as user flows, with every screen state
 
 ---
 
@@ -148,3 +163,11 @@ Subscription product.
 - Homeowners request bids
 - Contractors receive qualified leads
 - Optional future business model
+
+**Status:** Not started.
+
+---
+
+## Ideas not yet scheduled
+
+- AI photo analysis (from Phase 2)
