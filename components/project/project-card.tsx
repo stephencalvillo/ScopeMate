@@ -46,7 +46,7 @@ export function ProjectCard({
   return (
     <Link
       href={href ?? `/projects/${project.id}`}
-      className="group flex flex-col border border-black bg-white transition-shadow hover:shadow-[4px_4px_0_0_#000] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2"
+      className="group flex min-w-0 flex-col border border-black bg-white transition-shadow hover:shadow-[4px_4px_0_0_#000] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2"
     >
       <div className="flex h-[148px] shrink-0 divide-x divide-black overflow-hidden border-b border-black bg-neutral-100">
         {photos.length > 0 ? (

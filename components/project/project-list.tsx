@@ -28,7 +28,7 @@ export function ProjectList({
   }
 
   return (
-    <div className="grid gap-5 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
       {projects.map((project) => (
         <ProjectCard
           key={project.id}
