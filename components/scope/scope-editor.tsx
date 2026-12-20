@@ -44,9 +44,13 @@ import {
   groupScopeItemsByCategory,
   withoutAnswerDerivedScopeItems,
 } from "@/lib/scope/group-by-category";
-import { restoreScopeItem } from "@/lib/scope/scope-item-client";
+import {
+  createScopeItemsClient,
+  restoreScopeItem,
+  scanSummaryEditClient,
+} from "@/lib/scope/scope-item-client";
 import type { ProjectPhotoWithUrl } from "@/lib/phase2/client";
-import type { ProjectWithScope, ScopeItem } from "@/types";
+import type { AiScopeItem, ProjectWithScope, ScopeItem } from "@/types";
 
 export function ScopeEditor({
   project,
@@ -151,6 +155,28 @@ export function ScopeEditor({
     [getToken, isSignedIn, persistScopeItems, project.id]
   );
 
+  const handleScanSummary = useCallback(
+    (previousSummary: string, nextSummary: string) =>
+      scanSummaryEditClient(
+        project.id,
+        { previousSummary, updatedSummary: nextSummary },
+        isSignedIn ? getToken : undefined
+      ),
+    [getToken, isSignedIn, project.id]
+  );
+
+  const handleAddScannedItems = useCallback(
+    async (newItems: AiScopeItem[]) => {
+      const created = await createScopeItemsClient(
+        project.id,
+        newItems,
+        isSignedIn ? getToken : undefined
+      );
+      setItems((current) => [...current, ...created]);
+    },
+    [getToken, isSignedIn, project.id]
+  );
+
   if (isGenerating) {
     return (
       <ScopeGeneratingLoader
@@ -180,6 +206,14 @@ export function ScopeEditor({
           }
           title={useConfirmSteps ? "Edit summary" : "Update project scope"}
           actionLabel={useConfirmSteps ? "Save" : "Update"}
+          scanForNewItems={
+            useConfirmSteps && persistScopeItems ? handleScanSummary : undefined
+          }
+          onAddItems={
+            useConfirmSteps && persistScopeItems
+              ? handleAddScannedItems
+              : undefined
+          }
         />
       ) : null}
 

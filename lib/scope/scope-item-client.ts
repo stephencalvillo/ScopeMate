@@ -1,6 +1,6 @@
 import { authenticatedFetch } from "@/lib/auth/authenticated-fetch-client";
 import { readGuestProjectToken } from "@/lib/auth/guest-project-session";
-import type { ScopeItem, ScopeItemPriority } from "@/types";
+import type { AiScopeItem, ScopeItem, ScopeItemPriority } from "@/types";
 
 function withGuestToken(path: string, guestToken?: string | null) {
   if (!guestToken) return path;
@@ -135,6 +135,69 @@ export async function deleteScopeItemClient(
       await readErrorMessage(response, "Could not remove that item.")
     );
   }
+}
+
+/**
+ * Asks the AI which new scope items an edit to the project summary adds.
+ * Saves nothing.
+ */
+export async function scanSummaryEditClient(
+  projectId: string,
+  payload: { previousSummary: string; updatedSummary: string },
+  getToken?: () => Promise<string | null>
+): Promise<AiScopeItem[]> {
+  const response = await scopeItemFetch(
+    withGuestToken(
+      `/api/projects/${projectId}/summary-scan`,
+      currentGuestToken(projectId)
+    ),
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        previous_summary: payload.previousSummary,
+        updated_summary: payload.updatedSummary,
+      }),
+    },
+    getToken
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      await readErrorMessage(response, "Could not check your edit for new scope.")
+    );
+  }
+
+  const data = (await response.json()) as { items?: AiScopeItem[] };
+  return data.items ?? [];
+}
+
+/** Adds several confirmed scope items in one request. */
+export async function createScopeItemsClient(
+  projectId: string,
+  items: AiScopeItem[],
+  getToken?: () => Promise<string | null>
+): Promise<ScopeItem[]> {
+  const response = await scopeItemFetch(
+    withGuestToken(
+      `/api/projects/${projectId}/scope-items/batch`,
+      currentGuestToken(projectId)
+    ),
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ items }),
+    },
+    getToken
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      await readErrorMessage(response, "Could not add those items.")
+    );
+  }
+
+  return (await response.json()) as ScopeItem[];
 }
 
 export function restoreScopeItem(items: ScopeItem[], item: ScopeItem) {

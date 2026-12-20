@@ -13,9 +13,13 @@ import {
   groupScopeItemsByCategory,
   withoutAnswerDerivedScopeItems,
 } from "@/lib/scope/group-by-category";
-import { restoreScopeItem } from "@/lib/scope/scope-item-client";
+import {
+  createScopeItemsClient,
+  restoreScopeItem,
+  scanSummaryEditClient,
+} from "@/lib/scope/scope-item-client";
 import type { ProjectPreviewContext } from "@/lib/admin/preview-context";
-import type { FollowUpQuestion, ProjectWithScope } from "@/types";
+import type { AiScopeItem, FollowUpQuestion, ProjectWithScope } from "@/types";
 
 export function OwnerProjectWorkspace({
   project,
@@ -62,6 +66,28 @@ export function OwnerProjectWorkspace({
     [getToken, isSignedIn, persistScopeItems, project.id]
   );
 
+  const handleScanSummary = useCallback(
+    (previousSummary: string, updatedSummary: string) =>
+      scanSummaryEditClient(
+        project.id,
+        { previousSummary, updatedSummary },
+        isSignedIn ? getToken : undefined
+      ),
+    [getToken, isSignedIn, project.id]
+  );
+
+  const handleAddScannedItems = useCallback(
+    async (newItems: AiScopeItem[]) => {
+      const created = await createScopeItemsClient(
+        project.id,
+        newItems,
+        isSignedIn ? getToken : undefined
+      );
+      setItems((current) => [...current, ...created]);
+    },
+    [getToken, isSignedIn, project.id]
+  );
+
   return (
     <>
       {summary ? (
@@ -70,6 +96,8 @@ export function OwnerProjectWorkspace({
           open={updateDialogOpen}
           onOpenChange={setUpdateDialogOpen}
           onUpdate={handleSaveSummary}
+          scanForNewItems={persistScopeItems ? handleScanSummary : undefined}
+          onAddItems={persistScopeItems ? handleAddScannedItems : undefined}
         />
       ) : null}
 

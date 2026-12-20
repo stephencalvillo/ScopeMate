@@ -33,3 +33,16 @@ export const generateScopeSchema = z.object({
     .max(4000)
     .optional(),
 });
+
+export const summaryScanSchema = z.object({
+  previous_summary: z.string().trim().max(4000).default(""),
+  updated_summary: z
+    .string()
+    .trim()
+    .min(1, "Project summary cannot be empty")
+    .max(4000),
+});
+
+export const createScopeItemsSchema = z.object({
+  items: z.array(createScopeItemSchema).min(1).max(20),
+});
