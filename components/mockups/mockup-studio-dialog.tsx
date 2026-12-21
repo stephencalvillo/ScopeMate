@@ -198,7 +198,7 @@ function ImageWell({
             <button
               type="button"
               onClick={() => onRemove(image.id)}
-              className="absolute right-1.5 top-1.5 rounded-none border border-black bg-white p-1 text-neutral-900 opacity-0 transition-opacity hover:bg-white hover:text-neutral-900 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 group-hover:opacity-100"
+              className="absolute right-1.5 top-1.5 rounded-none border border-black bg-white p-1 text-neutral-900 opacity-0 transition-opacity hover:bg-white hover:text-neutral-900 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 group-hover:opacity-100 [@media(hover:none)]:p-2 [@media(hover:none)]:opacity-100"
               aria-label={`Remove ${image.name}`}
             >
               <X className="h-3.5 w-3.5" aria-hidden />
