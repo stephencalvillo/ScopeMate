@@ -522,10 +522,10 @@ export function MockupStudioDialog({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-neutral-900/40" />
         <Dialog.Content
-          className="fixed left-1/2 top-1/2 z-50 flex h-[85dvh] w-[85vw] max-w-none -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-none border border-black bg-white shadow-[8px_8px_0_0_#000] outline-none"
+          className="fixed inset-x-0 top-0 z-50 flex h-dvh max-w-none flex-col overflow-hidden rounded-none bg-white outline-none md:inset-x-auto md:left-1/2 md:top-1/2 md:h-[85dvh] md:w-[85vw] md:-translate-x-1/2 md:-translate-y-1/2 md:border md:border-black md:shadow-[8px_8px_0_0_#000]"
           aria-describedby={undefined}
         >
-          <div className="flex shrink-0 items-center gap-3 border-b border-[var(--border)] px-5 py-4">
+          <div className="flex shrink-0 items-center gap-3 border-b border-[var(--border)] px-5 pb-4 pt-[max(1rem,env(safe-area-inset-top))] md:pt-4">
             <Dialog.Close
               className="rounded-none p-1 text-neutral-900 transition-colors hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900"
               aria-label="Close"
@@ -537,7 +537,7 @@ export function MockupStudioDialog({
             </Dialog.Title>
           </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto px-8 py-8">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:p-8">
             {view === "compose" ? (
               <div className="space-y-8">
                 <div className="space-y-5">
@@ -686,7 +686,7 @@ export function MockupStudioDialog({
           </div>
 
           {view === "result" ? (
-            <div className="flex shrink-0 items-center justify-end gap-3 border-t border-[var(--border)] px-5 py-4">
+            <div className="flex shrink-0 items-center justify-end gap-3 border-t border-[var(--border)] px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:pb-4">
               <Button
                 type="button"
                 variant="outline"
