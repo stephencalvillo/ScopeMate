@@ -245,6 +245,38 @@ export const SCREEN_STATES: Record<string, ScreenState[]> = {
       note: "Default labour and material rates by category.",
     },
   ],
+  "contractor-billing": [
+    {
+      id: "default",
+      label: "Free plan",
+      kind: "main",
+      note: "Billing is on and the contractor has not upgraded yet.",
+    },
+    {
+      id: "pro",
+      label: "Pro, renewing",
+      kind: "main",
+      note: "Active Contractor Pro subscription that renews each month.",
+    },
+    {
+      id: "ending",
+      label: "Pro, cancelled",
+      kind: "edge",
+      note: "Cancelled in the Stripe portal; Pro lasts until the period ends.",
+    },
+    {
+      id: "past-due",
+      label: "Payment failed",
+      kind: "error",
+      note: "Stripe could not charge the card and is retrying; Pro stays on.",
+    },
+    {
+      id: "off",
+      label: "Billing not set up",
+      kind: "empty",
+      note: "No Stripe keys on this server, so everyone keeps Pro features.",
+    },
+  ],
   "contractor-onboarding": [
     {
       id: "default",

@@ -100,6 +100,14 @@ export const SCREEN_CATALOG: ScreenCatalogEntry[] = [
     category: "Settings",
   },
   {
+    id: "contractor-billing",
+    audience: "contractor",
+    title: "Billing",
+    description: "Contractor Pro plan status, upgrade and Stripe billing portal.",
+    productionPath: "/contractor/billing",
+    category: "Settings",
+  },
+  {
     id: "contractor-onboarding",
     audience: "contractor",
     title: "Contractor onboarding",

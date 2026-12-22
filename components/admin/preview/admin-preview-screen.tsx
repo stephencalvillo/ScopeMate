@@ -4,6 +4,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { ContractorShell } from "@/components/contractor/contractor-shell";
 import { ContractorPortfolio } from "@/components/contractor/contractor-portfolio";
 import { ContractorBidDetailView } from "@/components/contractor/contractor-bid-detail-view";
+import { ContractorBillingPanel } from "@/components/contractor/contractor-billing-panel";
 import { ContractorRatesPage } from "@/components/contractor/contractor-rates-page";
 import { ContractorOnboardingForm } from "@/components/contractor/contractor-onboarding-form";
 import { ContractorBusinessInfoForm } from "@/components/contractor/contractor-business-info-form";
@@ -155,6 +156,12 @@ export function AdminPreviewScreen({
           <ContractorRatesPage ratesApiPath="/api/admin/preview/contractor/rates" />
         </ContractorShell>
       );
+    case "contractor-billing":
+      return (
+        <ContractorShell>
+          <ContractorBillingPreview stateId={stateId} />
+        </ContractorShell>
+      );
     case "contractor-onboarding":
       return <ContractorOnboardingPreview blank={stateId === "blank"} />;
     case "contractor-complete-setup":
@@ -277,6 +284,46 @@ function ContractorBusinessPreview() {
           />
         </CardContent>
       </Card>
+    </div>
+  );
+}
+
+/** Fixed so the preview renders the same every time. */
+const PREVIEW_PERIOD_END = "2027-01-15T12:00:00.000Z";
+
+function ContractorBillingPreview({ stateId }: { stateId: string }) {
+  const states = {
+    default: { status: "none", pro: false, hasCustomer: false },
+    pro: { status: "active", pro: true, hasCustomer: true },
+    ending: { status: "active", pro: true, hasCustomer: true },
+    "past-due": { status: "past_due", pro: true, hasCustomer: true },
+    off: { status: "none", pro: true, hasCustomer: false },
+  } as const;
+  const state = states[stateId as keyof typeof states] ?? states.default;
+  const billingEnabled = stateId !== "off";
+
+  return (
+    <div className="mx-auto max-w-lg space-y-8">
+      <div className="space-y-2">
+        <h1 className="font-display text-3xl tracking-tight text-neutral-900">
+          Billing
+        </h1>
+        <p className="text-sm text-neutral-900">
+          Contractor Pro unlocks saved rates, with more time-saving tools on
+          the way.
+        </p>
+      </div>
+      <ContractorBillingPanel
+        preview
+        billingEnabled={billingEnabled}
+        testMode={billingEnabled}
+        pro={state.pro}
+        status={state.status}
+        currentPeriodEnd={state.pro && billingEnabled ? PREVIEW_PERIOD_END : null}
+        cancelAtPeriodEnd={stateId === "ending"}
+        hasCustomer={state.hasCustomer}
+        checkoutResult={null}
+      />
     </div>
   );
 }

@@ -33,6 +33,7 @@ export function ContractorBillingPanel({
   cancelAtPeriodEnd,
   hasCustomer,
   checkoutResult,
+  preview = false,
 }: {
   billingEnabled: boolean;
   testMode: boolean;
@@ -42,6 +43,8 @@ export function ContractorBillingPanel({
   cancelAtPeriodEnd: boolean;
   hasCustomer: boolean;
   checkoutResult: "success" | "canceled" | null;
+  /** Admin screen preview: buttons do nothing instead of opening Stripe. */
+  preview?: boolean;
 }) {
   const router = useRouter();
   const [pending, setPending] = useState<"checkout" | "portal" | null>(null);
@@ -61,6 +64,7 @@ export function ContractorBillingPanel({
   }, [confirming, polls, router]);
 
   async function go(kind: "checkout" | "portal") {
+    if (preview) return;
     setPending(kind);
     setError(null);
     try {
