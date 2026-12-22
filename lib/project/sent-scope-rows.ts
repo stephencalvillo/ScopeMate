@@ -116,7 +116,7 @@ export function buildSentScopeRows(
     pendingByInvitation.set(suggestion.invitation_id, current);
   }
 
-  return invitations
+  const rows = invitations
     .filter((invitation) => invitation.status !== "revoked")
     .filter((invitation) => sentScopeOpenedAt(invitation) != null)
     .map((invitation) => {
@@ -134,10 +134,57 @@ export function buildSentScopeRows(
         invitation,
         pendingSuggestions,
       };
-    })
-    .sort(
-      (a, b) =>
-        new Date(b.invitation.created_at).getTime() -
-        new Date(a.invitation.created_at).getTime()
-    );
+    });
+
+  return collapseViewOnlyRows(rows, now).sort(
+    (a, b) =>
+      new Date(b.invitation.created_at).getTime() -
+      new Date(a.invitation.created_at).getTime()
+  );
+}
+
+/**
+ * A row nobody has done anything with: an anonymous visitor who opened the
+ * shared link without signing in, asking a question or sending a bid.
+ */
+function isViewOnlyRow(row: SentScopeRow) {
+  return (
+    row.kind === "sent" &&
+    isUnnamedShare(row.invitation) &&
+    !row.invitation.contractor_user_id
+  );
+}
+
+/**
+ * Opening a shared link from several browsers (or link previews, before they
+ * were filtered out) leaves one anonymous row each. Show them as one row that
+ * counts the opens instead of a list of identical "Sent scope" rows.
+ */
+function collapseViewOnlyRows(rows: SentScopeRow[], now: Date): SentScopeRow[] {
+  const viewOnly = rows.filter(isViewOnlyRow);
+  if (viewOnly.length < 2) return rows;
+
+  const latestOpened = (row: SentScopeRow) =>
+    new Date(sentScopeOpenedAt(row.invitation) ?? row.invitation.created_at).getTime();
+  const newest = viewOnly.reduce((latest, row) =>
+    latestOpened(row) > latestOpened(latest) ? row : latest
+  );
+  const firstSent = viewOnly.reduce((earliest, row) =>
+    new Date(row.invitation.created_at) < new Date(earliest.invitation.created_at)
+      ? row
+      : earliest
+  );
+
+  const collapsed: SentScopeRow = {
+    ...newest,
+    id: "shared-link-opens",
+    meta: `Sent ${formatWeekdayMonthDay(
+      new Date(firstSent.invitation.created_at)
+    )} · Opened ${viewOnly.length} times, last ${formatRelativeDay(
+      new Date(latestOpened(newest)),
+      now
+    )}`,
+  };
+
+  return [...rows.filter((row) => !isViewOnlyRow(row)), collapsed];
 }

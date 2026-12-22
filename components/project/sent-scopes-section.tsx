@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   CircleAlert,
   CheckCircle2,
+  ChevronDown,
   FileText,
   Loader2,
 } from "lucide-react";
@@ -31,6 +32,9 @@ import type {
  */
 const sentScopeActionClassName =
   "inline-flex h-11 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-none border-0 bg-transparent px-5 py-2 text-sm font-medium text-neutral-900 shadow-none transition-colors duration-150 hover:bg-black/10 hover:text-neutral-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] active:bg-black/10 active:shadow-none";
+
+/** Rows shown before "Show more". */
+const COLLAPSED_ROW_COUNT = 3;
 
 function RowIcon({ kind }: { kind: SentScopeRow["kind"] }) {
   if (kind === "question") {
@@ -71,6 +75,9 @@ export function SentScopesSection({
   const [rows, setRows] = useState<SentScopeRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeRow, setActiveRow] = useState<SentScopeRow | null>(null);
+  const [showAll, setShowAll] = useState(false);
+  const visibleRows = showAll ? rows : rows.slice(0, COLLAPSED_ROW_COUNT);
+  const hiddenCount = rows.length - COLLAPSED_ROW_COUNT;
 
   const loadRows = useCallback(async () => {
     const apiBase = previewApiBase ?? `/api/projects/${projectId}`;
@@ -123,12 +130,12 @@ export function SentScopesSection({
 
   return (
     <section className="space-y-3">
-      <h2 className="font-display text-lg text-neutral-900">Sent scopes</h2>
+      <h2 className="font-display text-lg text-neutral-900">Activity</h2>
 
       {loading ? (
         <p className="flex items-center gap-2 text-sm text-neutral-900">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-          Loading sent scopes
+          Loading activity
         </p>
       ) : rows.length === 0 ? (
         <p className="text-sm text-neutral-900">
@@ -138,14 +145,14 @@ export function SentScopesSection({
       ) : (
         <SectionSurface className="border-black p-0">
           <ul>
-            {rows.map((row, index) => {
+            {visibleRows.map((row, index) => {
               const isReview = row.action === "review";
 
               return (
                 <li
                   key={row.id}
                   className={
-                    index < rows.length - 1
+                    index < visibleRows.length - 1 || hiddenCount > 0
                       ? "border-b border-[var(--border)]"
                       : undefined
                   }
@@ -207,6 +214,20 @@ export function SentScopesSection({
               );
             })}
           </ul>
+          {hiddenCount > 0 ? (
+            <button
+              type="button"
+              className="flex w-full items-center justify-center gap-1.5 px-4 py-3 text-sm font-bold text-neutral-900 transition-colors hover:bg-neutral-50/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)]"
+              aria-expanded={showAll}
+              onClick={() => setShowAll((current) => !current)}
+            >
+              {showAll ? "Show less" : `Show ${hiddenCount} more`}
+              <ChevronDown
+                className={`h-4 w-4 transition-transform ${showAll ? "rotate-180" : ""}`}
+                aria-hidden
+              />
+            </button>
+          ) : null}
         </SectionSurface>
       )}
 

@@ -2,6 +2,11 @@ import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { resolveClerkUserIdFromRequest } from "@/lib/auth/clerk";
+import {
+  REVIEW_VIEWER_COOKIE,
+  REVIEW_VIEWER_COOKIE_MAX_AGE_SECONDS,
+} from "@/lib/contractor/constants";
+import { isLinkPreviewBot } from "@/lib/contractor/link-preview-bots";
 
 const isPublicRoute = createRouteMatcher([
   "/",
@@ -51,8 +56,39 @@ function shouldProxyClerkFrontendApi(url: URL) {
   );
 }
 
+function isReviewRoute(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  return pathname.startsWith("/review/") || pathname.startsWith("/api/review/");
+}
+
+/**
+ * Gives each browser that opens a share link a random viewer id, on the
+ * request too so this same request already sees it. Share-link review rows
+ * are tied to it, so reloading the link never creates another row.
+ */
+function withReviewViewerCookie(request: NextRequest) {
+  if (request.cookies.has(REVIEW_VIEWER_COOKIE)) return null;
+  if (isLinkPreviewBot(request.headers.get("user-agent"))) return null;
+
+  const viewerKey = crypto.randomUUID();
+  request.cookies.set(REVIEW_VIEWER_COOKIE, viewerKey);
+  const response = NextResponse.next({ request: { headers: request.headers } });
+  response.cookies.set(REVIEW_VIEWER_COOKIE, viewerKey, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: REVIEW_VIEWER_COOKIE_MAX_AGE_SECONDS,
+  });
+  return response;
+}
+
 export default clerkMiddleware(
   async (auth, request) => {
+    if (isReviewRoute(request)) {
+      return withReviewViewerCookie(request) ?? undefined;
+    }
+
     if (
       isPublicRoute(request) ||
       isProjectDetailRoute(request) ||

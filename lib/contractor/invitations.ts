@@ -9,6 +9,7 @@ import {
   isShareLinkPlaceholder,
   shareLinkInvitationIsActive,
 } from "@/lib/contractor/project-share";
+import { isLinkPreviewBot } from "@/lib/contractor/link-preview-bots";
 import { resolveShareLinkInvitationForViewer } from "@/lib/contractor/share-link-resolve";
 export { isShareLinkPlaceholder };
 import { buildReviewUrl } from "@/lib/contractor/urls";
@@ -321,18 +322,22 @@ export async function getReviewProjectByInvitationToken(
   if (scopeError) throw scopeError;
 
   const now = new Date().toISOString();
+  // Link previews and crawlers are not opens.
+  const isBot = isLinkPreviewBot(request?.headers.get("user-agent"));
 
-  await supabase
-    .from("contractor_invitations")
-    .update({
-      first_accessed_at: invitation.first_accessed_at ?? now,
-      last_accessed_at: now,
-      updated_at: now,
-    })
-    .eq("id", invitation.id);
+  if (!isBot) {
+    await supabase
+      .from("contractor_invitations")
+      .update({
+        first_accessed_at: invitation.first_accessed_at ?? now,
+        last_accessed_at: now,
+        updated_at: now,
+      })
+      .eq("id", invitation.id);
 
-  if (project.share_enabled && project.share_token === token) {
-    await recordShareLinkView(project.id);
+    if (project.share_enabled && project.share_token === token) {
+      await recordShareLinkView(project.id);
+    }
   }
 
   const normalizedReview = normalizeContractorReview(review as ContractorReview)!;

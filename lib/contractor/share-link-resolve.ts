@@ -1,12 +1,18 @@
 import "server-only";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import {
   NotFoundError,
   resolveClerkUserId,
   resolveClerkUserIdFromHeaders,
 } from "@/lib/auth/clerk";
-import { INVITATION_EXPIRY_DAYS, REVIEW_SESSION_COOKIE } from "@/lib/contractor/constants";
+import {
+  INVITATION_EXPIRY_DAYS,
+  REVIEW_SESSION_COOKIE,
+  REVIEW_VIEWER_COOKIE,
+} from "@/lib/contractor/constants";
+import { isLinkPreviewBot } from "@/lib/contractor/link-preview-bots";
+import { isMissingColumnError } from "@/lib/db/errors";
 import {
   ensureProjectShareInvitation,
   SHARE_LINK_PLACEHOLDER_EMAIL,
@@ -103,30 +109,87 @@ async function findShareInvitationForSignedInUser(
   );
 }
 
+async function readViewer(request?: Request) {
+  let userAgent = request?.headers.get("user-agent") ?? null;
+  let viewerKey: string | null = null;
+  try {
+    userAgent ??= (await headers()).get("user-agent");
+    viewerKey = (await cookies()).get(REVIEW_VIEWER_COOKIE)?.value ?? null;
+  } catch {
+    // Outside a request (tests, scripts): no viewer to recognize.
+  }
+  if (!viewerKey && request) {
+    viewerKey =
+      request.headers
+        .get("cookie")
+        ?.split(";")
+        .map((part) => part.trim())
+        .find((part) => part.startsWith(`${REVIEW_VIEWER_COOKIE}=`))
+        ?.slice(REVIEW_VIEWER_COOKIE.length + 1) ?? null;
+  }
+  return { viewerKey, isBot: isLinkPreviewBot(userAgent) };
+}
+
+/** The review row this browser already has for the project, if any. */
+async function findShareInvitationByViewerKey(
+  projectId: string,
+  viewerKey: string
+): Promise<ContractorInvitation | null | undefined> {
+  const { data, error } = await createServiceClient()
+    .from("contractor_invitations")
+    .select("*")
+    .eq("project_id", projectId)
+    .eq("viewer_key", viewerKey)
+    .neq("status", "revoked")
+    .order("created_at", { ascending: true })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    // Before migration 026 the column does not exist: fall back to a new row.
+    if (isMissingColumnError(error)) return undefined;
+    throw error;
+  }
+  return (data as ContractorInvitation | null) ?? null;
+}
+
 export async function createShareLinkForkInvitation({
   project,
   invitedBy,
+  viewerKey,
 }: {
   project: Project;
   invitedBy: string;
+  viewerKey?: string | null;
 }): Promise<ContractorInvitation> {
   const supabase = createServiceClient();
   const token = generateShareToken();
   const expiresAt = resolveShareExpiry(project);
 
-  const { data: invitation, error: insertError } = await supabase
+  const row = {
+    project_id: project.id,
+    invited_by: invitedBy,
+    contractor_name: SHARE_LINK_PLACEHOLDER_NAME,
+    contractor_email: SHARE_LINK_PLACEHOLDER_EMAIL,
+    invitation_token: token,
+    expires_at: expiresAt.toISOString(),
+  };
+
+  let result = await supabase
     .from("contractor_invitations")
-    .insert({
-      project_id: project.id,
-      invited_by: invitedBy,
-      contractor_name: SHARE_LINK_PLACEHOLDER_NAME,
-      contractor_email: SHARE_LINK_PLACEHOLDER_EMAIL,
-      invitation_token: token,
-      expires_at: expiresAt.toISOString(),
-    })
+    .insert({ ...row, viewer_key: viewerKey ?? null })
     .select("*")
     .single();
 
+  if (result.error && isMissingColumnError(result.error)) {
+    result = await supabase
+      .from("contractor_invitations")
+      .insert(row)
+      .select("*")
+      .single();
+  }
+
+  const { data: invitation, error: insertError } = result;
   if (insertError) throw insertError;
 
   const { error: reviewError } = await supabase.from("contractor_reviews").insert({
@@ -196,5 +259,28 @@ export async function resolveShareLinkInvitationForViewer(
     return canonical;
   }
 
-  return createShareLinkForkInvitation({ project, invitedBy });
+  // The link is already in use by another contractor. Link previews and
+  // crawlers never get a row of their own. The page itself only uses the
+  // row on the server (no request is passed), so they get the shared row
+  // there; the review API, which returns review data, turns them away.
+  const viewer = await readViewer(request);
+  if (viewer.isBot) {
+    if (request) throw new NotFoundError("This review link is not available.");
+    return canonical;
+  }
+
+  // One row per browser: a reload or a later visit returns to the same row.
+  if (viewer.viewerKey) {
+    const existing = await findShareInvitationByViewerKey(
+      project.id,
+      viewer.viewerKey
+    );
+    if (existing) return existing;
+  }
+
+  return createShareLinkForkInvitation({
+    project,
+    invitedBy,
+    viewerKey: viewer.viewerKey,
+  });
 }

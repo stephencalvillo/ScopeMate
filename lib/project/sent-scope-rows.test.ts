@@ -166,3 +166,62 @@ test("revoked invitations are omitted", () => {
   );
   assert.equal(rows.length, 0);
 });
+
+test("several anonymous opens of the shared link become one row", () => {
+  const rows = buildSentScopeRows(
+    [
+      invitation({
+        id: "a",
+        created_at: "2026-09-27T16:00:00.000Z",
+        first_accessed_at: "2026-09-27T17:00:00.000Z",
+      }),
+      invitation({
+        id: "b",
+        created_at: "2026-09-28T16:00:00.000Z",
+        first_accessed_at: "2026-09-28T17:00:00.000Z",
+      }),
+      invitation({
+        id: "c",
+        created_at: "2026-09-30T12:00:00.000Z",
+        first_accessed_at: "2026-09-30T13:00:00.000Z",
+      }),
+      invitation({
+        id: "named",
+        contractor_name: "Juan Mejia",
+        contractor_email: "juan@example.com",
+        contractor_user_id: "user-juan",
+        created_at: "2026-09-26T16:00:00.000Z",
+        first_accessed_at: "2026-09-26T17:00:00.000Z",
+      }),
+    ],
+    [],
+    now
+  );
+
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].id, "shared-link-opens");
+  assert.equal(rows[0].title, "Sent scope");
+  assert.equal(rows[0].action, "share");
+  assert.match(rows[0].meta, /Opened 3 times, last today 9\/30$/);
+  assert.equal(rows[1].title, "Juan Mejia");
+});
+
+test("an anonymous visitor who asked a question keeps their own row", () => {
+  const rows = buildSentScopeRows(
+    [
+      invitation({ id: "a", first_accessed_at: "2026-09-27T17:00:00.000Z" }),
+      invitation({ id: "b", first_accessed_at: "2026-09-28T17:00:00.000Z" }),
+    ],
+    [
+      {
+        id: "s1",
+        invitation_id: "b",
+        status: "pending",
+      } as ScopeSuggestionWithMeta,
+    ],
+    now
+  );
+
+  assert.equal(rows.length, 2);
+  assert.ok(rows.some((row) => row.kind === "question"));
+});
