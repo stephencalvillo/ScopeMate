@@ -1,4 +1,6 @@
+import { readJsonResponse } from "@/lib/api/read-json-response";
 import { readGuestProjectToken } from "@/lib/auth/guest-project-session";
+import { fitPhotoForUpload } from "@/lib/images/shrink-image";
 import type { FollowUpQuestion, ScopeItem } from "@/types";
 
 export type ProjectPhotoWithUrl = {
@@ -52,7 +54,7 @@ export async function uploadPhoto(
   getToken?: () => Promise<string | null>
 ): Promise<ProjectPhotoWithUrl> {
   const formData = new FormData();
-  formData.append("file", file);
+  formData.append("file", await fitPhotoForUpload(file));
 
   const response = await projectFetch(
     photosPath(projectId),
@@ -63,10 +65,7 @@ export async function uploadPhoto(
     getToken
   );
 
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error ?? "Could not upload photo.");
-  }
+  const data = await readJsonResponse(response, "Could not upload photo.");
   return data.photo as ProjectPhotoWithUrl;
 }
 

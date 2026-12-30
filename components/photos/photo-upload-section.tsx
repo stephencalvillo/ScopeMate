@@ -209,13 +209,16 @@ export function PhotoUploadSection({
           continue;
         }
 
-        const photo = await uploadPhoto(projectId, file, tokenGetter);
-        setPhotos((current) => [...current, photo]);
+        // One photo failing shouldn't stop the rest.
+        try {
+          const photo = await uploadPhoto(projectId, file, tokenGetter);
+          setPhotos((current) => [...current, photo]);
+        } catch (err) {
+          setError(
+            err instanceof Error ? err.message : "Could not upload photo."
+          );
+        }
       }
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Could not upload photo."
-      );
     } finally {
       setUploading(false);
     }

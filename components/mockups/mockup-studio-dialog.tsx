@@ -7,6 +7,7 @@ import { ArrowLeft, Image as ImageIcon, X } from "lucide-react";
 import { GridBackground } from "@/components/marketing/grid-background";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { shrinkImage } from "@/lib/images/shrink-image";
 import { fetchPhotos } from "@/lib/phase2/client";
 import {
   generateMockups,
@@ -56,35 +57,8 @@ function StepHeading({
   );
 }
 
-async function compressImageFile(file: File) {
-  if (!ACCEPTED_TYPES.includes(file.type)) return file;
-
-  try {
-    const bitmap = await createImageBitmap(file);
-    const maxEdge = 1600;
-    const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
-    const width = Math.max(1, Math.round(bitmap.width * scale));
-    const height = Math.max(1, Math.round(bitmap.height * scale));
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    const context = canvas.getContext("2d");
-    if (!context) {
-      bitmap.close();
-      return file;
-    }
-    context.drawImage(bitmap, 0, 0, width, height);
-    bitmap.close();
-    const blob = await new Promise<Blob | null>((resolve) => {
-      canvas.toBlob(resolve, "image/jpeg", 0.85);
-    });
-    if (!blob) return file;
-    const baseName = file.name.replace(/\.[^.]+$/, "") || "image";
-    return new File([blob], `${baseName}.jpg`, { type: "image/jpeg" });
-  } catch {
-    return file;
-  }
-}
+/** Longest side of the images sent for a mock-up. */
+const MOCKUP_SOURCE_EDGE = 1600;
 
 function blobFromBase64(b64: string, mimeType: string) {
   const binary = atob(b64);
@@ -422,7 +396,7 @@ export function MockupStudioDialog({
         if (!image.file) continue;
         formData.append(
           `spaceFile${fileIndex}`,
-          await compressImageFile(image.file)
+          await shrinkImage(image.file, MOCKUP_SOURCE_EDGE)
         );
         slots.push({ type: "file", index: fileIndex });
         fileIndex += 1;
@@ -431,7 +405,7 @@ export function MockupStudioDialog({
       formData.set("spaceSlots", JSON.stringify(slots));
       for (const image of inspiration) {
         if (!image.file) continue;
-        formData.append("inspiration", await compressImageFile(image.file));
+        formData.append("inspiration", await shrinkImage(image.file, MOCKUP_SOURCE_EDGE));
       }
 
       const images = await generateMockups(

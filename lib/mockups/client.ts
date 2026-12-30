@@ -1,3 +1,4 @@
+import { readJsonResponse } from "@/lib/api/read-json-response";
 import { readGuestProjectToken } from "@/lib/auth/guest-project-session";
 import { authenticatedFetch } from "@/lib/auth/authenticated-fetch-client";
 import type { ProjectMockup } from "@/types";
@@ -55,10 +56,7 @@ export async function generateMockups(
     { method: "POST", body: formData, signal },
     getToken
   );
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error ?? "Could not create the mock-up.");
-  }
+  const data = await readJsonResponse(response, "Could not create the mock-up.");
   return data.images as GeneratedMockupImage[];
 }
 
@@ -77,10 +75,7 @@ export async function saveMockups(
     },
     getToken
   );
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error ?? "Could not save the mock-up.");
-  }
+  const data = await readJsonResponse(response, "Could not save the mock-up.");
   return data.mockups as ProjectMockupWithUrl[];
 }
 
