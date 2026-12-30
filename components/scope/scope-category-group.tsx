@@ -124,8 +124,8 @@ export function ScopeCategoryGroup({
       className={cn(
         "space-y-3 border-black",
         dividerOnly
-          ? "-mx-[var(--page-padding-x)] border-x-0 border-b-0 bg-transparent px-[var(--page-padding-x)] pb-1 pt-4 md:pb-2 md:pt-5"
-          : "max-md:border-x-0 max-md:border-b-0 max-md:bg-transparent max-md:-mx-[var(--page-padding-x)] max-md:px-[var(--page-padding-x)] max-md:pb-1 max-md:pt-4"
+          ? "-mx-[var(--page-padding-x)] border-x-0 border-b-0 border-[var(--blueprint-line)] bg-transparent px-[var(--page-padding-x)] pb-1 pt-4 md:pb-2 md:pt-5"
+          : "max-md:border-[var(--blueprint-line)] max-md:border-x-0 max-md:border-b-0 max-md:bg-transparent max-md:-mx-[var(--page-padding-x)] max-md:px-[var(--page-padding-x)] max-md:pb-1 max-md:pt-4"
       )}
     >
       {usesStackedAside ? (

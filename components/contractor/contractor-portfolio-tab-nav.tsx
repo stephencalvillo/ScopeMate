@@ -25,7 +25,7 @@ export function ContractorPortfolioTabNav({
 }) {
   return (
     <div
-      className={cn(horizontalScrollTabsClassName, "border-b border-black")}
+      className={cn(horizontalScrollTabsClassName, "border-b border-[var(--blueprint-line)]")}
     >
       <nav
         className="flex w-max gap-6"

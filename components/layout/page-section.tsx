@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
  * show, so no stray line is left behind.
  */
 export const dividedSectionClassName =
-  "-mx-[var(--page-padding-x)] border-t border-black px-[var(--page-padding-x)] pt-6 empty:hidden md:pt-8";
+  "-mx-[var(--page-padding-x)] border-t border-[var(--blueprint-line)] px-[var(--page-padding-x)] pt-6 empty:hidden md:pt-8";
 
 export function PageSection({
   title,

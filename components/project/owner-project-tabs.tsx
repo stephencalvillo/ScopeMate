@@ -60,7 +60,7 @@ export function OwnerProjectTabs({
         role="tablist"
         aria-label="Project sections"
         onKeyDown={onKeyDown}
-        className="-mx-[var(--page-padding-x)] flex gap-6 border-b border-black px-[var(--page-padding-x)]"
+        className="-mx-[var(--page-padding-x)] flex gap-6 border-b border-[var(--blueprint-line)] px-[var(--page-padding-x)]"
       >
         {TABS.map(({ id, label }) => {
           const isActive = id === activeTab;

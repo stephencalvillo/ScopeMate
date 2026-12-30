@@ -87,7 +87,7 @@ export function ContractorReviewsList({
 
   return (
     // The line under the tabs doubles as the top one.
-    <div className="-mx-[var(--page-padding-x)] -mt-6 divide-y divide-black border-b border-black">
+    <div className="-mx-[var(--page-padding-x)] -mt-6 divide-y divide-[var(--blueprint-line)] border-b border-[var(--blueprint-line)]">
       {reviews.map((item) => (
         <Link
           key={item.invitation.id}

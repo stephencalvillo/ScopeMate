@@ -194,7 +194,7 @@ export function ContractorRatesPage({
         {loading ? (
           <p className="text-sm text-neutral-900">Loading saved rates...</p>
         ) : (
-          <div className="-mx-[var(--page-padding-x)] divide-y divide-black border-y border-black">
+          <div className="-mx-[var(--page-padding-x)] divide-y divide-[var(--blueprint-line)] border-y border-[var(--blueprint-line)]">
             {drafts.map((draft) => (
               <div
                 key={draft.category}

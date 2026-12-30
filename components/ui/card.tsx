@@ -8,7 +8,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-none border border-[var(--blueprint-line)] bg-[var(--card)]",
+        "rounded-none border border-black bg-[var(--card)]",
         className
       )}
       {...props}

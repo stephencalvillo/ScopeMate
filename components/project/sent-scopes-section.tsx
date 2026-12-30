@@ -185,8 +185,8 @@ export function SentScopesSection({
       ) : (
         // Edge-to-edge divider lines instead of a box, like the scope list.
         // The line under the tabs doubles as the top one.
-        <SectionSurface className="-mx-[var(--page-padding-x)] -mt-8 border-x-0 border-t-0 border-black bg-transparent p-0">
-          <ul className="divide-y divide-black">
+        <SectionSurface className="-mx-[var(--page-padding-x)] -mt-8 border-x-0 border-t-0 border-[var(--blueprint-line)] bg-transparent p-0">
+          <ul className="divide-y divide-[var(--blueprint-line)]">
             {rows.map((row) => {
               const openRow = () => {
                 if (row.action === "share") void openShareDialog();

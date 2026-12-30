@@ -7,7 +7,8 @@
   --border: #e3e7ef;
   --marketing-grid-line: color-mix(in srgb, var(--border) 80%, transparent);
   /* Blueprint layout: hairlines for page margins and section dividers. */
-  --blueprint-line: #171717;
+  /* Half as dark as the text. Solid, so crossing lines do not darken. */
+  --blueprint-line: #8b8b8b;
   --blueprint-line-inverse: rgb(255 255 255 / 0.85);
   --blueprint-grid-line-inverse: rgb(255 255 255 / 0.09);
   --blueprint-content-width: 72rem;

@@ -22,7 +22,7 @@ export function ProjectReadinessSummary({
 }) {
   return (
     // Full-width band. No gap below: the next section's line closes it.
-    <div className="-mx-[var(--page-padding-x)] mb-0 grid grid-cols-1 divide-y divide-black border-t border-black sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+    <div className="-mx-[var(--page-padding-x)] mb-0 grid grid-cols-1 divide-y divide-[var(--blueprint-line)] border-t border-[var(--blueprint-line)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
       <ReadinessCard
         label="Hoping to start"
         value={readiness.target_start ?? "—"}

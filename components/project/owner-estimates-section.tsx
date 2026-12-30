@@ -211,12 +211,12 @@ export function OwnerEstimatesSection({
       ) : null}
       <SectionSurface
         className={cn(
-          "-mx-[var(--page-padding-x)] border-x-0 border-black bg-transparent p-0",
+          "-mx-[var(--page-padding-x)] border-x-0 border-[var(--blueprint-line)] bg-transparent p-0",
           // With no line of text above, sit right under the tabs.
           estimateCount <= 1 && "-mt-8 border-t-0"
         )}
       >
-        <ul className="divide-y divide-black">
+        <ul className="divide-y divide-[var(--blueprint-line)]">
           {scopes.map((scope) => (
             <li key={scope.invitation.id}>
               <EstimateRow

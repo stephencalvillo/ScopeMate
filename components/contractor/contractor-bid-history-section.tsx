@@ -121,7 +121,7 @@ export function ContractorBidHistorySection({
           </p>
         </div>
       ) : (
-        <div className="-mx-[var(--page-padding-x)] divide-y divide-black border-y border-black">
+        <div className="-mx-[var(--page-padding-x)] divide-y divide-[var(--blueprint-line)] border-y border-[var(--blueprint-line)]">
           {filteredReviews.map((item) => (
             <BidHistoryRow key={item.invitation.id} item={item} />
           ))}
