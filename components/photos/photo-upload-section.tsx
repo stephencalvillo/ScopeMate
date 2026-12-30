@@ -117,6 +117,9 @@ function PhotoDropZone({
   );
 }
 
+/** Tiles in the project page's photo grid; the last one stands for the rest. */
+const SIDEBAR_TILE_COUNT = 4;
+
 function toSharedPhotos(photos: ProjectPhotoWithUrl[]): SharedPhoto[] {
   return photos.map((photo) => ({
     id: photo.id,
@@ -253,6 +256,12 @@ export function PhotoUploadSection({
   }
 
   const sharedPhotos = toSharedPhotos(photos);
+  const visiblePhotos = isSidebar ? photos.slice(0, SIDEBAR_TILE_COUNT) : photos;
+  // The last tile is covered by the count, so it counts as one of the rest.
+  const morePhotosCount =
+    photos.length > visiblePhotos.length
+      ? photos.length - visiblePhotos.length + 1
+      : 0;
 
   function openPhotoPicker() {
     if (!uploading) fileInputRef.current?.click();
@@ -301,34 +310,48 @@ export function PhotoUploadSection({
               : "grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4"
           )}
         >
-          {photos.map((photo, index) => (
-            <div
-              key={photo.id}
-              className={cn(
-                "group relative aspect-square overflow-hidden rounded-none",
-                isSidebar
-                  ? "border border-black bg-neutral-100"
-                  : "border border-black bg-white"
-              )}
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  setLightboxIndex(index);
-                  setLightboxOpen(true);
-                }}
-                className="h-full w-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2"
-                aria-label={`View ${photo.file_name}`}
+          {visiblePhotos.map((photo, index) => {
+            const showsMore =
+              morePhotosCount > 0 && index === visiblePhotos.length - 1;
+
+            return (
+              <div
+                key={photo.id}
+                className={cn(
+                  "group relative aspect-square overflow-hidden rounded-none",
+                  isSidebar
+                    ? "border border-black bg-neutral-100"
+                    : "border border-black bg-white"
+                )}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={photo.url}
-                  alt={photo.file_name}
-                  className="h-full w-full object-cover"
-                />
-              </button>
-            </div>
-          ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLightboxIndex(index);
+                    setLightboxOpen(true);
+                  }}
+                  className="h-full w-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2"
+                  aria-label={
+                    showsMore
+                      ? `View ${morePhotosCount} more photos`
+                      : `View ${photo.file_name}`
+                  }
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={photo.url}
+                    alt={photo.file_name}
+                    className="h-full w-full object-cover"
+                  />
+                  {showsMore ? (
+                    <span className="absolute inset-0 flex items-center justify-center bg-neutral-900/60 text-xl font-semibold text-white">
+                      +{morePhotosCount}
+                    </span>
+                  ) : null}
+                </button>
+              </div>
+            );
+          })}
           {isSidebar ? null : (
             <PhotoDropZone
               onFiles={handleFiles}

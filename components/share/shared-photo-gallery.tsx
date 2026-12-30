@@ -89,14 +89,6 @@ export function PhotoLightbox({
       aria-label="Photo viewer"
     >
       <div className="absolute right-4 top-4 z-10 flex gap-2">
-        <button
-          type="button"
-          onClick={onClose}
-          className={lightboxButtonClassName}
-          aria-label="Close"
-        >
-          <X className="h-5 w-5" aria-hidden />
-        </button>
         {onRemovePhoto ? (
           <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
             <DropdownMenuTrigger asChild>
@@ -124,6 +116,14 @@ export function PhotoLightbox({
             </DropdownMenuContent>
           </DropdownMenu>
         ) : null}
+        <button
+          type="button"
+          onClick={onClose}
+          className={lightboxButtonClassName}
+          aria-label="Close"
+        >
+          <X className="h-5 w-5" aria-hidden />
+        </button>
       </div>
 
       {/* Phones: the photo gets the full width, with arrows in a bar below it.
