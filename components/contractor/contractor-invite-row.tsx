@@ -8,6 +8,7 @@ import {
   formatReviewDate,
   isReviewSubmitted,
 } from "@/lib/contractor/review-display";
+import { useSignedInFetch } from "@/lib/auth/use-signed-in-fetch";
 import {
   CONTRACTOR_INVITATION_STATUS_LABELS,
   type ContractorInvitationWithReview,
@@ -24,6 +25,7 @@ export function ContractorInviteRow({
   onRevoked: () => void;
   onResent: () => void;
 }) {
+  const signedInFetch = useSignedInFetch();
   const [loading, setLoading] = useState<"copy" | "resend" | "revoke" | null>(
     null
   );
@@ -39,7 +41,7 @@ export function ContractorInviteRow({
 
   async function resendInvite() {
     setLoading("resend");
-    const response = await fetch(
+    const response = await signedInFetch(
       `/api/projects/${projectId}/invitations/${invitation.id}/resend`,
       { method: "POST" }
     );
@@ -55,7 +57,7 @@ export function ContractorInviteRow({
 
   async function revokeInvite() {
     setLoading("revoke");
-    const response = await fetch(
+    const response = await signedInFetch(
       `/api/projects/${projectId}/invitations/${invitation.id}`,
       { method: "DELETE" }
     );

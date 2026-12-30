@@ -9,6 +9,7 @@ import { IconActionButton } from "@/components/review/icon-action-button";
 import { ScopeItemContent } from "@/components/scope/scope-item-content";
 import { ScopeItemShell } from "@/components/scope/scope-item-shell";
 import { Input } from "@/components/ui/input";
+import { useSignedInFetch } from "@/lib/auth/use-signed-in-fetch";
 import { cn } from "@/lib/utils";
 import type { ScopeItem, ScopeSuggestion } from "@/types";
 
@@ -43,6 +44,7 @@ export function ContractorDraftAddSuggestionRow({
   onRemove: () => Promise<void>;
   onError: (message: string) => void;
 }) {
+  const signedInFetch = useSignedInFetch();
   const estimate = useOptionalContractorEstimate();
   const showEstimate = estimate?.showEstimate ?? false;
   const usesItemPricing = estimate?.pricingMode === "item";
@@ -56,7 +58,7 @@ export function ContractorDraftAddSuggestionRow({
     if (!trimmed) return;
 
     setSaving(true);
-    const response = await fetch(
+    const response = await signedInFetch(
       `/api/review/${token}/suggestions/${suggestion.id}`,
       {
         method: "PATCH",

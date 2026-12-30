@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { useSignedInFetch } from "@/lib/auth/use-signed-in-fetch";
 
 const PRO_FEATURES = [
   "Saved rates by trade, applied to any estimate in one click",
@@ -47,6 +48,7 @@ export function ContractorBillingPanel({
   preview?: boolean;
 }) {
   const router = useRouter();
+  const signedInFetch = useSignedInFetch();
   const [pending, setPending] = useState<"checkout" | "portal" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [polls, setPolls] = useState(0);
@@ -68,7 +70,7 @@ export function ContractorBillingPanel({
     setPending(kind);
     setError(null);
     try {
-      const response = await fetch(`/api/contractor/billing/${kind}`, {
+      const response = await signedInFetch(`/api/contractor/billing/${kind}`, {
         method: "POST",
       });
       const data = await response.json();

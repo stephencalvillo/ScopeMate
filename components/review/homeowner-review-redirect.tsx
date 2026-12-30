@@ -3,10 +3,12 @@
 import { useEffect } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useSignedInFetch } from "@/lib/auth/use-signed-in-fetch";
 
 export function HomeownerReviewRedirect({ token }: { token: string }) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const signedInFetch = useSignedInFetch();
   const { isLoaded, isSignedIn } = useAuth();
 
   useEffect(() => {
@@ -14,7 +16,7 @@ export function HomeownerReviewRedirect({ token }: { token: string }) {
     if (!isLoaded) return;
 
     void (async () => {
-      const response = await fetch(`/api/review/${token}/homeowner-redirect`);
+      const response = await signedInFetch(`/api/review/${token}/homeowner-redirect`);
       if (!response.ok) return;
 
       const data = (await response.json()) as { redirect?: string | null };
@@ -22,7 +24,7 @@ export function HomeownerReviewRedirect({ token }: { token: string }) {
         router.replace(data.redirect);
       }
     })();
-  }, [isLoaded, isSignedIn, router, searchParams, token]);
+  }, [isLoaded, isSignedIn, router, searchParams, signedInFetch, token]);
 
   return null;
 }

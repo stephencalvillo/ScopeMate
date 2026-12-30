@@ -8,6 +8,7 @@ import { PageBreadcrumbHeader } from "@/components/layout/page-breadcrumb-header
 import { PageSection, SectionSurface } from "@/components/layout/page-section";
 import { Button } from "@/components/ui/button";
 import { ScopeCategoryLabel } from "@/components/scope/scope-category-label";
+import { useSignedInFetch } from "@/lib/auth/use-signed-in-fetch";
 import { formatCategoryLabel } from "@/lib/utils";
 import { SCOPE_CATEGORIES, type ContractorRateItem } from "@/types";
 
@@ -59,6 +60,7 @@ export function ContractorRatesPage({
   initialRates?: ContractorRateItem[];
   initialCanSave?: boolean;
 }) {
+  const signedInFetch = useSignedInFetch();
   const [drafts, setDrafts] = useState<RateDraft[]>(() =>
     buildInitialDrafts(initialRates ?? [])
   );
@@ -74,7 +76,7 @@ export function ContractorRatesPage({
     setError(null);
 
     try {
-      const response = await fetch(ratesApiPath);
+      const response = await signedInFetch(ratesApiPath);
       const data = await response.json();
 
       if (!response.ok) {
@@ -92,7 +94,7 @@ export function ContractorRatesPage({
     } finally {
       setLoading(false);
     }
-  }, [ratesApiPath]);
+  }, [ratesApiPath, signedInFetch]);
 
   const hasInitialRates = initialRates != null;
 
@@ -125,7 +127,7 @@ export function ContractorRatesPage({
         }))
         .filter((rate) => rate.labor_cost > 0 || rate.material_cost > 0);
 
-      const response = await fetch("/api/contractor/rates", {
+      const response = await signedInFetch("/api/contractor/rates", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ rates }),

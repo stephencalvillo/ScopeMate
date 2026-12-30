@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@clerk/nextjs";
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { FollowUpQuestionCard } from "@/components/follow-up/follow-up-question-card";
 import { FollowUpScopeAddedConfirmation } from "@/components/follow-up/follow-up-scope-added-confirmation";
@@ -66,6 +67,8 @@ function useFollowUpQuestions(
   { reopenSkipped = false }: { reopenSkipped?: boolean } = {}
 ): FollowUpQuestionsState {
   const router = useRouter();
+  const { getToken, isLoaded, isSignedIn } = useAuth();
+  const tokenGetter = isSignedIn ? getToken : undefined;
   const backfillStarted = useRef(false);
   const [questions, setQuestions] = useState<FollowUpQuestion[]>([]);
   const [loading, setLoading] = useState(true);
@@ -77,11 +80,12 @@ function useFollowUpQuestions(
   const [answeredLastInSession, setAnsweredLastInSession] = useState(false);
 
   useEffect(() => {
+    if (!isLoaded) return;
     let cancelled = false;
 
     async function load() {
       try {
-        const result = await fetchFollowUpQuestions(projectId);
+        const result = await fetchFollowUpQuestions(projectId, tokenGetter);
 
         if (!cancelled) {
           setQuestions(toDisplayQuestions(result, reopenSkipped));
@@ -97,17 +101,17 @@ function useFollowUpQuestions(
     return () => {
       cancelled = true;
     };
-  }, [projectId, reopenSkipped]);
+  }, [isLoaded, projectId, reopenSkipped, tokenGetter]);
 
   useEffect(() => {
     if (loading || backfillStarted.current) return;
 
     backfillStarted.current = true;
 
-    syncFollowUpAnswersToScope(projectId)
+    syncFollowUpAnswersToScope(projectId, tokenGetter)
       .then(() => router.refresh())
       .catch(() => {});
-  }, [loading, projectId, router]);
+  }, [loading, projectId, router, tokenGetter]);
 
   useEffect(() => {
     if (loading || initialized || questions.length === 0) return;

@@ -27,6 +27,7 @@ import {
   readShareLinkPendingUnlock,
   readShareLinkReturn,
 } from "@/lib/contractor/share-link-onboarding";
+import { useSignedInFetch } from "@/lib/auth/use-signed-in-fetch";
 import type { SharedPhoto } from "@/lib/phase2/client";
 import type { ProjectReadinessSummary as ProjectReadinessSummaryData } from "@/lib/project/readiness-summary";
 import type {
@@ -57,6 +58,7 @@ type ReviewPayload = {
 export function ContractorReviewPage({ token }: { token: string }) {
   const searchParams = useSearchParams();
   const { isLoaded, isSignedIn, getToken } = useAuth();
+  const signedInFetch = useSignedInFetch();
   const [payload, setPayload] = useState<ReviewPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [unavailable, setUnavailable] = useState(false);
@@ -224,13 +226,13 @@ export function ContractorReviewPage({ token }: { token: string }) {
     let cancelled = false;
 
     void (async () => {
-      const claimResponse = await fetch(`/api/review/${token}/homeowner-claim`, {
+      const claimResponse = await signedInFetch(`/api/review/${token}/homeowner-claim`, {
         method: "POST",
       });
 
       if (!claimResponse.ok || cancelled) return;
 
-      const redirectResponse = await fetch(
+      const redirectResponse = await signedInFetch(
         `/api/review/${token}/homeowner-redirect`
       );
       const redirectData = await redirectResponse.json();
@@ -244,6 +246,7 @@ export function ContractorReviewPage({ token }: { token: string }) {
       cancelled = true;
     };
   }, [
+    signedInFetch,
     isHomeownerShareRecipient,
     isLoaded,
     isSignedIn,

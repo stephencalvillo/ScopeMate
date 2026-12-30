@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useSignedInFetch } from "@/lib/auth/use-signed-in-fetch";
 
 export function ProjectTitleEditor({
   projectId,
@@ -16,6 +17,7 @@ export function ProjectTitleEditor({
   canEdit: boolean;
 }) {
   const router = useRouter();
+  const signedInFetch = useSignedInFetch();
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(title);
   const [saving, setSaving] = useState(false);
@@ -44,7 +46,7 @@ export function ProjectTitleEditor({
     setSaving(true);
     setError(null);
 
-    const response = await fetch(`/api/projects/${projectId}`, {
+    const response = await signedInFetch(`/api/projects/${projectId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ title: trimmed }),

@@ -128,11 +128,14 @@ export async function fetchFollowUpQuestions(
 }
 
 export async function generateFollowUpQuestions(
-  projectId: string
+  projectId: string,
+  getToken?: () => Promise<string | null>
 ): Promise<FollowUpQuestion[]> {
-  const response = await fetch(followUpPath(projectId, "/generate"), {
-    method: "POST",
-  });
+  const response = await projectFetch(
+    followUpPath(projectId, "/generate"),
+    { method: "POST" },
+    getToken
+  );
   const data = await response.json();
   if (!response.ok) {
     throw new Error(data.error ?? "Could not generate questions.");
@@ -143,13 +146,18 @@ export async function generateFollowUpQuestions(
 export async function answerFollowUpQuestion(
   projectId: string,
   questionId: string,
-  payload: { answer?: string; skipped?: boolean }
+  payload: { answer?: string; skipped?: boolean },
+  getToken?: () => Promise<string | null>
 ): Promise<{ question: FollowUpQuestion; scope_item?: ScopeItem | null }> {
-  const response = await fetch(followUpPath(projectId, `/${questionId}`), {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
+  const response = await projectFetch(
+    followUpPath(projectId, `/${questionId}`),
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    },
+    getToken
+  );
 
   const data = await response.json();
   if (!response.ok) {
@@ -159,11 +167,14 @@ export async function answerFollowUpQuestion(
 }
 
 export async function syncFollowUpAnswersToScope(
-  projectId: string
+  projectId: string,
+  getToken?: () => Promise<string | null>
 ): Promise<{ scope_items: ScopeItem[] }> {
-  const response = await fetch(followUpPath(projectId, "/sync-scope"), {
-    method: "POST",
-  });
+  const response = await projectFetch(
+    followUpPath(projectId, "/sync-scope"),
+    { method: "POST" },
+    getToken
+  );
 
   const data = await response.json();
   if (!response.ok) {

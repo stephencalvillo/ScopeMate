@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { useAuth } from "@clerk/nextjs";
+import { useSignedInFetch } from "@/lib/auth/use-signed-in-fetch";
 import { reviewAuthenticatedFetch } from "@/lib/review/authenticated-review-fetch-client";
 import {
   appendDraftAddEstimateEntries,
@@ -119,8 +120,10 @@ function flattenEntriesToFlatCost(entries: DraftEstimateEntry[]) {
   });
 }
 
-async function fetchSavedContractorRates() {
-  const response = await fetch("/api/contractor/rates");
+async function fetchSavedContractorRates(
+  signedInFetch: ReturnType<typeof useSignedInFetch>
+) {
+  const response = await signedInFetch("/api/contractor/rates");
   const data = await response.json();
 
   if (!response.ok) {
@@ -136,9 +139,10 @@ async function fetchSavedContractorRates() {
 
 function applyRatesToDraftEntries(
   entries: DraftEstimateEntry[],
-  pricingMode: CategoryPricingMode
+  pricingMode: CategoryPricingMode,
+  signedInFetch: ReturnType<typeof useSignedInFetch>
 ) {
-  return fetchSavedContractorRates()
+  return fetchSavedContractorRates(signedInFetch)
     .then((rates) => {
       if (rates.length === 0) {
         return { entries, applied: false };
@@ -205,6 +209,7 @@ export function ContractorEstimateProvider({
   children: ReactNode;
 }) {
   const { getToken } = useAuth();
+  const signedInFetch = useSignedInFetch();
   const [estimate, setEstimate] = useState<ContractorEstimate | null>(
     initialEstimate
   );
@@ -426,7 +431,8 @@ export function ContractorEstimateProvider({
 
     const { entries: ratedEntries, applied } = await applyRatesToDraftEntries(
       nextEntries,
-      nextPricingMode
+      nextPricingMode,
+      signedInFetch
     );
     nextEntries = ratedEntries;
     const quotingFlat = priceInputModeRef.current === "flat";
@@ -443,7 +449,7 @@ export function ContractorEstimateProvider({
         ? "Prefilled with your saved rates. Review and adjust before submitting."
         : "Draft prices prefilled from local market averages. Review and adjust before submitting."
     );
-  }, [getToken, scopeItems, token]);
+  }, [getToken, scopeItems, signedInFetch, token]);
 
   useEffect(() => {
     if (

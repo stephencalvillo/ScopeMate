@@ -17,6 +17,7 @@ import {
   isFinishLevelMaterialsQuestion,
 } from "@/lib/follow-up/finish-level";
 import { isTimelineQuestion } from "@/lib/follow-up/timeline";
+import { useAuth } from "@clerk/nextjs";
 import { answerFollowUpQuestion } from "@/lib/phase2/client";
 import type { FollowUpQuestion } from "@/types";
 
@@ -46,6 +47,8 @@ export function FollowUpQuestionCard({
   onSaveFailed: (original: FollowUpQuestion, message: string) => void;
   showSkip?: boolean;
 }) {
+  const { getToken, isSignedIn } = useAuth();
+  const tokenGetter = isSignedIn ? getToken : undefined;
   const [textAnswer, setTextAnswer] = useState(question.answer ?? "");
   const [showOtherInput, setShowOtherInput] = useState(false);
   const [showCustomDimensions, setShowCustomDimensions] = useState(false);
@@ -91,7 +94,7 @@ export function FollowUpQuestionCard({
     try {
       const result = await answerFollowUpQuestion(projectId, question.id, {
         answer,
-      });
+      }, tokenGetter);
       onUpdated(result.question);
     } catch (err) {
       onSaveFailed(
@@ -110,7 +113,7 @@ export function FollowUpQuestionCard({
     try {
       const result = await answerFollowUpQuestion(projectId, question.id, {
         skipped: true,
-      });
+      }, tokenGetter);
       setShowOtherInput(false);
       setShowCustomDimensions(false);
       onUpdated(result.question);

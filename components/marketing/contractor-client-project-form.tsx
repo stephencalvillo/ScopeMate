@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { persistContractorProjectReturn } from "@/lib/contractor/contractor-project-onboarding";
+import { useSignedInFetch } from "@/lib/auth/use-signed-in-fetch";
 import { persistGuestProjectToken } from "@/lib/auth/guest-project-session";
 
 export function ContractorClientProjectForm({
@@ -16,6 +17,7 @@ export function ContractorClientProjectForm({
   mode?: "marketing" | "portal";
 }) {
   const router = useRouter();
+  const signedInFetch = useSignedInFetch();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [targetStart, setTargetStart] = useState<string | null>(null);
@@ -32,7 +34,7 @@ export function ContractorClientProjectForm({
     ).trim();
     const zip = String(formData.get("zip") ?? "").trim();
 
-    const response = await fetch(
+    const response = await signedInFetch(
       isPortal ? "/api/projects/contractor-client" : "/api/projects/guest",
       {
         method: "POST",

@@ -12,8 +12,10 @@ export async function resolveClerkUserIdFromHeaders(): Promise<string | null> {
 
   const headersList = await headers();
   const cookie = headersList.get("cookie");
+  // Sent by our own pages; still good when the cookie has just run out.
+  const authorization = headersList.get("authorization");
 
-  if (!cookie) {
+  if (!cookie && !authorization) {
     return null;
   }
 
@@ -26,7 +28,10 @@ export async function resolveClerkUserIdFromHeaders(): Promise<string | null> {
   }
 
   const request = new Request(`${proto}://${host}/`, {
-    headers: { cookie },
+    headers: {
+      ...(cookie ? { cookie } : {}),
+      ...(authorization ? { authorization } : {}),
+    },
   });
 
   return resolveClerkUserId(request);

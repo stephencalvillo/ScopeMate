@@ -12,6 +12,7 @@ import {
   SelectTrigger,
 } from "@/components/ui/select";
 import { ScopeCategoryLabel } from "@/components/scope/scope-category-label";
+import { useSignedInFetch } from "@/lib/auth/use-signed-in-fetch";
 import { SCOPE_CATEGORIES, type ScopeItem } from "@/types";
 
 export function ScopeItemForm({
@@ -21,6 +22,7 @@ export function ScopeItemForm({
   projectId: string;
   onCreated: (item: ScopeItem) => void;
 }) {
+  const signedInFetch = useSignedInFetch();
   const [category, setCategory] = useState<string>("other");
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false);
@@ -29,7 +31,7 @@ export function ScopeItemForm({
     event.preventDefault();
     setLoading(true);
 
-    const response = await fetch(`/api/projects/${projectId}/scope-items`, {
+    const response = await signedInFetch(`/api/projects/${projectId}/scope-items`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ category, text, priority: "recommended" }),

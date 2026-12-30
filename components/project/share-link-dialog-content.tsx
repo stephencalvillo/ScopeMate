@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { buildShareUrl } from "@/lib/contractor/urls";
 import { authenticatedFetch } from "@/lib/auth/authenticated-fetch-client";
+import { useSignedInFetch } from "@/lib/auth/use-signed-in-fetch";
 import { getProjectShareCopy } from "@/lib/project/share-copy";
 import type { Project } from "@/types";
 
@@ -30,6 +31,7 @@ export function ShareLinkDialogContent({
   onClose?: () => void;
 }) {
   const { getToken } = useAuth();
+  const signedInFetch = useSignedInFetch();
   const [shareEnabled, setShareEnabled] = useState(project.share_enabled);
   const [shareUrl, setShareUrl] = useState<string | null>(
     project.share_token ? buildShareUrl(project.share_token) : null
@@ -95,7 +97,8 @@ export function ShareLinkDialogContent({
 
   async function disableShare() {
     setLoading(true);
-    const response = await fetch(`/api/projects/${project.id}/share`, {
+    setMessageIsError(false);
+    const response = await signedInFetch(`/api/projects/${project.id}/share`, {
       method: "DELETE",
     });
     setLoading(false);
@@ -104,12 +107,18 @@ export function ShareLinkDialogContent({
       setShareEnabled(false);
       setShareUrl(null);
       setMessage("Share link turned off.");
+      return;
     }
+
+    const data = await response.json().catch(() => ({}));
+    setMessageIsError(true);
+    setMessage(data.error ?? "Could not turn off sharing.");
   }
 
   async function regenerateShare() {
     setLoading(true);
-    const response = await fetch(
+    setMessageIsError(false);
+    const response = await signedInFetch(
       `/api/projects/${project.id}/share/regenerate`,
       { method: "POST" }
     );
@@ -121,6 +130,7 @@ export function ShareLinkDialogContent({
       setShareEnabled(true);
       setMessage("New link created. The old link no longer works.");
     } else {
+      setMessageIsError(true);
       setMessage(data.error ?? "Could not regenerate share link.");
     }
   }
@@ -137,8 +147,9 @@ export function ShareLinkDialogContent({
 
     setSendingEmail(true);
     setMessage(null);
+    setMessageIsError(false);
 
-    const response = await fetch(
+    const response = await signedInFetch(
       `/api/projects/${project.id}/share/send-email`,
       {
         method: "POST",
@@ -156,6 +167,7 @@ export function ShareLinkDialogContent({
     }
 
     const data = await response.json();
+    setMessageIsError(true);
     setMessage(data.error ?? "Could not send email.");
   }
 

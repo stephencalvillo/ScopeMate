@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { isKnownServiceArea, normalizeServiceArea } from "@/lib/location/service-areas";
+import { useSignedInFetch } from "@/lib/auth/use-signed-in-fetch";
 import { completeContractorSignup } from "@/lib/contractor/complete-signup";
 import {
   clearContractorSignupPrefill,
@@ -33,6 +34,7 @@ export function ContractorOnboardingForm({
 }) {
   const router = useRouter();
   const { getToken } = useAuth();
+  const signedInFetch = useSignedInFetch();
   const [companyName, setCompanyName] = useState(defaultCompanyName);
   const [contactName, setContactName] = useState(defaultContactName);
   const [serviceArea, setServiceArea] = useState(defaultServiceArea);
@@ -77,7 +79,7 @@ export function ContractorOnboardingForm({
         readContractorProjectReturn()
       );
       if (projectReturn) {
-        await fetch(`/api/projects/${projectReturn.projectId}/claim`, {
+        await signedInFetch(`/api/projects/${projectReturn.projectId}/claim`, {
           method: "POST",
         });
         clearContractorProjectReturn();

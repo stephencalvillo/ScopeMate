@@ -1,4 +1,4 @@
-import { auth } from "@clerk/nextjs/server";
+import { resolveClerkUserIdFromHeaders } from "@/lib/auth/clerk";
 import { getGuestProjectCookie } from "@/lib/auth/guest-project";
 import { createServiceClient } from "@/lib/db/supabase";
 import { getInvitationByToken } from "@/lib/contractor/invitations";
@@ -20,7 +20,7 @@ export function buildHomeownerReviewRedirectPath({
 }
 
 export async function getHomeownerReviewRedirect(token: string) {
-  const { userId } = await auth();
+  const userId = await resolveClerkUserIdFromHeaders();
   const guest = await getGuestProjectCookie();
 
   let invitation;

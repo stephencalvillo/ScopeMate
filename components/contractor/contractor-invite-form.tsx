@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useSignedInFetch } from "@/lib/auth/use-signed-in-fetch";
 import type { ContractorInvitationWithReview } from "@/types";
 
 export function ContractorInviteForm({
@@ -15,6 +16,7 @@ export function ContractorInviteForm({
   onCreated: (invitation: ContractorInvitationWithReview) => void;
   onError: (message: string) => void;
 }) {
+  const signedInFetch = useSignedInFetch();
   const [contractorName, setContractorName] = useState("");
   const [contractorEmail, setContractorEmail] = useState("");
   const [contractorCompany, setContractorCompany] = useState("");
@@ -24,7 +26,7 @@ export function ContractorInviteForm({
     event.preventDefault();
     setLoading(true);
 
-    const response = await fetch(`/api/projects/${projectId}/invitations`, {
+    const response = await signedInFetch(`/api/projects/${projectId}/invitations`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
