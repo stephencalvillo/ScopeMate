@@ -30,6 +30,7 @@ export function ScopeCategoryGroup({
   headerAside,
   chevronAfterAside = false,
   onAddItem,
+  dividerOnly = false,
 }: {
   category: string;
   itemCount: number;
@@ -40,6 +41,8 @@ export function ScopeCategoryGroup({
     | ((context: ScopeCategoryHeaderAsideContext) => ReactNode);
   chevronAfterAside?: boolean;
   onAddItem?: () => void;
+  /** Keep the divider line at every size instead of a box from tablets up. */
+  dividerOnly?: boolean;
 }) {
   const [expanded, setExpanded] = useState(defaultExpanded);
   const label = formatCategoryLabel(category);
@@ -115,8 +118,16 @@ export function ScopeCategoryGroup({
 
   return (
     // Phones: a divider line above each group instead of a box, so items get
-    // the full width. The line cancels the page padding to reach the edges. The box returns from tablet size up.
-    <SectionSurface className="space-y-3 border-black max-md:border-x-0 max-md:border-b-0 max-md:bg-transparent max-md:-mx-[var(--page-padding-x)] max-md:px-[var(--page-padding-x)] max-md:pb-1 max-md:pt-4">
+    // the full width. The line cancels the page padding to reach the edges. The box returns from tablet size up,
+    // unless the page asks for lines only.
+    <SectionSurface
+      className={cn(
+        "space-y-3 border-black",
+        dividerOnly
+          ? "-mx-[var(--page-padding-x)] border-x-0 border-b-0 bg-transparent px-[var(--page-padding-x)] pb-1 pt-4 md:pb-2 md:pt-5"
+          : "max-md:border-x-0 max-md:border-b-0 max-md:bg-transparent max-md:-mx-[var(--page-padding-x)] max-md:px-[var(--page-padding-x)] max-md:pb-1 max-md:pt-4"
+      )}
+    >
       {usesStackedAside ? (
         <>
           <div className="flex w-full items-center gap-3">

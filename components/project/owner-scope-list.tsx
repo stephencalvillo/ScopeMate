@@ -217,6 +217,7 @@ export function OwnerScopeList({
             return (
               <ScopeCategoryGroup
                 key={group.category}
+                dividerOnly
                 category={group.category}
                 itemCount={group.items.length + suggested.length}
                 headerAside={

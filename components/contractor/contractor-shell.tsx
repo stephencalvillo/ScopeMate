@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { ContractorNavMenu } from "@/components/contractor/contractor-nav-menu";
+import { AppFooter } from "@/components/layout/app-footer";
 import { AccountMenu } from "@/components/layout/account-menu";
 import { ScopeBuddyLogo } from "@/components/layout/scopemate-logo";
-import { MarketingFooter } from "@/components/marketing/marketing-footer";
 
 export function ContractorShell({ children }: { children: React.ReactNode }) {
   return (
@@ -52,7 +52,7 @@ export function ContractorShell({ children }: { children: React.ReactNode }) {
           {children}
         </main>
       </div>
-      <MarketingFooter />
+      <AppFooter variant="contractor" />
     </div>
   );
 }

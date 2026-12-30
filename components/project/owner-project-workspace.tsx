@@ -135,8 +135,11 @@ export function OwnerProjectWorkspace({
     : undefined;
 
   const details = (
-    <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-8 xl:grid-cols-[minmax(0,1fr)_19rem] xl:gap-10">
-      <section className="space-y-3">
+    // From lg the two columns start right under the tabs, split by a line. The
+    // left one pads its right side by the page padding, so the scope list's
+    // full-width dividers end exactly on that line.
+    <div className="flex flex-col gap-10 lg:-mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr] lg:gap-x-0">
+      <section className="space-y-3 lg:pr-[var(--page-padding-x)] lg:pt-8">
         <h2 className="font-display text-lg text-neutral-900">
           Project summary
         </h2>
@@ -156,26 +159,29 @@ export function OwnerProjectWorkspace({
         ) : null}
       </section>
 
-      <aside className="space-y-8 lg:sticky lg:top-[calc(5.5rem+var(--project-bar-height,0px))] lg:transition-[top] lg:duration-300 lg:row-span-2">
-        <OwnerProjectDetails
-          projectId={project.id}
-          projectType={project.project_type}
-          previewApiBase={previewContext?.apiBasePath}
-          followUpQuestions={followUpQuestions}
-        />
-        <PhotoUploadSection
-          projectId={project.id}
-          layout="sidebar"
-          previewApiBase={previewContext?.apiBasePath}
-        />
-        <MockupsSection
-          projectId={project.id}
-          layout="sidebar"
-          preview={Boolean(previewContext)}
-        />
+      {/* The line runs on past the content; AppShell clips it at the footer. */}
+      <aside className="lg:relative lg:row-span-2 lg:pl-[var(--page-padding-x)] lg:pt-8 lg:before:absolute lg:before:-bottom-[100vh] lg:before:left-0 lg:before:top-0 lg:before:w-px lg:before:bg-[var(--blueprint-line)]">
+        <div className="space-y-8 lg:sticky lg:top-[calc(5.5rem+var(--project-bar-height,0px))] lg:transition-[top] lg:duration-300">
+          <OwnerProjectDetails
+            projectId={project.id}
+            projectType={project.project_type}
+            previewApiBase={previewContext?.apiBasePath}
+            followUpQuestions={followUpQuestions}
+          />
+          <PhotoUploadSection
+            projectId={project.id}
+            layout="sidebar"
+            previewApiBase={previewContext?.apiBasePath}
+          />
+          <MockupsSection
+            projectId={project.id}
+            layout="sidebar"
+            preview={Boolean(previewContext)}
+          />
+        </div>
       </aside>
 
-      <div className="space-y-10">
+      <div className="space-y-10 lg:pr-[var(--page-padding-x)]">
         {contractorNotes ? (
           <section className="space-y-3">
             <h2 className="font-display text-lg text-neutral-900">
