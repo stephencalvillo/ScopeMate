@@ -4,7 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { OwnerProjectDetails } from "@/components/project/owner-project-details";
 import { OwnerProjectTabs } from "@/components/project/owner-project-tabs";
-import { OwnerEstimatesSection } from "@/components/project/owner-estimates-section";
+import {
+  countEstimates,
+  OwnerEstimatesSection,
+} from "@/components/project/owner-estimates-section";
 import { OwnerScopeList } from "@/components/project/owner-scope-list";
 import { SentScopesSection } from "@/components/project/sent-scopes-section";
 import { MockupsSection } from "@/components/mockups/mockups-section";
@@ -22,6 +25,7 @@ import {
   restoreScopeItem,
   scanSummaryEditClient,
 } from "@/lib/scope/scope-item-client";
+import type { OwnerActivityData } from "@/lib/project/owner-activity-types";
 import type { ProjectAcceptedProposalSummary } from "@/lib/estimates/proposal-decision-types";
 import type { ProjectPreviewContext } from "@/lib/admin/preview-context";
 import type { AiScopeItem, FollowUpQuestion, ProjectWithScope } from "@/types";
@@ -33,6 +37,7 @@ export function OwnerProjectWorkspace({
   persistScopeItems = true,
   followUpQuestions,
   acceptedProposal,
+  activity,
 }: {
   project: ProjectWithScope;
   activityRefreshKey?: number;
@@ -40,13 +45,17 @@ export function OwnerProjectWorkspace({
   persistScopeItems?: boolean;
   followUpQuestions?: FollowUpQuestion[];
   acceptedProposal?: ProjectAcceptedProposalSummary | null;
+  /** Activity and Estimates data loaded with the page. */
+  activity?: OwnerActivityData | null;
   onGeneratingChange?: (generating: boolean) => void;
 }) {
   const { getToken, isSignedIn } = useAuth();
   const [summary, setSummary] = useState(project.ai_summary);
   const [items, setItems] = useState(project.scope_items);
   const [updateDialogOpen, setUpdateDialogOpen] = useState(false);
-  const [estimateCount, setEstimateCount] = useState(0);
+  const [estimateCount, setEstimateCount] = useState(() =>
+    countEstimates(activity?.reviewedScopes ?? []),
+  );
   const [needsReplyCount, setNeedsReplyCount] = useState(0);
 
   useEffect(() => {
@@ -241,6 +250,7 @@ export function OwnerProjectWorkspace({
               previewApiBase={previewContext?.apiBasePath}
               reviewBasePath={reviewBasePath}
               onCountChange={setEstimateCount}
+              initialScopes={activity?.reviewedScopes}
             />
           ),
           activity: (
@@ -252,6 +262,7 @@ export function OwnerProjectWorkspace({
               previewApiBase={previewContext?.apiBasePath}
               reviewBasePath={reviewBasePath}
               onPendingCountChange={setNeedsReplyCount}
+              initialActivity={activity}
               onSuggestionUpdated={() => void handleSuggestionUpdated()}
             />
           ),

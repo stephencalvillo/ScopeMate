@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import {
@@ -23,6 +23,8 @@ import { SectionSurface } from "@/components/layout/page-section";
 import { cn } from "@/lib/utils";
 import { authenticatedFetch } from "@/lib/auth/authenticated-fetch-client";
 import { buildSentScopeRows, type SentScopeRow } from "@/lib/project/sent-scope-rows";
+import { useHydrated } from "@/lib/navigation/use-hydrated";
+import type { OwnerActivityData } from "@/lib/project/owner-activity-types";
 import { useProjectShareDialog } from "@/components/project/project-share-ui";
 import type {
   ContractorInvitationWithReview,
@@ -35,6 +37,8 @@ import type {
  */
 const sentScopeActionClassName =
   "inline-flex h-11 shrink-0 max-sm:ml-9 max-sm:self-start cursor-pointer items-center justify-center whitespace-nowrap rounded-none border-0 bg-neutral-100 px-5 py-2 text-sm font-medium text-neutral-900 shadow-none transition-colors duration-150 hover:bg-neutral-200 hover:text-neutral-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] active:bg-neutral-200 active:shadow-none";
+
+type SentScopesData = Pick<OwnerActivityData, "invitations" | "suggestions">;
 
 /** Rows shown before "Show more". */
 const COLLAPSED_ROW_COUNT = 3;
@@ -69,6 +73,7 @@ export function SentScopesSection({
   acceptedAt,
   onPendingCountChange,
   onSuggestionUpdated,
+  initialActivity,
 }: {
   projectId: string;
   refreshKey?: number;
@@ -78,12 +83,31 @@ export function SentScopesSection({
   acceptedAt?: string | null;
   onPendingCountChange?: (count: number) => void;
   onSuggestionUpdated?: () => void;
+  /** Loaded with the page; without it this fetches its own. */
+  initialActivity?: SentScopesData | null;
 }) {
   const router = useRouter();
   const { getToken, isLoaded, isSignedIn } = useAuth();
   const { openShareDialog } = useProjectShareDialog();
-  const [rows, setRows] = useState<SentScopeRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  const hydrated = useHydrated();
+  const [data, setData] = useState<SentScopesData | null>(
+    initialActivity ?? null
+  );
+  // Dates wait for the visitor's own time zone.
+  const rows = useMemo(
+    () =>
+      data && hydrated
+        ? buildSentScopeRows(
+            data.invitations,
+            data.suggestions,
+            new Date(),
+            acceptedInvitationId && acceptedAt
+              ? { invitationId: acceptedInvitationId, acceptedAt }
+              : null
+          )
+        : [],
+    [acceptedAt, acceptedInvitationId, data, hydrated]
+  );
   const [activeRow, setActiveRow] = useState<SentScopeRow | null>(null);
   const [showAll, setShowAll] = useState(false);
   const visibleRows = showAll ? rows : rows.slice(0, COLLAPSED_ROW_COUNT);
@@ -111,37 +135,30 @@ export function SentScopesSection({
         suggestionsResponse.ok ? (suggestionsData.suggestions ?? []) : []
       ) as ScopeSuggestionWithMeta[];
 
-      const nextRows = buildSentScopeRows(
-        invitations,
-        suggestions,
-        new Date(),
-        acceptedInvitationId && acceptedAt
-          ? { invitationId: acceptedInvitationId, acceptedAt }
-          : null
-      );
-      setRows(nextRows);
-      onPendingCountChange?.(
-        nextRows.reduce((sum, row) => sum + row.pendingSuggestions.length, 0)
-      );
+      setData({ invitations, suggestions });
     } catch {
-      setRows([]);
-    } finally {
-      setLoading(false);
+      // Keep showing what's already there if a later refresh fails.
+      setData((current) => current ?? { invitations: [], suggestions: [] });
     }
-  }, [
-    acceptedAt,
-    acceptedInvitationId,
-    getToken,
-    isSignedIn,
-    onPendingCountChange,
-    previewApiBase,
-    projectId,
-  ]);
+  }, [getToken, isSignedIn, previewApiBase, projectId]);
+
+  const hasInitial = initialActivity != null;
 
   useEffect(() => {
-    if (!isLoaded) return;
+    if (initialActivity) setData(initialActivity);
+  }, [initialActivity]);
+
+  useEffect(() => {
+    if (!isLoaded || (hasInitial && refreshKey === 0)) return;
     void loadRows();
-  }, [isLoaded, loadRows, refreshKey]);
+  }, [hasInitial, isLoaded, loadRows, refreshKey]);
+
+  useEffect(() => {
+    if (!data || !hydrated) return;
+    onPendingCountChange?.(
+      rows.reduce((sum, row) => sum + row.pendingSuggestions.length, 0)
+    );
+  }, [data, hydrated, onPendingCountChange, rows]);
 
   function reviewHref(row: SentScopeRow) {
     if (reviewBasePath) return reviewBasePath;
@@ -161,7 +178,7 @@ export function SentScopesSection({
     <section className="space-y-3">
       <h2 className="sr-only">Activity</h2>
 
-      {loading ? (
+      {data && !hydrated ? null : !data ? (
         <p className="flex items-center gap-2 text-sm text-neutral-900">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
           Loading activity

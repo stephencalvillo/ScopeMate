@@ -12,6 +12,9 @@ const nextConfig: NextConfig = {
       }
     : {}),
   experimental: {
+    // Keep a page you just left for 30 seconds, so going back to it is instant.
+    // components/navigation/smooth-navigation.tsx refreshes it after a save.
+    staleTimes: { dynamic: 30 },
     serverActions: {
       allowedOrigins: [
         "scopebuddy.ai",

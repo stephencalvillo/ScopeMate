@@ -23,6 +23,7 @@ import { formatProjectLocation } from "@/lib/location/parse";
 import { usesCreationWalkthrough } from "@/lib/project/creation-walkthrough";
 import { usesOwnerProjectWorkspace } from "@/lib/project/owner-workspace";
 import { projectStatusBadgeProps } from "@/lib/project-status";
+import type { OwnerActivityData } from "@/lib/project/owner-activity-types";
 import type { ProjectAcceptedProposalSummary } from "@/lib/estimates/proposal-decision-types";
 import {
   formatProjectTypeLabel,
@@ -155,6 +156,7 @@ export function ProjectDetailView({
   previewContext,
   actionPreviewListHref,
   followUpQuestions,
+  activity,
 }: {
   project: ProjectWithScope;
   autoGenerate: boolean;
@@ -164,6 +166,7 @@ export function ProjectDetailView({
   previewContext?: ProjectPreviewContext;
   actionPreviewListHref?: string;
   followUpQuestions?: FollowUpQuestion[];
+  activity?: OwnerActivityData | null;
 }) {
   const hasScope = project.scope_items.length > 0 || project.ai_summary;
   const [creationCompletedAt, setCreationCompletedAt] = useState(
@@ -333,6 +336,7 @@ export function ProjectDetailView({
               persistScopeItems={!preview}
               followUpQuestions={followUpQuestions}
               acceptedProposal={acceptedProposal}
+              activity={activity}
               onGeneratingChange={handleGeneratingChange}
             />
           ) : (

@@ -51,16 +51,21 @@ function parseDraftValue(value: string) {
 
 export function ContractorRatesPage({
   ratesApiPath = "/api/contractor/rates",
+  initialRates,
+  initialCanSave = true,
 }: {
   ratesApiPath?: string;
+  /** Loaded with the page; without it this fetches its own. */
+  initialRates?: ContractorRateItem[];
+  initialCanSave?: boolean;
 }) {
   const [drafts, setDrafts] = useState<RateDraft[]>(() =>
-    SCOPE_CATEGORIES.map(emptyDraft)
+    buildInitialDrafts(initialRates ?? [])
   );
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialRates);
   const [saving, setSaving] = useState(false);
   // Older API responses (and the admin preview) have no canSave: treat as allowed.
-  const [canSave, setCanSave] = useState(true);
+  const [canSave, setCanSave] = useState(initialCanSave);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -89,9 +94,11 @@ export function ContractorRatesPage({
     }
   }, [ratesApiPath]);
 
+  const hasInitialRates = initialRates != null;
+
   useEffect(() => {
-    void loadRates();
-  }, [loadRates]);
+    if (!hasInitialRates) void loadRates();
+  }, [hasInitialRates, loadRates]);
 
   const configuredCount = useMemo(
     () =>

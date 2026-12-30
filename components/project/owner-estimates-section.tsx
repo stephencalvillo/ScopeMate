@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { ChevronRight, Loader2 } from "lucide-react";
 import { SectionSurface } from "@/components/layout/page-section";
@@ -14,12 +14,17 @@ import {
 } from "@/lib/contractor/review-display";
 import type { ReviewedScopeSummary } from "@/lib/contractor/reviewed-scopes";
 import { PROPOSAL_DISCLAIMER, formatProposalRange } from "@/lib/estimates/money";
+import { useHydrated } from "@/lib/navigation/use-hydrated";
 import { cn } from "@/lib/utils";
 
 function hasEstimate(scope: ReviewedScopeSummary) {
   return (
     isReviewSubmitted(scope.invitation) && (scope.proposal_max_total ?? 0) > 0
   );
+}
+
+export function countEstimates(scopes: ReviewedScopeSummary[]) {
+  return scopes.filter(hasEstimate).length;
 }
 
 /** Lowest price first, then contractors who haven't sent a price. */
@@ -104,17 +109,24 @@ export function OwnerEstimatesSection({
   previewApiBase,
   reviewBasePath,
   onCountChange,
+  initialScopes,
 }: {
   projectId: string;
   refreshKey?: number;
   previewApiBase?: string;
   reviewBasePath?: string;
   onCountChange: (count: number) => void;
+  /** Loaded with the page; without it this fetches its own. */
+  initialScopes?: ReviewedScopeSummary[];
 }) {
   const { getToken, isLoaded, isSignedIn } = useAuth();
-  const [scopes, setScopes] = useState<ReviewedScopeSummary[]>([]);
+  const hydrated = useHydrated();
+  const [loadedScopes, setScopes] = useState<ReviewedScopeSummary[]>(
+    initialScopes ?? []
+  );
+  const scopes = useMemo(() => sortEstimates(loadedScopes), [loadedScopes]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
-    "loading"
+    initialScopes ? "ready" : "loading"
   );
 
   const load = useCallback(async () => {
@@ -127,19 +139,30 @@ export function OwnerEstimatesSection({
       const data = (await response.json()) as {
         reviewed_scopes?: ReviewedScopeSummary[];
       };
-      const next = sortEstimates(data.reviewed_scopes ?? []);
-      setScopes(next);
-      onCountChange(next.filter(hasEstimate).length);
+      setScopes(data.reviewed_scopes ?? []);
       setStatus("ready");
     } catch {
-      setStatus("error");
+      // Keep showing what's already there if a later refresh fails.
+      setStatus((current) => (current === "ready" ? current : "error"));
     }
-  }, [getToken, isSignedIn, onCountChange, previewApiBase, projectId]);
+  }, [getToken, isSignedIn, previewApiBase, projectId]);
+
+  const hasInitial = initialScopes != null;
 
   useEffect(() => {
-    if (!isLoaded) return;
+    if (!initialScopes) return;
+    setScopes(initialScopes);
+    setStatus("ready");
+  }, [initialScopes]);
+
+  useEffect(() => {
+    if (!isLoaded || (hasInitial && refreshKey === 0)) return;
     void load();
-  }, [isLoaded, load, refreshKey]);
+  }, [hasInitial, isLoaded, load, refreshKey]);
+
+  useEffect(() => {
+    if (status === "ready") onCountChange(countEstimates(loadedScopes));
+  }, [loadedScopes, onCountChange, status]);
 
   if (status === "loading") {
     return (
@@ -149,6 +172,9 @@ export function OwnerEstimatesSection({
       </p>
     );
   }
+
+  // Dates wait for the visitor's own time zone.
+  if (!hydrated) return null;
 
   if (status === "error") {
     return (
@@ -167,7 +193,7 @@ export function OwnerEstimatesSection({
     );
   }
 
-  const estimateCount = scopes.filter(hasEstimate).length;
+  const estimateCount = countEstimates(scopes);
 
   return (
     <section className="space-y-3">

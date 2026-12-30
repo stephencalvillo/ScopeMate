@@ -8,6 +8,8 @@ import {
 } from "@/lib/contractor/profile";
 import { getAccessibleProjectWithScope } from "@/lib/db/projects";
 import { getProjectAcceptedProposalSummary } from "@/lib/estimates/proposal-decision";
+import { loadOwnerActivity } from "@/lib/project/owner-activity";
+import { usesOwnerProjectWorkspace } from "@/lib/project/owner-workspace";
 import { getAnsweredFollowUps } from "@/lib/ai/generate-follow-up";
 
 export default async function ProjectDetailPage({
@@ -71,11 +73,13 @@ export default async function ProjectDetailPage({
     );
   }
 
-  const acceptedProposal =
+  const [acceptedProposal, followUpQuestions, activity] = await Promise.all([
     project.accepted_estimate_id != null
-      ? await getProjectAcceptedProposalSummary(project.id)
-      : null;
-  const followUpQuestions = await getAnsweredFollowUps(project.id);
+      ? getProjectAcceptedProposalSummary(project.id)
+      : null,
+    getAnsweredFollowUps(project.id),
+    usesOwnerProjectWorkspace(project) ? loadOwnerActivity(project.id) : null,
+  ]);
 
   return (
     <ProjectDetailView
@@ -84,6 +88,7 @@ export default async function ProjectDetailPage({
       acceptedProposal={acceptedProposal}
       isGuestProject={project.homeowner_id === null}
       followUpQuestions={followUpQuestions}
+      activity={activity}
     />
   );
 }
