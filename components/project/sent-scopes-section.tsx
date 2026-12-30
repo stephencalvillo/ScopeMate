@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import {
   CircleAlert,
   CheckCircle2,
-  ChevronDown,
   CircleDollarSign,
   Eye,
   FileText,
@@ -39,9 +38,6 @@ const sentScopeActionClassName =
   "inline-flex h-11 shrink-0 max-sm:ml-9 max-sm:self-start cursor-pointer items-center justify-center whitespace-nowrap rounded-none border-0 bg-neutral-100 px-5 py-2 text-sm font-medium text-neutral-900 shadow-none transition-colors duration-150 hover:bg-neutral-200 hover:text-neutral-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] active:bg-neutral-200 active:shadow-none";
 
 type SentScopesData = Pick<OwnerActivityData, "invitations" | "suggestions">;
-
-/** Rows shown before "Show more". */
-const COLLAPSED_ROW_COUNT = 3;
 
 function RowIcon({ kind }: { kind: SentScopeRow["kind"] }) {
   return (
@@ -109,9 +105,6 @@ export function SentScopesSection({
     [acceptedAt, acceptedInvitationId, data, hydrated]
   );
   const [activeRow, setActiveRow] = useState<SentScopeRow | null>(null);
-  const [showAll, setShowAll] = useState(false);
-  const visibleRows = showAll ? rows : rows.slice(0, COLLAPSED_ROW_COUNT);
-  const hiddenCount = rows.length - COLLAPSED_ROW_COUNT;
 
   const loadRows = useCallback(async () => {
     const apiBase = previewApiBase ?? `/api/projects/${projectId}`;
@@ -192,19 +185,12 @@ export function SentScopesSection({
         // Edge-to-edge divider lines instead of a box, like the scope list.
         // The line under the tabs doubles as the top one.
         <SectionSurface className="-mx-[var(--page-padding-x)] -mt-8 border-x-0 border-t-0 border-black bg-transparent p-0">
-          <ul>
-            {visibleRows.map((row, index) => {
+          <ul className="divide-y divide-black">
+            {rows.map((row) => {
               const isReview = row.action === "review";
 
               return (
-                <li
-                  key={row.id}
-                  className={
-                    index < visibleRows.length - 1 || hiddenCount > 0
-                      ? "border-b border-black"
-                      : undefined
-                  }
-                >
+                <li key={row.id}>
                   <div
                     className={cn(
                       "flex w-full flex-col gap-3 px-[var(--page-padding-x)] py-4 text-left sm:flex-row sm:items-center",
@@ -266,20 +252,6 @@ export function SentScopesSection({
               );
             })}
           </ul>
-          {hiddenCount > 0 ? (
-            <button
-              type="button"
-              className="flex w-full items-center justify-center gap-1.5 px-4 py-3 text-sm font-bold text-neutral-900 transition-colors hover:bg-neutral-50/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)]"
-              aria-expanded={showAll}
-              onClick={() => setShowAll((current) => !current)}
-            >
-              {showAll ? "Show less" : `Show ${hiddenCount} more`}
-              <ChevronDown
-                className={`h-4 w-4 transition-transform ${showAll ? "rotate-180" : ""}`}
-                aria-hidden
-              />
-            </button>
-          ) : null}
         </SectionSurface>
       )}
 

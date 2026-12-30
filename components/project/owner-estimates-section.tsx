@@ -27,9 +27,15 @@ export function countEstimates(scopes: ReviewedScopeSummary[]) {
   return scopes.filter(hasEstimate).length;
 }
 
-/** Lowest price first, then contractors who haven't sent a price. */
-function sortEstimates(scopes: ReviewedScopeSummary[]) {
-  return [...scopes].sort((a, b) => {
+/**
+ * Contractors who have submitted, lowest price first, then any who submitted
+ * without a price. Someone who was only sent the link isn't an estimate yet.
+ */
+function listEstimates(scopes: ReviewedScopeSummary[]) {
+  const submitted = scopes.filter((scope) =>
+    isReviewSubmitted(scope.invitation)
+  );
+  return submitted.sort((a, b) => {
     if (hasEstimate(a) !== hasEstimate(b)) return hasEstimate(a) ? -1 : 1;
     return (a.proposal_min_total ?? 0) - (b.proposal_min_total ?? 0);
   });
@@ -124,7 +130,7 @@ export function OwnerEstimatesSection({
   const [loadedScopes, setScopes] = useState<ReviewedScopeSummary[]>(
     initialScopes ?? []
   );
-  const scopes = useMemo(() => sortEstimates(loadedScopes), [loadedScopes]);
+  const scopes = useMemo(() => listEstimates(loadedScopes), [loadedScopes]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
     initialScopes ? "ready" : "loading"
   );
@@ -187,8 +193,8 @@ export function OwnerEstimatesSection({
   if (scopes.length === 0) {
     return (
       <p className="text-sm text-neutral-900">
-        No estimates yet. Share your project with contractors, and their prices
-        will show up here.
+        No estimates yet. When a contractor sends you one, it will show up
+        here.
       </p>
     );
   }
