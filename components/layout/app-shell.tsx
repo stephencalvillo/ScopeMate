@@ -4,7 +4,9 @@ import { MarketingFooter } from "@/components/marketing/marketing-footer";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-[var(--background)] [--blueprint-content-width:80rem]">
+    // Clip (not hidden, which would break the sticky header) so nothing can
+    // stick out and make the page wider than a phone screen.
+    <div className="min-h-screen overflow-x-clip bg-[var(--background)] [--blueprint-content-width:80rem]">
       <DisclaimerBanner />
       <Header />
       <div className="relative">
