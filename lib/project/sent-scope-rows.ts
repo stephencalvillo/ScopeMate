@@ -1,6 +1,14 @@
 import { displayContractorName } from "@/lib/contractor/display-contractor";
 import { isShareLinkPlaceholder } from "@/lib/contractor/project-share";
 import { isReviewSubmitted } from "@/lib/contractor/review-display";
+import {
+  describeChange,
+  type EstimateChange,
+} from "@/lib/estimates/estimate-change";
+import {
+  formatProposalRange,
+  proposalRangeFromLineItems,
+} from "@/lib/estimates/money";
 import type {
   ContractorInvitationWithReview,
   ScopeSuggestionWithMeta,
@@ -11,8 +19,12 @@ export type SentScopeRowKind =
   | "opened"
   | "question"
   | "submitted"
-  | "accepted";
-export type SentScopeRowAction = "share" | "review";
+  | "accepted"
+  | "change_proposed"
+  | "change_approved"
+  | "change_declined";
+/** "change" leads to the change waiting at the top of the project page. */
+export type SentScopeRowAction = "share" | "review" | "change";
 
 export type SentScopeRow = {
   id: string;
@@ -94,7 +106,8 @@ export function buildSentScopeRows(
   invitations: ContractorInvitationWithReview[],
   suggestions: ScopeSuggestionWithMeta[],
   now: Date = new Date(),
-  accepted: AcceptedEstimateEvent | null = null
+  accepted: AcceptedEstimateEvent | null = null,
+  changes: EstimateChange[] = []
 ): SentScopeRow[] {
   const pendingByInvitation = new Map<string, ScopeSuggestionWithMeta[]>();
 
@@ -152,6 +165,12 @@ export function buildSentScopeRows(
       );
     }
 
+    for (const change of changes) {
+      if (change.invitation_id === invitation.id) {
+        rows.push(...buildChangeRows(change, invitation, name, now));
+      }
+    }
+
     if (submitted) {
       const submittedAt =
         invitation.review?.submitted_at ?? invitation.updated_at;
@@ -198,6 +217,60 @@ export function buildSentScopeRows(
     (a, b) =>
       new Date(b.occurredAt).getTime() - new Date(a.occurredAt).getTime()
   );
+}
+
+/** A proposed change and the homeowner's answer are two separate events. */
+function buildChangeRows(
+  change: EstimateChange,
+  invitation: ContractorInvitationWithReview,
+  name: string,
+  now: Date
+): SentScopeRow[] {
+  if (change.status === "withdrawn") return [];
+  const base = { invitationId: invitation.id, invitation, pendingSuggestions: [] };
+  const total = (lines: EstimateChange["line_items"]) => {
+    const { minTotal, maxTotal } = proposalRangeFromLineItems(lines);
+    return formatProposalRange(minTotal, maxTotal);
+  };
+  const before = total(change.previous_line_items);
+  const after = total(change.line_items);
+  const label = describeChange(change).label ?? "a change";
+  const rows: SentScopeRow[] = [
+    {
+      ...base,
+      id: `${change.id}:proposed`,
+      kind: "change_proposed",
+      title: `${name} proposed ${label}`,
+      meta: [
+        `Proposed ${formatRelativeDay(new Date(change.created_at), now)}`,
+        before === after ? `Total stays ${after}` : `${before} to ${after}`,
+        change.reason,
+      ].join(" · "),
+      occurredAt: change.created_at,
+      action: change.status === "pending" ? "change" : "review",
+    },
+  ];
+
+  if (change.status !== "pending" && change.decided_at) {
+    const approved = change.status === "approved";
+    rows.push({
+      ...base,
+      id: `${change.id}:decided`,
+      kind: approved ? "change_approved" : "change_declined",
+      title: `You ${approved ? "approved" : "declined"} ${name}\u2019s change`,
+      meta: [
+        `${approved ? "Approved" : "Declined"} ${formatRelativeDay(new Date(change.decided_at), now)}`,
+        approved ? `Total is ${after}` : `Total stays ${before}`,
+        change.homeowner_note,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+      occurredAt: change.decided_at,
+      action: "review",
+    });
+  }
+
+  return rows;
 }
 
 /** A row made by the visit itself, not by the homeowner sending the scope. */

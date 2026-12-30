@@ -117,3 +117,21 @@ test("only the homeowner's later changes are marked", () => {
     ],
   );
 });
+
+test("an approved price change covers the items it priced", () => {
+  const items = [
+    item({}),
+    item({ id: "new", source: "homeowner", created_at: after, updated_at: after }),
+    item({ id: "skipped", source: "homeowner", created_at: after, updated_at: after }),
+  ];
+  const pricing = buildAcceptedScopePricing({
+    items,
+    lineItems: [
+      line({ scope_item_id: "item-1", description: "a" }),
+      line({ id: "l2", scope_item_id: "new", description: "b" }),
+    ],
+    acceptedAt,
+    pricedAt: "2027-01-02T00:00:00.000Z",
+  });
+  assert.deepEqual([...pricing.changes], [["skipped", "added"]]);
+});

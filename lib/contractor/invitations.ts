@@ -1,7 +1,17 @@
 import "server-only";
 
-import { ForbiddenError, NotFoundError } from "@/lib/auth/clerk";
-import { INVITATION_EXPIRY_DAYS } from "@/lib/contractor/constants";
+import { cookies } from "next/headers";
+import {
+  ForbiddenError,
+  NotFoundError,
+  resolveClerkUserId,
+  resolveClerkUserIdFromHeaders,
+} from "@/lib/auth/clerk";
+import {
+  INVITATION_EXPIRY_DAYS,
+  REVIEW_SESSION_COOKIE,
+} from "@/lib/contractor/constants";
+import { verifyReviewSessionValue } from "@/lib/contractor/review-session";
 import { recordShareLinkView } from "@/lib/contractor/activity";
 import {
   ensureShareInvitationForToken,
@@ -211,7 +221,56 @@ export async function resendContractorInvitation({
   });
 }
 
+/**
+ * A job stays open to the contractor who won it after its link expires or is
+ * turned off. Anyone else with the link is still turned away.
+ */
+async function findAcceptedJobForViewer(token: string, request?: Request) {
+  const supabase = createServiceClient();
+  const { data, error } = await supabase
+    .from("contractor_invitations")
+    .select("*, contractor_estimates(status)")
+    .eq("invitation_token", token)
+    .neq("status", "revoked")
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+
+  const { contractor_estimates: estimates, ...invitation } =
+    data as ContractorInvitation & {
+      contractor_estimates: { status: string } | { status: string }[] | null;
+    };
+  const accepted = [estimates ?? []]
+    .flat()
+    .some((estimate) => estimate.status === "accepted");
+  if (!accepted) return null;
+
+  const userId =
+    (request ? await resolveClerkUserId(request) : null) ??
+    (await resolveClerkUserIdFromHeaders());
+  if (userId && userId === invitation.contractor_user_id) return invitation;
+
+  const session = (await cookies()).get(REVIEW_SESSION_COOKIE)?.value;
+  return session && verifyReviewSessionValue(session, token)
+    ? invitation
+    : null;
+}
+
 export async function getInvitationByToken(
+  token: string,
+  request?: Request
+): Promise<ContractorInvitation> {
+  try {
+    return await findOpenInvitation(token, request);
+  } catch (error) {
+    if (!(error instanceof NotFoundError)) throw error;
+    const acceptedJob = await findAcceptedJobForViewer(token, request);
+    if (!acceptedJob) throw error;
+    return acceptedJob;
+  }
+}
+
+async function findOpenInvitation(
   token: string,
   request?: Request
 ): Promise<ContractorInvitation> {

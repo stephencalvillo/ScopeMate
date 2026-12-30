@@ -32,14 +32,18 @@ function priceLabel(line: EstimateLineItem) {
 function changeSinceAccepted(
   item: ScopeItem,
   acceptedAt: string | null | undefined,
+  pricedAt: string | null | undefined,
+  missingPrice: boolean,
 ): ScopeChangeSinceAccepted | null {
   // The contractor's own suggestions were part of what they priced.
   if (!acceptedAt || item.source === "contractor") return null;
   const accepted = new Date(acceptedAt).getTime();
-  if (new Date(item.created_at).getTime() > accepted) return "added";
+  const priced = new Date(pricedAt ?? acceptedAt).getTime();
+  const created = new Date(item.created_at).getTime();
+  if (created > priced || (created > accepted && missingPrice)) return "added";
   if (
     item.source === "homeowner" &&
-    new Date(item.updated_at).getTime() > accepted
+    new Date(item.updated_at).getTime() > priced
   ) {
     return "changed";
   }
@@ -54,12 +58,15 @@ export function buildAcceptedScopePricing({
   items,
   lineItems,
   acceptedAt,
+  pricedAt,
   openSuggestionIds = [],
 }: {
   /** The items shown on the scope list. */
   items: ScopeItem[];
   lineItems: EstimateLineItem[];
   acceptedAt?: string | null;
+  /** When an approved price change last updated these prices. */
+  pricedAt?: string | null;
   openSuggestionIds?: string[];
 }): AcceptedScopePricing {
   const categories = new Set(items.map((item) => item.category));
@@ -111,7 +118,13 @@ export function buildAcceptedScopePricing({
   }
 
   for (const item of items) {
-    const change = changeSinceAccepted(item, acceptedAt);
+    const change = changeSinceAccepted(
+      item,
+      acceptedAt,
+      pricedAt,
+      // Priced item by item, so an item without a price isn't covered.
+      pricing.sectionPrices.size === 0 && !pricing.itemPrices.has(item.id),
+    );
     if (change) pricing.changes.set(item.id, change);
   }
 

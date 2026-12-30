@@ -301,3 +301,49 @@ test("an anonymous visitor who asked a question keeps their own row", () => {
   assert.equal(rows.length, 2);
   assert.ok(rows.some((row) => row.kind === "question"));
 });
+
+test("a proposed change and its answer are separate rows", () => {
+  const price = (amount: number) => [
+    { scope_item_id: null, description: "section:x", labor_cost: amount, material_cost: amount },
+  ];
+  const change = {
+    id: "c1",
+    project_id: "proj-1",
+    estimate_id: "e1",
+    invitation_id: "inv-juan",
+    status: "approved" as const,
+    reason: "Water damage",
+    line_items: price(20500),
+    previous_line_items: price(18000),
+    payment_plan: null,
+    previous_payment_plan: null,
+    homeowner_note: null,
+    created_at: "2026-09-30T14:10:00.000Z",
+    updated_at: "2026-09-30T14:10:00.000Z",
+    decided_at: "2026-09-30T14:20:00.000Z",
+  };
+  const accepted = {
+    invitationId: "inv-juan",
+    acceptedAt: "2026-09-30T14:00:00.000Z",
+  };
+  const rows = buildSentScopeRows([juanSubmitted()], [], now, accepted, [change]);
+  assert.deepEqual(
+    rows.slice(0, 2).map((row) => [row.title, row.meta, row.action]),
+    [
+      [
+        "You approved Juan Mejia\u2019s change",
+        "Approved today 9/30 · Total is $20,500",
+        "review",
+      ],
+      [
+        "Juan Mejia proposed a new price",
+        "Proposed today 9/30 · $18,000 to $20,500 · Water damage",
+        "review",
+      ],
+    ]
+  );
+  const waiting = buildSentScopeRows([juanSubmitted()], [], now, accepted, [
+    { ...change, status: "pending", decided_at: null },
+  ]);
+  assert.equal(waiting[0].action, "change");
+});

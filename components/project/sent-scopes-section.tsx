@@ -10,6 +10,7 @@ import {
   Eye,
   FileText,
   Loader2,
+  XCircle,
 } from "lucide-react";
 import { SuggestionCard } from "@/components/suggestions/suggestion-card";
 import {
@@ -23,6 +24,7 @@ import { cn } from "@/lib/utils";
 import { authenticatedFetch } from "@/lib/auth/authenticated-fetch-client";
 import { buildSentScopeRows, type SentScopeRow } from "@/lib/project/sent-scope-rows";
 import { useHydrated } from "@/lib/navigation/use-hydrated";
+import type { EstimateChange } from "@/lib/estimates/estimate-change";
 import type { OwnerActivityData } from "@/lib/project/owner-activity-types";
 import { useProjectShareDialog } from "@/components/project/project-share-ui";
 import type {
@@ -45,9 +47,11 @@ function RowIcon({ kind }: { kind: SentScopeRow["kind"] }) {
     <span className="flex h-6 w-6 shrink-0 items-center justify-center bg-neutral-100">
       {kind === "question" ? (
         <CircleAlert className="h-4 w-4 text-red-500" aria-hidden />
-      ) : kind === "accepted" ? (
+      ) : kind === "accepted" || kind === "change_approved" ? (
         <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden />
-      ) : kind === "submitted" ? (
+      ) : kind === "change_declined" ? (
+        <XCircle className="h-4 w-4 text-neutral-900" aria-hidden />
+      ) : kind === "submitted" || kind === "change_proposed" ? (
         <CircleDollarSign
           className="h-4 w-4 text-[var(--blueprint-blue)]"
           aria-hidden
@@ -68,6 +72,7 @@ export function SentScopesSection({
   reviewBasePath,
   acceptedInvitationId,
   acceptedAt,
+  estimateChanges,
   onPendingCountChange,
   onSuggestionUpdated,
   initialActivity,
@@ -78,6 +83,7 @@ export function SentScopesSection({
   reviewBasePath?: string;
   acceptedInvitationId?: string | null;
   acceptedAt?: string | null;
+  estimateChanges?: EstimateChange[];
   onPendingCountChange?: (count: number) => void;
   onSuggestionUpdated?: () => void;
   /** Loaded with the page; without it this fetches its own. */
@@ -100,10 +106,11 @@ export function SentScopesSection({
             new Date(),
             acceptedInvitationId && acceptedAt
               ? { invitationId: acceptedInvitationId, acceptedAt }
-              : null
+              : null,
+            estimateChanges
           )
         : [],
-    [acceptedAt, acceptedInvitationId, data, hydrated]
+    [acceptedAt, acceptedInvitationId, data, estimateChanges, hydrated]
   );
   const [activeRow, setActiveRow] = useState<SentScopeRow | null>(null);
 
@@ -190,7 +197,9 @@ export function SentScopesSection({
             {rows.map((row) => {
               const openRow = () => {
                 if (row.action === "share") void openShareDialog();
-                else openReview(row);
+                else if (row.action === "change") {
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                } else openReview(row);
               };
 
               return (
@@ -223,7 +232,9 @@ export function SentScopesSection({
                           except questions still waiting for a reply. */}
                       {row.action === "share"
                         ? "Share again"
-                        : acceptedInvitationId && row.kind !== "question"
+                        : acceptedInvitationId &&
+                            row.action !== "change" &&
+                            row.kind !== "question"
                           ? "View"
                           : "Review"}
                     </span>

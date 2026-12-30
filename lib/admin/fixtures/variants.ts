@@ -37,6 +37,8 @@ import {
   previewHomeownerReviewedScopes,
   previewHomeownerSuggestions,
 } from "./homeowner";
+import type { EstimateChange } from "@/lib/estimates/estimate-change";
+import { STARTER_PAYMENT_PLAN } from "@/lib/estimates/payment-plan";
 import { PREVIEW_TIMESTAMP } from "./constants";
 
 /* ---------- Homeowner projects list ---------- */
@@ -51,6 +53,40 @@ const acceptedEstimate: ContractorEstimate = {
   ...previewContractorBidDetail.estimate!,
   status: "accepted",
 };
+
+/** A price and payment plan change waiting for the homeowner. */
+function pendingEstimateChange(): EstimateChange {
+  const previous = (acceptedEstimate.line_items ?? []).map((line) => ({
+    scope_item_id: line.scope_item_id,
+    description: line.description,
+    labor_cost: line.labor_cost,
+    material_cost: line.material_cost,
+  }));
+  return {
+    id: "preview-estimate-change",
+    project_id: acceptedEstimate.project_id,
+    estimate_id: acceptedEstimate.id,
+    invitation_id: previewHomeownerReviewedScopeDetail.invitation.id,
+    status: "pending",
+    reason: "We found water damage behind the wall, so that section needs new framing.",
+    line_items: previous.map((line, index) =>
+      index === 0
+        ? {
+            ...line,
+            labor_cost: line.labor_cost + 2500,
+            material_cost: line.material_cost + 2500,
+          }
+        : line
+    ),
+    previous_line_items: previous,
+    payment_plan: STARTER_PAYMENT_PLAN,
+    previous_payment_plan: acceptedEstimate.payment_plan ?? null,
+    homeowner_note: null,
+    created_at: PREVIEW_TIMESTAMP,
+    updated_at: PREVIEW_TIMESTAMP,
+    decided_at: null,
+  };
+}
 
 export function getPreviewHomeownerProject(stateId: string): ProjectWithScope {
   const base = previewHomeownerKitchenProject;
@@ -91,6 +127,7 @@ export function getPreviewHomeownerProject(stateId: string): ProjectWithScope {
         status: "draft",
       };
     case "accepted":
+    case "change-waiting":
       return { ...base, accepted_estimate_id: acceptedEstimate.id };
     default:
       return base;
@@ -100,7 +137,7 @@ export function getPreviewHomeownerProject(stateId: string): ProjectWithScope {
 export function getPreviewAcceptedProposal(
   stateId: string
 ): ProjectAcceptedProposalSummary | null {
-  if (stateId !== "accepted") return null;
+  if (stateId !== "accepted" && stateId !== "change-waiting") return null;
 
   return {
     estimate: acceptedEstimate,
@@ -109,6 +146,7 @@ export function getPreviewAcceptedProposal(
     contractorCompany: "Northside Build Co.",
     rangeLabel: "$28,500–$31,200",
     acceptedAtLabel: "Jun 1, 2026",
+    changes: stateId === "change-waiting" ? [pendingEstimateChange()] : [],
     contractorNotes: "Price includes haul-away. Cabinet lead time is about 6 weeks.",
     openSuggestions: previewHomeownerReviewedScopeDetail.suggestions.filter(
       (suggestion) => suggestion.status === "pending"
@@ -345,6 +383,7 @@ export function getPreviewBidDetail(stateId: string): ContractorBidDetail {
 
 type SharePayload = Omit<typeof previewReviewShareLinkPayload, "estimate"> & {
   estimate: ContractorEstimate | null;
+  estimate_changes?: EstimateChange[];
 };
 
 const draftEstimate: ContractorEstimate = {
@@ -402,6 +441,12 @@ export function getPreviewSharePayload(stateId: string): SharePayload {
       };
     case "accepted":
       return { ...base, estimate: acceptedEstimate };
+    case "change-waiting":
+      return {
+        ...base,
+        estimate: acceptedEstimate,
+        estimate_changes: [pendingEstimateChange()],
+      };
     case "rejected":
       return {
         ...base,

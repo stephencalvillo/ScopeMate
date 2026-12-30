@@ -2,6 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useState, type MouseEvent } from "react";
 import { MapPin } from "lucide-react";
+import { EstimateChangeDecision } from "@/components/estimate/estimate-change-decision";
 import { AcceptedProposalSummary } from "@/components/project/accepted-proposal-summary";
 import { ProjectActionsMenu } from "@/components/project/project-actions-menu";
 import { ProjectClaimHandler } from "@/components/project/project-claim-handler";
@@ -254,11 +255,20 @@ export function ProjectDetailView({
 
   const acceptedProposalBanner =
     acceptedProposal != null ? (
-      <AcceptedProposalSummary
-        projectId={project.id}
-        summary={acceptedProposal}
-        showLink={!useOwnerWorkspace}
-      />
+      <>
+        {useOwnerWorkspace ? (
+          <EstimateChangeDecision
+            projectId={project.id}
+            contractorName={acceptedProposal.contractorName}
+            changes={acceptedProposal.changes}
+          />
+        ) : null}
+        <AcceptedProposalSummary
+          projectId={project.id}
+          summary={acceptedProposal}
+          showLink={!useOwnerWorkspace}
+        />
+      </>
     ) : null;
 
   if (!hasScope) {

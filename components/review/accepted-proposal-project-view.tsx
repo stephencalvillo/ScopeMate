@@ -121,7 +121,7 @@ function ContractorProjectEstimateSection({
   const description =
     mode === "accepted"
       ? audience === "contractor"
-        ? "The homeowner accepted your estimate. This project is now read-only."
+        ? "The homeowner accepted your estimate."
         : "You selected this contractor's estimate. Other contractors have been notified."
       : mode === "rejected"
         ? audience === "contractor"
@@ -225,6 +225,8 @@ export function ContractorProjectDetailView({
   estimateMode,
   breadcrumb,
   paymentPlan,
+  estimateFooter,
+  afterEstimate,
 }: {
   project: ProjectWithScope;
   photos: SharedPhoto[];
@@ -237,6 +239,10 @@ export function ContractorProjectDetailView({
   breadcrumb?: ReactNode;
   /** Shown in place of the read-only payment plan. */
   paymentPlan?: ReactNode;
+  /** Shown at the end of the estimate card. */
+  estimateFooter?: ReactNode;
+  /** Shown right below the estimate card. */
+  afterEstimate?: ReactNode;
 }) {
   const hasProposal =
     estimate != null && (estimate.line_items?.length ?? 0) > 0;
@@ -267,6 +273,7 @@ export function ContractorProjectDetailView({
           audience={audience}
           mode={estimateMode}
           paymentPlan={paymentPlan}
+          footer={estimateFooter}
           statusBadge={
             estimateMode === "submitted" || estimateMode === "rejected"
               ? statusBadge
@@ -274,6 +281,8 @@ export function ContractorProjectDetailView({
           }
         />
       ) : null}
+
+      {afterEstimate}
 
       {readiness ? <ProjectReadinessSummary readiness={readiness} /> : null}
 
@@ -307,6 +316,8 @@ export function AcceptedProposalProjectView({
   notes,
   audience,
   breadcrumb,
+  estimateFooter,
+  afterEstimate,
 }: {
   project: ProjectWithScope;
   photos: SharedPhoto[];
@@ -315,6 +326,8 @@ export function AcceptedProposalProjectView({
   notes?: string | null;
   audience: "homeowner" | "contractor";
   breadcrumb?: ReactNode;
+  estimateFooter?: ReactNode;
+  afterEstimate?: ReactNode;
 }) {
   return (
     <ContractorProjectDetailView
@@ -326,6 +339,8 @@ export function AcceptedProposalProjectView({
       audience={audience}
       estimateMode="accepted"
       breadcrumb={breadcrumb}
+      estimateFooter={estimateFooter}
+      afterEstimate={afterEstimate}
     />
   );
 }

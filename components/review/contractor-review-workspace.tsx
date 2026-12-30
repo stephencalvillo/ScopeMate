@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { ContractorEstimateProvider } from "@/components/estimate/contractor-estimate-context";
+import { EstimateChangeEditor } from "@/components/estimate/estimate-change-editor";
+import { EstimateChangeStatus } from "@/components/estimate/estimate-change-status";
 import { SubmittedPaymentPlanEditor } from "@/components/estimate/submitted-payment-plan-editor";
 import {
   AcceptedProposalProjectView,
@@ -14,6 +16,7 @@ import { SharedPhotoGallery } from "@/components/share/shared-photo-gallery";
 import { ScopeSummary } from "@/components/scope/scope-summary";
 import { MyProjectsBreadcrumb } from "@/components/layout/my-projects-breadcrumb";
 import { PageBreadcrumbHeader } from "@/components/layout/page-breadcrumb-header";
+import type { EstimateChange } from "@/lib/estimates/estimate-change";
 import type { SharedPhoto } from "@/lib/phase2/client";
 import type { ProjectReadinessSummary as ProjectReadinessSummaryData } from "@/lib/project/readiness-summary";
 import {
@@ -36,6 +39,8 @@ type ReviewPayload = {
   readiness: ProjectReadinessSummaryData;
   suggestions: ReviewSuggestion[];
   estimate?: ContractorEstimate | null;
+  /** Changes proposed after the estimate was accepted, newest first. */
+  estimate_changes?: EstimateChange[];
   can_edit: boolean;
 };
 
@@ -58,6 +63,9 @@ export function ContractorReviewWorkspace({
   const [suggestions, setSuggestions] = useState(payload.suggestions);
   const [notes, setNotes] = useState(review.notes ?? "");
   const [error, setError] = useState<string | null>(null);
+
+  const [editingChange, setEditingChange] = useState(false);
+  const [changeMessage, setChangeMessage] = useState<string | null>(null);
 
   const reviewSubmitted = review.status === "submitted";
   const editable =
@@ -83,6 +91,12 @@ export function ContractorReviewWorkspace({
   );
 
   if (proposalAccepted && estimate) {
+    const changes = payload.estimate_changes ?? [];
+    const pendingChange =
+      changes.find((change) => change.status === "pending") ?? null;
+    // Without a homeowner on the project nobody could approve a change.
+    const canPropose = payload.can_edit && Boolean(project.homeowner_id);
+
     return (
       <AcceptedProposalProjectView
         breadcrumb={breadcrumb}
@@ -92,6 +106,39 @@ export function ContractorReviewWorkspace({
         estimate={estimate}
         notes={notes}
         audience="contractor"
+        estimateFooter={
+          canPropose && !editingChange ? (
+            <EstimateChangeStatus
+              token={token}
+              changes={changes}
+              message={changeMessage}
+              onEdit={() => {
+                setChangeMessage(null);
+                setEditingChange(true);
+              }}
+              onWithdrawn={() => {
+                setChangeMessage("Change withdrawn.");
+                onRefresh();
+              }}
+            />
+          ) : null
+        }
+        afterEstimate={
+          canPropose && editingChange ? (
+            <EstimateChangeEditor
+              token={token}
+              scopeItems={project.scope_items}
+              estimate={estimate}
+              pending={pendingChange}
+              onCancel={() => setEditingChange(false)}
+              onSaved={() => {
+                setEditingChange(false);
+                setChangeMessage("Change sent to the homeowner.");
+                onRefresh();
+              }}
+            />
+          ) : null
+        }
       />
     );
   }

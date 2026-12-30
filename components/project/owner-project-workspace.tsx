@@ -26,6 +26,7 @@ import {
   scanSummaryEditClient,
 } from "@/lib/scope/scope-item-client";
 import type { OwnerActivityData } from "@/lib/project/owner-activity-types";
+import { pricesLastAgreedAt } from "@/lib/estimates/estimate-change";
 import type { ProjectAcceptedProposalSummary } from "@/lib/estimates/proposal-decision-types";
 import type { ProjectPreviewContext } from "@/lib/admin/preview-context";
 import type { AiScopeItem, FollowUpQuestion, ProjectWithScope } from "@/types";
@@ -203,6 +204,7 @@ export function OwnerProjectWorkspace({
                     items: visibleItems,
                     lineItems: acceptedProposal.estimate.line_items ?? [],
                     acceptedAt: acceptedProposal.estimate.accepted_at,
+                    pricedAt: pricesLastAgreedAt(acceptedProposal.changes),
                     openSuggestionIds: openSuggestions.map((entry) => entry.id),
                   }),
                   openSuggestions,
@@ -263,6 +265,7 @@ export function OwnerProjectWorkspace({
             <SentScopesSection
               acceptedInvitationId={acceptedProposal?.invitationId}
               acceptedAt={acceptedProposal?.estimate.accepted_at}
+              estimateChanges={acceptedProposal?.changes}
               projectId={project.id}
               refreshKey={activityRefreshKey + suggestionRefreshKey}
               previewApiBase={previewContext?.apiBasePath}

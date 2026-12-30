@@ -1,6 +1,7 @@
 import { getEmailFrom, sendResendEmail } from "@/lib/email/client";
 import {
   buildProjectReviewDetailUrl,
+  buildProjectUrl,
   buildProjectTabUrl,
   buildReviewUrl,
 } from "@/lib/contractor/urls";
@@ -427,6 +428,85 @@ export async function sendScopeUpdatedEmail({
           : "Take a look at the latest version before you finish your review."
       }</p>
       <p><a href="${buildReviewUrl(reviewToken, request)}">See the latest scope</a></p>
+    `,
+  });
+}
+
+export async function sendEstimateChangeProposedEmail({
+  to,
+  homeownerName,
+  contractorName,
+  projectId,
+  projectTitle,
+  changeLabel,
+  reason,
+  previousTotal,
+  newTotal,
+  request,
+}: {
+  to: string;
+  homeownerName: string | null;
+  contractorName: string;
+  projectId: string;
+  projectTitle: string;
+  changeLabel: string;
+  reason: string;
+  previousTotal: string;
+  newTotal: string;
+  request?: Request;
+}) {
+  const totals =
+    previousTotal === newTotal
+      ? `The total stays at ${newTotal}.`
+      : `The total would go from ${previousTotal} to <strong>${newTotal}</strong>.`;
+
+  await sendResendEmail({
+    from: getEmailFrom(),
+    to,
+    subject: `${contractorName} proposed ${changeLabel} for ${projectTitle}`,
+    html: `
+      <p>Hi${homeownerName?.trim() ? ` ${escapeHtml(homeownerName.trim())}` : ""},</p>
+      <p><strong>${escapeHtml(contractorName)}</strong> proposed ${escapeHtml(changeLabel)} for <strong>${escapeHtml(projectTitle)}</strong>.</p>
+      <p>Reason: ${escapeHtml(reason)}</p>
+      <p>${totals} The estimate you accepted stays as it is unless you approve.</p>
+      <p><a href="${buildProjectUrl(projectId, request)}">Review the change</a></p>
+    `,
+  });
+}
+
+export async function sendEstimateChangeDecidedEmail({
+  to,
+  contractorName,
+  homeownerName,
+  projectTitle,
+  approved,
+  note,
+  previousTotal,
+  newTotal,
+  reviewToken,
+  request,
+}: {
+  to: string;
+  contractorName: string;
+  homeownerName: string;
+  projectTitle: string;
+  approved: boolean;
+  note: string | null;
+  previousTotal: string;
+  newTotal: string;
+  reviewToken: string;
+  request?: Request;
+}) {
+  await sendResendEmail({
+    from: getEmailFrom(),
+    to,
+    subject: `Your change was ${approved ? "approved" : "declined"} for ${projectTitle}`,
+    html: `
+      <p>Hi ${escapeHtml(contractorName)},</p>
+      <p><strong>${escapeHtml(homeownerName)}</strong> ${approved ? "approved" : "declined"} your change for <strong>${escapeHtml(projectTitle)}</strong>.</p>
+      ${note ? `<p>Their note: ${escapeHtml(note)}</p>` : ""}
+      <p>${approved ? `The estimate total is now <strong>${newTotal}</strong>.` : `The accepted estimate of <strong>${previousTotal}</strong> still stands.`}</p>
+      <p><a href="${buildReviewUrl(reviewToken, request)}">Open the project</a></p>
     `,
   });
 }

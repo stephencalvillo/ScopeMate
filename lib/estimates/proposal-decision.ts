@@ -7,6 +7,7 @@ import { formatReviewDate } from "@/lib/contractor/review-display";
 import { getInvitationByToken } from "@/lib/contractor/invitations";
 import { listHomeownerSuggestionsForInvitation } from "@/lib/contractor/suggestions";
 import type { ProjectAcceptedProposalSummary } from "@/lib/estimates/proposal-decision-types";
+import { listEstimateChanges } from "@/lib/estimates/estimate-changes";
 import { createServiceClient } from "@/lib/db/supabase";
 import {
   getEstimateForReview,
@@ -71,6 +72,7 @@ export async function getProjectAcceptedProposalSummary(
     { data: invitation, error },
     { data: review, error: reviewError },
     suggestions,
+    changes,
   ] = await Promise.all([
     supabase
       .from("contractor_invitations")
@@ -83,6 +85,7 @@ export async function getProjectAcceptedProposalSummary(
       .eq("invitation_id", estimate.invitation_id)
       .maybeSingle(),
     listHomeownerSuggestionsForInvitation(projectId, estimate.invitation_id),
+    listEstimateChanges(estimate.id),
   ]);
 
   if (error) throw error;
@@ -101,6 +104,7 @@ export async function getProjectAcceptedProposalSummary(
     rangeLabel: formatProposalRange(minTotal, maxTotal),
     acceptedAtLabel: formatReviewDate(estimate.accepted_at),
     contractorNotes: (review?.notes as string | null)?.trim() || null,
+    changes,
     openSuggestions: suggestions.filter((suggestion) =>
       ["pending", "follow_up_requested"].includes(suggestion.status)
     ),

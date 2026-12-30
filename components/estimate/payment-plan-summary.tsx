@@ -2,15 +2,21 @@ import {
   formatPaymentAmount,
   paymentPlanAmounts,
   paymentStepPercent,
+  type PaymentPlan,
 } from "@/lib/estimates/payment-plan";
 import { proposalRangeFromLineItems } from "@/lib/estimates/money";
-import type { ContractorEstimate } from "@/types";
+import type { EstimateLineItem } from "@/types";
 
 /** The payments an estimate asks for. Shows nothing when it has no plan. */
 export function PaymentPlanSummary({
   estimate,
+  title = "Payment plan",
 }: {
-  estimate: ContractorEstimate;
+  estimate: {
+    payment_plan?: PaymentPlan | null;
+    line_items?: Pick<EstimateLineItem, "labor_cost" | "material_cost">[];
+  };
+  title?: string;
 }) {
   const plan = estimate.payment_plan ?? [];
   const total = proposalRangeFromLineItems(estimate.line_items ?? []);
@@ -20,7 +26,7 @@ export function PaymentPlanSummary({
 
   return (
     <div className="@container space-y-2">
-      <h3 className="text-sm font-semibold text-neutral-900">Payment plan</h3>
+      <h3 className="text-sm font-semibold text-neutral-900">{title}</h3>
       <ol className="divide-y divide-[var(--blueprint-line)] border-y border-[var(--blueprint-line)] text-sm text-neutral-900">
         {plan.map((step, index) => {
           const percent = paymentStepPercent(plan, index);

@@ -110,6 +110,12 @@ export const SCREEN_STATES: Record<string, ScreenState[]> = {
       kind: "main",
       note: "The homeowner accepted a contractor's estimate.",
     },
+    {
+      id: "change-waiting",
+      label: "Change to approve",
+      kind: "main",
+      note: "The contractor proposed a new price or payment plan.",
+    },
   ],
   "homeowner-project-review": [
     {
@@ -359,6 +365,12 @@ export const SCREEN_STATES: Record<string, ScreenState[]> = {
       label: "Estimate accepted",
       kind: "main",
       note: "The homeowner accepted this estimate.",
+    },
+    {
+      id: "change-waiting",
+      label: "Change waiting",
+      kind: "main",
+      note: "A new price or payment plan is waiting for the homeowner.",
     },
     {
       id: "rejected",

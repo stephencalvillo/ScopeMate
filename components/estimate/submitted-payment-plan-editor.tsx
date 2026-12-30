@@ -9,10 +9,10 @@ import { Button } from "@/components/ui/button";
 import { useSignedInFetch } from "@/lib/auth/use-signed-in-fetch";
 import { proposalRangeFromLineItems } from "@/lib/estimates/money";
 import {
-  STARTER_PAYMENT_PLAN,
   paymentPlanProblem,
   type PaymentPlan,
 } from "@/lib/estimates/payment-plan";
+import { fetchStartingPaymentPlan } from "@/lib/estimates/starting-payment-plan-client";
 import { reviewAuthenticatedFetch } from "@/lib/review/authenticated-review-fetch-client";
 import type { ContractorEstimate } from "@/types";
 
@@ -47,14 +47,7 @@ export function SubmittedPaymentPlanEditor({
     }
 
     setStarting(true);
-    let usual: PaymentPlan | null = null;
-    try {
-      const response = await signedInFetch("/api/contractor/payment-plan");
-      if (response.ok) usual = (await response.json()).plan ?? null;
-    } catch {
-      // No usual plan to start from, so use the starter one.
-    }
-    setDraft(usual?.length ? usual : STARTER_PAYMENT_PLAN);
+    setDraft(await fetchStartingPaymentPlan(signedInFetch));
     setStarting(false);
   }
 
