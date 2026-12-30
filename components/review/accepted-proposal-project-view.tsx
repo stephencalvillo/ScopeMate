@@ -82,12 +82,15 @@ function ContractorProjectEstimateSection({
   const detailParts =
     mode === "accepted"
       ? [
-          submittedBy ? `Submitted by ${submittedBy}` : null,
           acceptedAtLabel ? `Accepted ${acceptedAtLabel}` : null,
         ].filter(Boolean)
       : mode === "submitted"
         ? [submittedAtLabel ? `Submitted ${submittedAtLabel}` : null].filter(Boolean)
         : [];
+
+  const submittedByLabel =
+    mode === "accepted" && submittedBy ? `Submitted by ${submittedBy}` : null;
+  const hasDetails = Boolean(submittedByLabel) || detailParts.length > 0;
 
   const surfaceClassName =
     mode === "accepted"
@@ -135,11 +138,25 @@ function ContractorProjectEstimateSection({
         </p>
         <ProposalDisclaimerInfo />
       </div>
-      {detailParts.length > 0 ? (
-        <p className="text-sm text-neutral-900">{detailParts.join(" · ")}</p>
-      ) : null}
-      {description ? (
-        <p className="text-sm text-neutral-900">{description}</p>
+      {/* Two lines on phones and tablets, one running line on desktop. */}
+      {hasDetails || description ? (
+        <div className="space-y-3 text-sm text-neutral-900 lg:space-y-0">
+          {hasDetails ? (
+            <p className="lg:inline">
+              {submittedByLabel ? (
+                <span className="font-semibold">{submittedByLabel}</span>
+              ) : null}
+              {submittedByLabel && detailParts.length > 0 ? " · " : null}
+              {detailParts.join(" · ")}
+            </p>
+          ) : null}
+          {hasDetails && description ? (
+            <span className="hidden lg:inline" aria-hidden>
+              {" · "}
+            </span>
+          ) : null}
+          {description ? <p className="lg:inline">{description}</p> : null}
+        </div>
       ) : null}
       {footer}
     </>
