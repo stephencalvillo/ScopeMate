@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ProjectCard } from "@/components/project/project-card";
+import { ContractorEmptyState } from "@/components/contractor/contractor-empty-state";
 import { ContractorReviewsList } from "@/components/contractor/contractor-reviews-list";
 import { ContractorBidHistorySection } from "@/components/contractor/contractor-bid-history-section";
 import {
@@ -24,21 +25,15 @@ function ActiveProjectsGrid({
 
   if (!hasProjects) {
     return (
-      <div className="space-y-4">
-        <p className="text-sm text-neutral-900">
-          Client projects you&apos;ve scoped and jobs accepted by homeowners.
-        </p>
-        <div className="space-y-2">
-          <p className="text-sm font-medium text-neutral-900">No active projects</p>
-          <p className="text-sm text-neutral-900">
-            Start a client project or wait for a homeowner to accept your
-            estimate.
-          </p>
+      <ContractorEmptyState
+        title="No active projects"
+        description="Start a client project or wait for a homeowner to accept your estimate."
+        action={
           <Button asChild>
             <Link href="/contractor/projects/new">Start a client project</Link>
           </Button>
-        </div>
-      </div>
+        }
+      />
     );
   }
 

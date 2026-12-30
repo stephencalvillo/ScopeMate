@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { ContractorEmptyState } from "@/components/contractor/contractor-empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -81,13 +82,10 @@ export function ContractorBidHistorySection({
 
   if (reviews.length === 0) {
     return (
-      <div className="space-y-2">
-        <p className="text-sm font-medium text-neutral-900">No past estimates yet</p>
-        <p className="text-sm text-neutral-900">
-          Past estimates and closed reviews will show up here once you have
-          finished jobs on ScopeBuddy.
-        </p>
-      </div>
+      <ContractorEmptyState
+        title="No past estimates yet"
+        description="Past estimates and closed reviews will show up here once you have finished jobs on ScopeBuddy."
+      />
     );
   }
 

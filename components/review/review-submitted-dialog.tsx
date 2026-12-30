@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
 import { ScopeBuddyLogo } from "@/components/layout/scopemate-logo";
+import { AccountSignInPrompt } from "@/components/review/account-sign-in-prompt";
 import { ContractorAccountCreateForm } from "@/components/review/contractor-account-create-form";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -36,12 +38,16 @@ export function ReviewSubmittedDialog({
   invitation: ContractorInvitation;
 }) {
   const { isSignedIn } = useAuth();
+  const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
   const prefill = reviewSignupPrefill(invitation);
   const needsEmail = invitation.contractor_email === SHARE_LINK_PLACEHOLDER_EMAIL;
   const signInHref = `/sign-in?redirect_url=${encodeURIComponent("/contractor/complete-setup")}`;
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setCodeSentTo(null);
+      return;
+    }
 
     persistContractorSignupPrefill({
       email: prefill.email,
@@ -83,37 +89,37 @@ export function ReviewSubmittedDialog({
           </>
         ) : (
           <>
-            <DialogHeader className="text-center">
+            <DialogHeader className="mb-6 text-center">
               <DialogTitle className="font-display text-xl font-normal tracking-tight text-balance">
-                Save this review to your account
+                {codeSentTo ? "Check your email" : "Review submitted"}
               </DialogTitle>
+              <DialogDescription className="text-balance break-words text-neutral-900">
+                {codeSentTo
+                  ? `Enter the code we sent to ${codeSentTo}.`
+                  : "Create an account to keep track of it and your other estimates."}
+              </DialogDescription>
             </DialogHeader>
-            <p className="text-sm text-neutral-900">
-              Already use ScopeBuddy as a homeowner? Sign in with the same email to
-              add a contractor profile. New here? Create an account below.
-            </p>
-
-            <Button type="button" variant="outline" className="w-full" asChild>
-              <Link href={signInHref}>Sign in with existing account</Link>
-            </Button>
 
             <ContractorAccountCreateForm
               prefill={prefill}
               emailEditable={needsEmail}
               onComplete={() => onOpenChange(false)}
+              onCodeSent={setCodeSentTo}
             />
 
-            <Button
-              type="button"
-              variant="ghost"
-              className="w-full"
-              onClick={() => onOpenChange(false)}
-            >
-              Continue without account
-            </Button>
-            <Button type="button" variant="outline" className="w-full" asChild>
-              <Link href="/contractors">Learn more about ScopeBuddy</Link>
-            </Button>
+            {codeSentTo ? null : (
+              <div className="mt-6 space-y-2 text-center">
+                <AccountSignInPrompt href={signInHref} />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="w-full"
+                  onClick={() => onOpenChange(false)}
+                >
+                  Continue without account
+                </Button>
+              </div>
+            )}
           </>
         )}
       </DialogContent>

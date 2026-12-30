@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { ContractorEmptyState } from "@/components/contractor/contractor-empty-state";
 import { Badge } from "@/components/ui/badge";
 import { formatReviewDate } from "@/lib/contractor/review-display";
 import { formatProjectLocation } from "@/lib/location/parse";
@@ -65,12 +66,10 @@ export function ContractorReviewsList({
   if (reviews.length === 0) {
     if (emptyState === "in-review") {
       return (
-        <div className="space-y-2">
-          <p className="text-sm font-medium text-neutral-900">Nothing in review</p>
-          <p className="text-sm text-neutral-900">
-            Projects you are reviewing or waiting on will show up here.
-          </p>
-        </div>
+        <ContractorEmptyState
+          title="Nothing in review"
+          description="Projects you are reviewing or waiting on will show up here."
+        />
       );
     }
 

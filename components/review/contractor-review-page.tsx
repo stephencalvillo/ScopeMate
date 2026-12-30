@@ -28,39 +28,23 @@ import {
   readShareLinkReturn,
 } from "@/lib/contractor/share-link-onboarding";
 import { useSignedInFetch } from "@/lib/auth/use-signed-in-fetch";
-import type { SharedPhoto } from "@/lib/phase2/client";
-import type { ProjectReadinessSummary as ProjectReadinessSummaryData } from "@/lib/project/readiness-summary";
-import type {
-  ContractorInvitation,
-  ContractorEstimate,
-  ContractorReview,
-  ProjectWithScope,
-  ScopeSuggestion,
-  SuggestionFollowUp,
-} from "@/types";
+import type { ReviewPayload } from "@/lib/contractor/review-payload";
 
-type ReviewSuggestion = ScopeSuggestion & { follow_ups?: SuggestionFollowUp[] };
-
-type ReviewPayload = {
-  invitation: ContractorInvitation;
-  review: ContractorReview;
-  project: ProjectWithScope;
-  photos: SharedPhoto[];
-  readiness: ProjectReadinessSummaryData;
-  suggestions: ReviewSuggestion[];
-  estimate?: ContractorEstimate | null;
-  can_edit: boolean;
-  is_share_link: boolean;
-  is_contractor_client_project: boolean;
-  homeowner_name: string;
-};
-
-export function ContractorReviewPage({ token }: { token: string }) {
+export function ContractorReviewPage({
+  token,
+  initialPayload = null,
+}: {
+  token: string;
+  /** Set when the page already loaded the review for its contractor. */
+  initialPayload?: ReviewPayload | null;
+}) {
   const searchParams = useSearchParams();
   const { isLoaded, isSignedIn, getToken } = useAuth();
   const signedInFetch = useSignedInFetch();
-  const [payload, setPayload] = useState<ReviewPayload | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [payload, setPayload] = useState<ReviewPayload | null>(
+    initialPayload
+  );
+  const [loading, setLoading] = useState(!initialPayload);
   const [unavailable, setUnavailable] = useState(false);
   const [showSubmittedDialog, setShowSubmittedDialog] = useState(false);
   const [showShareLinkDialog, setShowShareLinkDialog] = useState(false);
@@ -126,9 +110,18 @@ export function ContractorReviewPage({ token }: { token: string }) {
   );
 
   useEffect(() => {
-    if (!isLoaded) return;
+    if (!initialPayload) return;
+    // Also runs when a kept page is refreshed after a save.
+    setPayload(initialPayload);
+    clearShareLinkPendingUnlock();
+    clearShareLinkReturn();
+  }, [initialPayload]);
+
+  const hasInitialPayload = initialPayload !== null;
+  useEffect(() => {
+    if (!isLoaded || (hasInitialPayload && isSignedIn)) return;
     void loadReview({ authenticated: isSignedIn });
-  }, [isLoaded, isSignedIn, loadReview]);
+  }, [hasInitialPayload, isLoaded, isSignedIn, loadReview]);
 
   const isHomeownerShareRecipient =
     payload?.is_share_link && payload?.is_contractor_client_project;

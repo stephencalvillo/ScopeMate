@@ -82,10 +82,13 @@ export function ContractorAccountCreateForm({
   prefill,
   emailEditable = true,
   onComplete,
+  onCodeSent,
 }: {
   prefill?: SignupPrefill;
   emailEditable?: boolean;
   onComplete?: () => void;
+  /** Set when the window around the form says where the code was sent. */
+  onCodeSent?: (email: string) => void;
 }) {
   const { getToken } = useAuth();
   const { signUp, fetchStatus } = useSignUp();
@@ -143,6 +146,7 @@ export function ContractorAccountCreateForm({
       throw sendError;
     }
     setPendingVerification(true);
+    onCodeSent?.(email.trim());
   }
 
   async function handleCreateAccount(event: React.FormEvent) {
@@ -237,9 +241,11 @@ export function ContractorAccountCreateForm({
   } else if (pendingVerification) {
     content = (
       <form onSubmit={handleVerifyCode} className="space-y-4">
-        <p className="text-sm text-neutral-900">
-          Enter the verification code sent to {email.trim()}.
-        </p>
+        {onCodeSent ? null : (
+          <p className="text-sm text-neutral-900">
+            Enter the verification code sent to {email.trim()}.
+          </p>
+        )}
         <div className="space-y-2">
           <Label htmlFor="verification_code">Verification code</Label>
           <Input
@@ -297,6 +303,22 @@ export function ContractorAccountCreateForm({
           />
         </div>
 
+        {error ? <p className="text-sm text-red-600">{error}</p> : null}
+
+        <ClerkCaptcha />
+
+        <Button
+          type="submit"
+          className="w-full"
+          disabled={
+            loading || fetchStatus === "fetching" || !email.trim() || password.length < 8
+          }
+        >
+          {loading || fetchStatus === "fetching"
+            ? "Creating account..."
+            : "Create account"}
+        </Button>
+
         {isGoogleAuthEnabled() ? (
           <>
             <div className="relative py-1">
@@ -320,22 +342,6 @@ export function ContractorAccountCreateForm({
             </Button>
           </>
         ) : null}
-
-        {error ? <p className="text-sm text-red-600">{error}</p> : null}
-
-        <ClerkCaptcha />
-
-        <Button
-          type="submit"
-          className="w-full"
-          disabled={
-            loading || fetchStatus === "fetching" || !email.trim() || password.length < 8
-          }
-        >
-          {loading || fetchStatus === "fetching"
-            ? "Creating account..."
-            : "Create account"}
-        </Button>
       </form>
     );
   }

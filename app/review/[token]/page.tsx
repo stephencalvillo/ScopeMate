@@ -10,6 +10,7 @@ import { HomeownerReviewRedirect } from "@/components/review/homeowner-review-re
 import { resolveClerkUserIdFromHeaders } from "@/lib/auth/clerk";
 import { getInvitationByToken } from "@/lib/contractor/invitations";
 import { getHomeownerReviewRedirect } from "@/lib/contractor/review-homeowner-redirect";
+import { loadReviewPayload } from "@/lib/contractor/review-payload";
 import { getShareLinkPreview } from "@/lib/share/link-preview";
 
 async function reviewPageRequest() {
@@ -28,19 +29,25 @@ async function reviewPageRequest() {
   });
 }
 
-async function shouldUseContractorShellForReview(token: string) {
+/**
+ * The review, when the signed-in visitor is the contractor on it. Loading it
+ * here means the page opens ready instead of showing a loading state first.
+ */
+async function loadReviewForContractor(token: string) {
   const { userId: authUserId } = await auth();
   const userId = authUserId ?? (await resolveClerkUserIdFromHeaders());
   if (!userId) {
-    return false;
+    return null;
   }
 
   try {
     const request = await reviewPageRequest();
     const invitation = await getInvitationByToken(token, request);
-    return invitation.contractor_user_id === userId;
+    if (invitation.contractor_user_id !== userId) return null;
+    const payload = await loadReviewPayload(token, request);
+    return { payload: payload.can_edit ? payload : null };
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -77,24 +84,25 @@ export default async function ReviewPage({
   const { token } = await params;
   const { as } = await searchParams;
 
+  const contractorReview = await loadReviewForContractor(token);
+  if (contractorReview) {
+    return (
+      <ContractorShell>
+        <Suspense fallback={null}>
+          <ContractorReviewPage
+            token={token}
+            initialPayload={contractorReview.payload}
+          />
+        </Suspense>
+      </ContractorShell>
+    );
+  }
+
   if (as !== "contractor") {
     const homeownerRedirect = await getHomeownerReviewRedirect(token);
     if (homeownerRedirect) {
       redirect(homeownerRedirect);
     }
-  }
-
-  const content = (
-    <>
-      <Suspense fallback={null}>
-        <HomeownerReviewRedirect token={token} />
-        <ContractorReviewPage token={token} />
-      </Suspense>
-    </>
-  );
-
-  if (await shouldUseContractorShellForReview(token)) {
-    return <ContractorShell>{content}</ContractorShell>;
   }
 
   return (
@@ -103,7 +111,10 @@ export default async function ReviewPage({
       logoHref="/contractors"
       learnMoreHref="/contractors"
     >
-      {content}
+      <Suspense fallback={null}>
+        <HomeownerReviewRedirect token={token} />
+        <ContractorReviewPage token={token} />
+      </Suspense>
     </PublicShell>
   );
 }

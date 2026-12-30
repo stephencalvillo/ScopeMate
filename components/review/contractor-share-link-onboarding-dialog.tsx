@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ServiceAreaCombobox } from "@/components/contractor/service-area-combobox";
 import { ScopeBuddyLogo } from "@/components/layout/scopemate-logo";
+import { AccountSignInPrompt } from "@/components/review/account-sign-in-prompt";
 import { ContractorAccountCreateForm } from "@/components/review/contractor-account-create-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -80,10 +80,14 @@ export function ContractorShareLinkOnboardingDialog({
     storedPrefill?.companyName || invitation.contractor_company || ""
   );
   const [serviceArea, setServiceArea] = useState(storedPrefill?.serviceArea ?? "");
+  const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
   const [introError, setIntroError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setCodeSentTo(null);
+      return;
+    }
     persistShareLinkReturn(token);
 
     const prefill = readContractorSignupPrefill();
@@ -171,7 +175,7 @@ export function ContractorShareLinkOnboardingDialog({
 
         {step === "intro" ? (
           <div className="space-y-3">
-            <DialogHeader className="mb-0 text-center">
+            <DialogHeader className="mb-5 text-center">
               <DialogTitle className="font-display text-lg font-normal tracking-tight text-balance break-words sm:text-xl">
                 {displayHomeownerName} shared a project with you
               </DialogTitle>
@@ -234,12 +238,14 @@ export function ContractorShareLinkOnboardingDialog({
           </div>
         ) : (
           <div className="space-y-3">
-            <DialogHeader className="mb-0 text-center">
+            <DialogHeader className="mb-5 text-center">
               <DialogTitle className="font-display text-lg font-normal tracking-tight text-balance break-words sm:text-xl">
-                {signupTitle}
+                {codeSentTo ? "Check your email" : signupTitle}
               </DialogTitle>
               <DialogDescription className="text-neutral-900">
-                {signupDescription}
+                {codeSentTo
+                  ? `Enter the code we sent to ${codeSentTo}.`
+                  : signupDescription}
               </DialogDescription>
             </DialogHeader>
 
@@ -252,13 +258,16 @@ export function ContractorShareLinkOnboardingDialog({
               }}
               emailEditable
               onComplete={handleAccountComplete}
+              onCodeSent={setCodeSentTo}
             />
 
-            <Button type="button" variant="outline" className="w-full" asChild>
-              <Link href={signInHref}>Sign in with existing account</Link>
-            </Button>
+            {codeSentTo ? null : (
+              <div className="pt-2">
+                <AccountSignInPrompt href={signInHref} />
+              </div>
+            )}
 
-            {!signupOnly ? (
+            {codeSentTo ? null : !signupOnly ? (
               <Button
                 type="button"
                 variant="ghost"
