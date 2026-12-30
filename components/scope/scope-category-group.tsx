@@ -115,8 +115,8 @@ export function ScopeCategoryGroup({
 
   return (
     // Phones: a divider line above each group instead of a box, so items get
-    // the full width. The box returns from tablet size up.
-    <SectionSurface className="space-y-3 border-black max-md:border-x-0 max-md:border-b-0 max-md:bg-transparent max-md:px-0 max-md:pb-1 max-md:pt-4">
+    // the full width. The line cancels the page padding to reach the edges. The box returns from tablet size up.
+    <SectionSurface className="space-y-3 border-black max-md:border-x-0 max-md:border-b-0 max-md:bg-transparent max-md:-mx-[var(--page-padding-x)] max-md:px-[var(--page-padding-x)] max-md:pb-1 max-md:pt-4">
       {usesStackedAside ? (
         <>
           <div className="flex w-full items-center gap-3">
