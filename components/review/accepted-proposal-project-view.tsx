@@ -64,6 +64,7 @@ function ContractorProjectEstimateSection({
   embedded = false,
   submittedBy,
   footer,
+  paymentPlan,
 }: {
   estimate: ContractorEstimate;
   audience: "homeowner" | "contractor";
@@ -72,6 +73,8 @@ function ContractorProjectEstimateSection({
   embedded?: boolean;
   submittedBy?: string | null;
   footer?: ReactNode;
+  /** Shown in place of the read-only plan. */
+  paymentPlan?: ReactNode;
 }) {
   const lineItems = estimate.line_items ?? [];
   const { minTotal, maxTotal } = proposalRangeFromLineItems(lineItems);
@@ -169,7 +172,7 @@ function ContractorProjectEstimateSection({
           {description ? <p className="lg:inline">{description}</p> : null}
         </div>
       ) : null}
-      <PaymentPlanSummary estimate={estimate} />
+      {paymentPlan ?? <PaymentPlanSummary estimate={estimate} />}
       {footer}
     </>
   );
@@ -221,6 +224,7 @@ export function ContractorProjectDetailView({
   statusBadge,
   estimateMode,
   breadcrumb,
+  paymentPlan,
 }: {
   project: ProjectWithScope;
   photos: SharedPhoto[];
@@ -231,6 +235,8 @@ export function ContractorProjectDetailView({
   statusBadge?: StatusBadge | null;
   estimateMode: EstimateMode;
   breadcrumb?: ReactNode;
+  /** Shown in place of the read-only payment plan. */
+  paymentPlan?: ReactNode;
 }) {
   const hasProposal =
     estimate != null && (estimate.line_items?.length ?? 0) > 0;
@@ -260,6 +266,7 @@ export function ContractorProjectDetailView({
           estimate={estimate}
           audience={audience}
           mode={estimateMode}
+          paymentPlan={paymentPlan}
           statusBadge={
             estimateMode === "submitted" || estimateMode === "rejected"
               ? statusBadge

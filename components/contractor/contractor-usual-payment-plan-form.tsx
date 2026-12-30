@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useSignedInFetch } from "@/lib/auth/use-signed-in-fetch";
 import {
   STARTER_PAYMENT_PLAN,
-  paymentPlanProblem,
+  usualPaymentPlanProblem,
   type PaymentPlan,
 } from "@/lib/estimates/payment-plan";
 
@@ -68,7 +68,9 @@ export function ContractorUsualPaymentPlanForm({
           Usual payment plan
         </h2>
         <p className="text-sm text-neutral-900">
-          New estimates start with this plan. You can change it on each one.
+          New estimates start with this plan. You can change it on each one. Only
+          the first payment can be a dollar amount, so the plan fits any size of
+          job.
         </p>
       </div>
       {plan.length === 0 ? (
@@ -81,7 +83,12 @@ export function ContractorUsualPaymentPlanForm({
           Set up a payment plan
         </Button>
       ) : (
-        <PaymentPlanEditor plan={plan} onChange={change} disabled={saving} />
+        <PaymentPlanEditor
+          plan={plan}
+          onChange={change}
+          usual
+          disabled={saving}
+        />
       )}
       {error ? <p className="text-sm text-red-600">{error}</p> : null}
       {saved ? (
@@ -94,7 +101,7 @@ export function ContractorUsualPaymentPlanForm({
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <Button
             type="submit"
-            disabled={saving || !changed || paymentPlanProblem(plan) !== null}
+            disabled={saving || !changed || usualPaymentPlanProblem(plan) !== null}
           >
             {saving ? "Saving..." : "Save payment plan"}
           </Button>

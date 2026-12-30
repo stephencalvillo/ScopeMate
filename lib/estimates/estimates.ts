@@ -312,3 +312,45 @@ export async function submitEstimateForReview(review: ContractorReview) {
     estimate.line_items ?? []
   );
 }
+
+/**
+ * The payment plan can still change after submitting, until the homeowner
+ * accepts or rejects. Prices stay locked.
+ */
+export async function updateSubmittedPaymentPlan(
+  review: ContractorReview,
+  plan: PaymentPlan
+) {
+  const estimate = await getEstimateForReview(review.id);
+
+  if (!estimate || !estimateAwaitingDecision(estimate)) {
+    throw new ForbiddenError(
+      "The payment plan can only change while the homeowner is deciding."
+    );
+  }
+
+  const problem = paymentPlanProblem(
+    plan,
+    proposalRangeFromLineItems(estimate.line_items ?? [])
+  );
+  if (problem) throw new ForbiddenError(problem);
+
+  const supabase = createServiceClient();
+  const { data, error } = await supabase
+    .from("contractor_estimates")
+    .update({ payment_plan: plan, updated_at: new Date().toISOString() })
+    .eq("id", estimate.id)
+    .eq("status", "submitted" satisfies EstimateStatus)
+    .select("*")
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) {
+    throw new ForbiddenError("The homeowner has already decided on this estimate.");
+  }
+
+  return normalizeEstimate(
+    data as ContractorEstimate,
+    estimate.line_items ?? []
+  );
+}

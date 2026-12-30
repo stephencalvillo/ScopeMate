@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
 import { jsonError } from "@/lib/api/response";
-import { ensureUserRecord } from "@/lib/auth/clerk";
+import { ForbiddenError, ensureUserRecord } from "@/lib/auth/clerk";
 import {
   getContractorProfile,
   saveUsualPaymentPlan,
 } from "@/lib/contractor/profile";
-import { parsePaymentPlan, paymentPlanSchema } from "@/lib/estimates/payment-plan";
+import {
+  parsePaymentPlan,
+  paymentPlanSchema,
+  usualPaymentPlanProblem,
+} from "@/lib/estimates/payment-plan";
 
 export async function GET(request: Request) {
   try {
@@ -26,6 +30,8 @@ export async function PUT(request: Request) {
     const user = await ensureUserRecord(request);
     const body = await request.json();
     const plan = paymentPlanSchema.parse(body.plan);
+    const problem = usualPaymentPlanProblem(plan);
+    if (problem) throw new ForbiddenError(problem);
     await saveUsualPaymentPlan(user.id, plan);
 
     return NextResponse.json({ plan });

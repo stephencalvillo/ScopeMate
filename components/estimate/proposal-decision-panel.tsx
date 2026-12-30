@@ -67,9 +67,11 @@ function useProposalAcceptDock() {
 function useProposalDecision({
   projectId,
   invitationId,
+  estimateUpdatedAt,
 }: {
   projectId: string;
   invitationId: string;
+  estimateUpdatedAt: string;
 }) {
   const router = useRouter();
   const { getToken } = useAuth();
@@ -92,13 +94,20 @@ function useProposalDecision({
         const response = await authenticatedFetch(
           getToken,
           `/api/projects/${projectId}/reviews/${invitationId}/estimate/${action}`,
-          { method: "POST" }
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            // Accepting only counts for the version on screen.
+            body: JSON.stringify({ updated_at: estimateUpdatedAt }),
+          }
         );
         const data = (await response.json().catch(() => ({}))) as {
           error?: string;
         };
 
         if (!response.ok) {
+          // The estimate may have changed, so show the latest one.
+          router.refresh();
           throw new Error(data.error ?? fallback);
         }
 
@@ -113,7 +122,7 @@ function useProposalDecision({
         setPendingAction(null);
       }
     },
-    [getToken, invitationId, projectId, router]
+    [estimateUpdatedAt, getToken, invitationId, projectId, router]
   );
 
   const handleAccept = useCallback(() => {
@@ -406,6 +415,7 @@ export function ProposalAcceptDockProvider({
   } = useProposalDecision({
     projectId,
     invitationId,
+    estimateUpdatedAt: estimate.updated_at,
   });
 
   const lineItems = estimate.line_items ?? [];

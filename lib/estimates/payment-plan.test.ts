@@ -6,6 +6,8 @@ import {
   paymentPlanAmounts,
   paymentPlanProblem,
   paymentStepPercent,
+  toUsualPaymentPlan,
+  usualPaymentPlanProblem,
   type PaymentPlan,
 } from "./payment-plan";
 
@@ -69,4 +71,17 @@ test("reads stored plans", () => {
   assert.equal(parsePaymentPlan(undefined), null);
   assert.equal(parsePaymentPlan([{ label: "x", unit: "percent", value: 10 }]), null);
   assert.equal(parsePaymentPlan(fixedDeposit)?.length, 3);
+});
+
+test("a usual plan keeps only the deposit in dollars", () => {
+  const plan: PaymentPlan = [
+    { label: "Deposit", unit: "amount", value: 1000 },
+    { label: "Halfway", unit: "amount", value: 5000 },
+    { label: "Final", unit: "balance", value: 0 },
+  ];
+  assert.ok(usualPaymentPlanProblem(plan));
+  const usual = toUsualPaymentPlan(plan, { minTotal: 18000, maxTotal: 22000 });
+  assert.equal(usualPaymentPlanProblem(usual), null);
+  assert.deepEqual(usual[0], plan[0]);
+  assert.deepEqual(usual[1], { label: "Halfway", unit: "percent", value: 25 });
 });

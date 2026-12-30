@@ -66,6 +66,36 @@ export function paymentPlanProblem(
   return null;
 }
 
+/**
+ * What's wrong with a usual plan. It is used on jobs of every size, so only
+ * the first payment (the deposit) can be a dollar amount.
+ */
+export function usualPaymentPlanProblem(plan: PaymentPlan): string | null {
+  const problem = paymentPlanProblem(plan);
+  if (problem) return problem;
+  return plan.slice(1).some((step) => step.unit === "amount")
+    ? "Use a percentage for every payment after the deposit."
+    : null;
+}
+
+/** Turns one estimate's plan into a usual plan, using the middle of a range. */
+export function toUsualPaymentPlan(
+  plan: PaymentPlan,
+  { minTotal, maxTotal }: PaymentPlanTotal
+): PaymentPlan {
+  const middle = (minTotal + maxTotal) / 2;
+  if (middle <= 0) return plan;
+  return plan.map((step, index) =>
+    index > 0 && step.unit === "amount"
+      ? {
+          ...step,
+          unit: "percent",
+          value: Math.round((step.value / middle) * 1000) / 10,
+        }
+      : step
+  );
+}
+
 /** What each step comes to, in whole dollars, always adding up to the total. */
 export function paymentPlanAmounts(
   plan: PaymentPlan,

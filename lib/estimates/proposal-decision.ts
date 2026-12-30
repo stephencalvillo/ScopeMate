@@ -112,12 +112,15 @@ export async function acceptProposalForProject({
   invitationId,
   homeowner,
   project,
+  seenUpdatedAt = null,
   request,
 }: {
   projectId: string;
   invitationId: string;
   homeowner: User;
   project: Project;
+  /** When the version the homeowner is looking at was last changed. */
+  seenUpdatedAt?: string | null;
   request?: Request;
 }) {
   const supabase = createServiceClient();
@@ -150,6 +153,15 @@ export async function acceptProposalForProject({
     throw new ForbiddenError("This estimate is no longer available to accept.");
   }
 
+  const changedMessage =
+    "The contractor just updated this estimate. Look it over, then accept it again.";
+  if (
+    seenUpdatedAt &&
+    new Date(seenUpdatedAt).getTime() !== new Date(estimate.updated_at).getTime()
+  ) {
+    throw new ForbiddenError(changedMessage);
+  }
+
   if ((estimate.line_items ?? []).length === 0) {
     throw new ForbiddenError("This estimate does not include any pricing.");
   }
@@ -178,12 +190,13 @@ export async function acceptProposalForProject({
     })
     .eq("id", estimate.id)
     .eq("status", "submitted")
+    .eq("updated_at", estimate.updated_at)
     .select("*")
     .maybeSingle();
 
   if (acceptError) throw acceptError;
   if (!acceptedEstimate) {
-    throw new ForbiddenError("This estimate is no longer available to accept.");
+    throw new ForbiddenError(changedMessage);
   }
 
   const { error: projectUpdateError } = await supabase

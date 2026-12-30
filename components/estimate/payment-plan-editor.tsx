@@ -10,6 +10,7 @@ import {
   paymentPlanAmounts,
   paymentPlanProblem,
   paymentStepPercent,
+  usualPaymentPlanProblem,
   type PaymentPlan,
   type PaymentPlanStep,
   type PaymentPlanTotal,
@@ -18,21 +19,26 @@ import { cn } from "@/lib/utils";
 
 /**
  * Edits a payment plan. The last payment is always whatever is left, so the
- * plan can't fail to add up. Without a `total` only the shares are shown.
+ * plan can't fail to add up. A `usual` plan isn't for one job, so it has no
+ * total and only the first payment can be a dollar amount.
  */
 export function PaymentPlanEditor({
   plan,
   onChange,
   total,
+  usual = false,
   disabled = false,
 }: {
   plan: PaymentPlan;
   onChange: (plan: PaymentPlan) => void;
   total?: PaymentPlanTotal | null;
+  usual?: boolean;
   disabled?: boolean;
 }) {
   const amounts = total ? paymentPlanAmounts(plan, total) : null;
-  const problem = paymentPlanProblem(plan, total);
+  const problem = usual
+    ? usualPaymentPlanProblem(plan)
+    : paymentPlanProblem(plan, total);
 
   function updateStep(index: number, patch: Partial<PaymentPlanStep>) {
     onChange(
@@ -97,15 +103,19 @@ export function PaymentPlanEditor({
                     }
                     onFocus={(event) => event.target.select()}
                   />
-                  <SegmentedToggle
-                    value={step.unit === "amount" ? "amount" : "percent"}
-                    disabled={disabled}
-                    options={[
-                      { value: "percent", label: "%" },
-                      { value: "amount", label: "$" },
-                    ]}
-                    onChange={(unit) => updateStep(index, { unit, value: 0 })}
-                  />
+                  {usual && index > 0 && step.unit === "percent" ? (
+                    <span className="text-sm text-neutral-900">%</span>
+                  ) : (
+                    <SegmentedToggle
+                      value={step.unit === "amount" ? "amount" : "percent"}
+                      disabled={disabled}
+                      options={[
+                        { value: "percent", label: "%" },
+                        { value: "amount", label: "$" },
+                      ]}
+                      onChange={(unit) => updateStep(index, { unit, value: 0 })}
+                    />
+                  )}
                 </div>
               )}
               {amounts ? (

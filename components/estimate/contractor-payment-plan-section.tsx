@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button";
 import { useSignedInFetch } from "@/lib/auth/use-signed-in-fetch";
 import {
   STARTER_PAYMENT_PLAN,
-  paymentPlanProblem,
+  toUsualPaymentPlan,
+  usualPaymentPlanProblem,
 } from "@/lib/estimates/payment-plan";
 
 /** The payment plan on an estimate a contractor is still writing. */
@@ -42,9 +43,12 @@ export function ContractorPaymentPlanSection() {
 
   const plan = paymentPlan ?? [];
   const busy = saving || submitting;
+  const total = { minTotal: computedMinTotal, maxTotal: computedMaxTotal };
+  const asUsual = toUsualPaymentPlan(plan, total);
+  const converted = plan.some((step, index) => step.unit !== asUsual[index].unit);
   const isUsual =
     usualPaymentPlan !== null &&
-    JSON.stringify(plan) === JSON.stringify(usualPaymentPlan);
+    JSON.stringify(asUsual) === JSON.stringify(usualPaymentPlan);
 
   async function saveUsual() {
     setSavingUsual(true);
@@ -53,13 +57,13 @@ export function ContractorPaymentPlanSection() {
       const response = await signedInFetch("/api/contractor/payment-plan", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan }),
+        body: JSON.stringify({ plan: asUsual }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
         throw new Error(data.error ?? "Could not save your usual plan.");
       }
-      markUsualPaymentPlan(plan);
+      markUsualPaymentPlan(asUsual);
       setSavedUsual(true);
     } catch (saveError) {
       setError(
@@ -96,20 +100,22 @@ export function ContractorPaymentPlanSection() {
           <PaymentPlanEditor
             plan={plan}
             onChange={setPaymentPlan}
-            total={{ minTotal: computedMinTotal, maxTotal: computedMaxTotal }}
+            total={total}
             disabled={busy}
           />
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             {savedUsual ? (
               <p className="flex items-center gap-1.5 text-sm font-semibold text-emerald-700">
                 <Check className="h-4 w-4" aria-hidden />
-                Saved. New estimates will start with this plan.
+                {converted
+                  ? "Saved. Payments after the deposit were saved as percentages."
+                  : "Saved. New estimates will start with this plan."}
               </p>
             ) : canSaveUsualPlan && !isUsual ? (
               <button
                 type="button"
                 className="text-sm font-medium text-neutral-900 underline underline-offset-4 disabled:opacity-50"
-                disabled={savingUsual || busy || paymentPlanProblem(plan) !== null}
+                disabled={savingUsual || busy || usualPaymentPlanProblem(asUsual) !== null}
                 onClick={saveUsual}
               >
                 {savingUsual ? "Saving..." : "Save as my usual plan"}

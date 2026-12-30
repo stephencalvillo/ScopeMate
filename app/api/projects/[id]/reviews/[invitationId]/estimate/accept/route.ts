@@ -12,11 +12,15 @@ export async function POST(
     const { id, invitationId } = await context.params;
     const project = await getOwnedProject(id, request);
     const homeowner = await ensureUserRecord(request);
+    const body = await request.json().catch(() => null);
+    const seenUpdatedAt =
+      typeof body?.updated_at === "string" ? body.updated_at : null;
     const estimate = await acceptProposalForProject({
       projectId: id,
       invitationId,
       homeowner,
       project,
+      seenUpdatedAt,
       request,
     });
 

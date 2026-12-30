@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { ContractorEstimateProvider } from "@/components/estimate/contractor-estimate-context";
+import { SubmittedPaymentPlanEditor } from "@/components/estimate/submitted-payment-plan-editor";
 import {
   AcceptedProposalProjectView,
   ContractorProjectDetailView,
@@ -111,6 +112,15 @@ export function ContractorReviewWorkspace({
             : projectClosed
               ? { label: "Project closed", variant: "secondary" }
               : { label: "Review submitted", variant: "info" }
+        }
+        paymentPlan={
+          payload.can_edit && !projectClosed && estimate?.status === "submitted" ? (
+            <SubmittedPaymentPlanEditor
+              token={token}
+              estimate={estimate}
+              onSaved={onRefresh}
+            />
+          ) : undefined
         }
         estimateMode={
           estimateRejected ? "rejected" : projectClosed ? "plain" : "submitted"
