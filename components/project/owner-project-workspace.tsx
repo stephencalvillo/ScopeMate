@@ -18,6 +18,7 @@ import {
   restoreScopeItem,
   scanSummaryEditClient,
 } from "@/lib/scope/scope-item-client";
+import type { ProjectAcceptedProposalSummary } from "@/lib/estimates/proposal-decision-types";
 import type { ProjectPreviewContext } from "@/lib/admin/preview-context";
 import type { AiScopeItem, FollowUpQuestion, ProjectWithScope } from "@/types";
 
@@ -27,12 +28,14 @@ export function OwnerProjectWorkspace({
   previewContext,
   persistScopeItems = true,
   followUpQuestions,
+  acceptedProposal,
 }: {
   project: ProjectWithScope;
   activityRefreshKey?: number;
   previewContext?: ProjectPreviewContext;
   persistScopeItems?: boolean;
   followUpQuestions?: FollowUpQuestion[];
+  acceptedProposal?: ProjectAcceptedProposalSummary | null;
   onGeneratingChange?: (generating: boolean) => void;
 }) {
   const { getToken, isSignedIn } = useAuth();
@@ -142,6 +145,8 @@ export function OwnerProjectWorkspace({
       </aside>
 
       <SentScopesSection
+        acceptedInvitationId={acceptedProposal?.invitationId}
+        acceptedAt={acceptedProposal?.estimate.accepted_at}
         projectId={project.id}
         refreshKey={activityRefreshKey}
         previewApiBase={previewContext?.apiBasePath}

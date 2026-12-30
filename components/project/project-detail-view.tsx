@@ -331,6 +331,7 @@ export function ProjectDetailView({
               previewContext={previewContext}
               persistScopeItems={!preview}
               followUpQuestions={followUpQuestions}
+              acceptedProposal={acceptedProposal}
               onGeneratingChange={handleGeneratingChange}
             />
           ) : (

@@ -7,6 +7,8 @@ import {
   CircleAlert,
   CheckCircle2,
   ChevronDown,
+  CircleDollarSign,
+  Eye,
   FileText,
   Loader2,
 } from "lucide-react";
@@ -42,8 +44,15 @@ function RowIcon({ kind }: { kind: SentScopeRow["kind"] }) {
     <span className="flex h-6 w-6 shrink-0 items-center justify-center bg-neutral-100">
       {kind === "question" ? (
         <CircleAlert className="h-4 w-4 text-red-500" aria-hidden />
-      ) : kind === "submitted" ? (
+      ) : kind === "accepted" ? (
         <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden />
+      ) : kind === "submitted" ? (
+        <CircleDollarSign
+          className="h-4 w-4 text-[var(--blueprint-blue)]"
+          aria-hidden
+        />
+      ) : kind === "opened" ? (
+        <Eye className="h-4 w-4 text-neutral-900" aria-hidden />
       ) : (
         <FileText className="h-4 w-4 text-neutral-900" aria-hidden />
       )}
@@ -56,11 +65,15 @@ export function SentScopesSection({
   refreshKey = 0,
   previewApiBase,
   reviewBasePath,
+  acceptedInvitationId,
+  acceptedAt,
 }: {
   projectId: string;
   refreshKey?: number;
   previewApiBase?: string;
   reviewBasePath?: string;
+  acceptedInvitationId?: string | null;
+  acceptedAt?: string | null;
 }) {
   const router = useRouter();
   const { getToken, isLoaded, isSignedIn } = useAuth();
@@ -94,13 +107,29 @@ export function SentScopesSection({
         suggestionsResponse.ok ? (suggestionsData.suggestions ?? []) : []
       ) as ScopeSuggestionWithMeta[];
 
-      setRows(buildSentScopeRows(invitations, suggestions));
+      setRows(
+        buildSentScopeRows(
+          invitations,
+          suggestions,
+          new Date(),
+          acceptedInvitationId && acceptedAt
+            ? { invitationId: acceptedInvitationId, acceptedAt }
+            : null
+        )
+      );
     } catch {
       setRows([]);
     } finally {
       setLoading(false);
     }
-  }, [getToken, isSignedIn, previewApiBase, projectId]);
+  }, [
+    acceptedAt,
+    acceptedInvitationId,
+    getToken,
+    isSignedIn,
+    previewApiBase,
+    projectId,
+  ]);
 
   useEffect(() => {
     if (!isLoaded) return;

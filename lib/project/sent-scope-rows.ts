@@ -6,7 +6,12 @@ import type {
   ScopeSuggestionWithMeta,
 } from "@/types";
 
-export type SentScopeRowKind = "sent" | "question" | "submitted";
+export type SentScopeRowKind =
+  | "sent"
+  | "opened"
+  | "question"
+  | "submitted"
+  | "accepted";
 export type SentScopeRowAction = "share" | "review";
 
 export type SentScopeRow = {
@@ -15,9 +20,16 @@ export type SentScopeRow = {
   kind: SentScopeRowKind;
   title: string;
   meta: string;
+  /** When this happened. Rows are listed newest first by this. */
+  occurredAt: string;
   action: SentScopeRowAction;
   invitation: ContractorInvitationWithReview;
   pendingSuggestions: ScopeSuggestionWithMeta[];
+};
+
+export type AcceptedEstimateEvent = {
+  invitationId: string;
+  acceptedAt: string;
 };
 
 function startOfDay(date: Date) {
@@ -44,25 +56,12 @@ function formatRelativeDay(date: Date, now: Date) {
   return formatWeekdayMonthDay(date);
 }
 
-export function formatSentScopeMeta(
-  invitation: ContractorInvitationWithReview,
-  now: Date = new Date()
-) {
+function sentMeta(invitation: ContractorInvitationWithReview, now: Date) {
   const sent = `Sent ${formatWeekdayMonthDay(new Date(invitation.created_at))}`;
-
-  if (isReviewSubmitted(invitation)) {
-    const submittedAt =
-      invitation.review?.submitted_at ?? invitation.updated_at;
-    return `${sent} · Bid submitted ${formatMonthDay(new Date(submittedAt))}`;
-  }
-
   const openedAt = sentScopeOpenedAt(invitation);
-
-  if (openedAt) {
-    return `${sent} · Opened ${formatRelativeDay(new Date(openedAt), now)}`;
-  }
-
-  return sent;
+  return openedAt
+    ? `${sent} · Opened ${formatRelativeDay(new Date(openedAt), now)}`
+    : sent;
 }
 
 /** Same timestamp that drives the "Opened …" line. Null means never opened. */
@@ -76,36 +75,23 @@ function isUnnamedShare(invitation: ContractorInvitationWithReview) {
   return !name || name === "Contractor";
 }
 
-function rowTitle(
-  invitation: ContractorInvitationWithReview,
-  kind: SentScopeRowKind
-) {
-  const name = displayContractorName(invitation);
-
-  if (kind === "question") {
-    return `${name} has a question`;
-  }
-
-  if (kind === "submitted") {
-    return isUnnamedShare(invitation) ? "Contractor" : name;
-  }
-
-  return isUnnamedShare(invitation) ? "Sent scope" : name;
+function latest(dates: (string | null | undefined)[]) {
+  return dates.reduce<string | null>(
+    (newest, date) =>
+      date && (!newest || new Date(date) > new Date(newest)) ? date : newest,
+    null
+  );
 }
 
-function rowKind(
-  invitation: ContractorInvitationWithReview,
-  pendingSuggestions: ScopeSuggestionWithMeta[]
-): SentScopeRowKind {
-  if (pendingSuggestions.length > 0) return "question";
-  if (isReviewSubmitted(invitation)) return "submitted";
-  return "sent";
-}
-
+/**
+ * The project's timeline, newest first. Each thing that happened is its own
+ * row, so one contractor can have a sent, a submitted and an accepted row.
+ */
 export function buildSentScopeRows(
   invitations: ContractorInvitationWithReview[],
   suggestions: ScopeSuggestionWithMeta[],
-  now: Date = new Date()
+  now: Date = new Date(),
+  accepted: AcceptedEstimateEvent | null = null
 ): SentScopeRow[] {
   const pendingByInvitation = new Map<string, ScopeSuggestionWithMeta[]>();
 
@@ -116,75 +102,162 @@ export function buildSentScopeRows(
     pendingByInvitation.set(suggestion.invitation_id, current);
   }
 
-  const rows = invitations
-    .filter((invitation) => invitation.status !== "revoked")
-    .filter((invitation) => sentScopeOpenedAt(invitation) != null)
-    .map((invitation) => {
-      const pendingSuggestions = pendingByInvitation.get(invitation.id) ?? [];
-      const kind = rowKind(invitation, pendingSuggestions);
-      const action: SentScopeRowAction = kind === "sent" ? "share" : "review";
+  const rows: SentScopeRow[] = [];
+  const linkVisitors: ContractorInvitationWithReview[] = [];
 
-      return {
-        id: invitation.id,
+  for (const invitation of invitations) {
+    const openedAt = sentScopeOpenedAt(invitation);
+    if (invitation.status === "revoked" || !openedAt) continue;
+
+    const pendingSuggestions = pendingByInvitation.get(invitation.id) ?? [];
+    const submitted = isReviewSubmitted(invitation);
+    const unnamed = isUnnamedShare(invitation);
+    const name = unnamed ? "Contractor" : displayContractorName(invitation);
+
+    function addRow(
+      kind: SentScopeRowKind,
+      occurredAt: string,
+      title: string,
+      meta: string
+    ) {
+      rows.push({
+        id: `${invitation.id}:${kind}`,
         invitationId: invitation.id,
         kind,
-        title: rowTitle(invitation, kind),
-        meta: formatSentScopeMeta(invitation, now),
-        action,
+        title,
+        meta,
+        occurredAt,
+        action: kind === "sent" ? "share" : "review",
         invitation,
-        pendingSuggestions,
-      };
-    });
+        pendingSuggestions: kind === "question" ? pendingSuggestions : [],
+      });
+    }
 
-  return collapseViewOnlyRows(rows, now).sort(
+    if (accepted?.invitationId === invitation.id) {
+      addRow(
+        "accepted",
+        accepted.acceptedAt,
+        `You accepted ${name}\u2019s estimate`,
+        `Accepted ${formatRelativeDay(new Date(accepted.acceptedAt), now)}`
+      );
+    }
+
+    if (submitted) {
+      const submittedAt =
+        invitation.review?.submitted_at ?? invitation.updated_at;
+      addRow(
+        "submitted",
+        submittedAt,
+        `${name} submitted an estimate`,
+        `Submitted ${formatRelativeDay(new Date(submittedAt), now)}`
+      );
+    }
+
+    if (pendingSuggestions.length > 0) {
+      const askedAt =
+        latest(pendingSuggestions.map((entry) => entry.created_at)) ?? openedAt;
+      addRow(
+        "question",
+        askedAt,
+        `${name} has a question`,
+        `Sent ${formatRelativeDay(new Date(askedAt), now)}`
+      );
+    }
+
+    // Anonymous visitors came through the shared link, so they count toward
+    // its single row instead of each getting a "Sent scope" row.
+    if (unnamed && !invitation.contractor_user_id) {
+      linkVisitors.push(invitation);
+      continue;
+    }
+
+    addRow(
+      "sent",
+      invitation.created_at,
+      unnamed ? "Sent scope" : `Sent scope to ${name}`,
+      sentMeta(invitation, now)
+    );
+  }
+
+  const linkRow = buildSharedLinkRow(linkVisitors, now);
+  if (linkRow) rows.push(linkRow);
+
+  return rows.sort(
     (a, b) =>
-      new Date(b.invitation.created_at).getTime() -
-      new Date(a.invitation.created_at).getTime()
+      new Date(b.occurredAt).getTime() - new Date(a.occurredAt).getTime()
   );
 }
 
-/**
- * A row nobody has done anything with: an anonymous visitor who opened the
- * shared link without signing in, asking a question or sending a bid.
- */
-function isViewOnlyRow(row: SentScopeRow) {
+/** A row made by the visit itself, not by the homeowner sending the scope. */
+const VISIT_ROW_WINDOW_MS = 60_000;
+
+function isVisitRow(invitation: ContractorInvitationWithReview) {
+  const openedAt = sentScopeOpenedAt(invitation);
   return (
-    row.kind === "sent" &&
-    isUnnamedShare(row.invitation) &&
-    !row.invitation.contractor_user_id
+    openedAt != null &&
+    new Date(openedAt).getTime() - new Date(invitation.created_at).getTime() <
+      VISIT_ROW_WINDOW_MS
   );
 }
 
 /**
- * Opening a shared link from several browsers (or link previews, before they
- * were filtered out) leaves one anonymous row each. Show them as one row that
- * counts the opens instead of a list of identical "Sent scope" rows.
+ * Opening a shared link from several browsers leaves one anonymous record
+ * each. They become one row that counts the opens. If none of them is the
+ * original send (a contractor who signed in took that one over), the row says
+ * the link was opened rather than claiming the scope was sent again.
  */
-function collapseViewOnlyRows(rows: SentScopeRow[], now: Date): SentScopeRow[] {
-  const viewOnly = rows.filter(isViewOnlyRow);
-  if (viewOnly.length < 2) return rows;
+function buildSharedLinkRow(
+  linkVisitors: ContractorInvitationWithReview[],
+  now: Date
+): SentScopeRow | null {
+  if (linkVisitors.length === 0) return null;
 
-  const latestOpened = (row: SentScopeRow) =>
-    new Date(sentScopeOpenedAt(row.invitation) ?? row.invitation.created_at).getTime();
-  const newest = viewOnly.reduce((latest, row) =>
-    latestOpened(row) > latestOpened(latest) ? row : latest
+  const openedAt = (invitation: ContractorInvitationWithReview) =>
+    sentScopeOpenedAt(invitation) ?? invitation.created_at;
+  const newest = linkVisitors.reduce((current, invitation) =>
+    new Date(openedAt(invitation)) > new Date(openedAt(current))
+      ? invitation
+      : current
   );
-  const firstSent = viewOnly.reduce((earliest, row) =>
-    new Date(row.invitation.created_at) < new Date(earliest.invitation.created_at)
-      ? row
-      : earliest
-  );
+  const lastOpened = formatRelativeDay(new Date(openedAt(newest)), now);
+  const count = linkVisitors.length;
+  const original = linkVisitors
+    .filter((invitation) => !isVisitRow(invitation))
+    .sort(
+      (a, b) =>
+        new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+    )[0];
 
-  const collapsed: SentScopeRow = {
-    ...newest,
+  const base = {
     id: "shared-link-opens",
-    meta: `Sent ${formatWeekdayMonthDay(
-      new Date(firstSent.invitation.created_at)
-    )} · Opened ${viewOnly.length} times, last ${formatRelativeDay(
-      new Date(latestOpened(newest)),
-      now
-    )}`,
+    invitationId: newest.id,
+    action: "share" as const,
+    invitation: newest,
+    pendingSuggestions: [],
   };
 
-  return [...rows.filter((row) => !isViewOnlyRow(row)), collapsed];
+  if (original) {
+    const sent = `Sent ${formatWeekdayMonthDay(new Date(original.created_at))}`;
+    return {
+      ...base,
+      kind: "sent",
+      title: "Sent scope",
+      meta:
+        count === 1
+          ? `${sent} · Opened ${lastOpened}`
+          : `${sent} · Opened ${count} times, last ${lastOpened}`,
+      occurredAt: original.created_at,
+    };
+  }
+
+  return {
+    ...base,
+    kind: "opened",
+    title: "Shared link opened",
+    meta:
+      count === 1
+        ? `Opened ${lastOpened}`
+        : `Opened ${count} times, last ${lastOpened}`,
+    occurredAt: openedAt(newest),
+  };
 }

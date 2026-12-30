@@ -88,39 +88,86 @@ test("pending suggestion becomes a question row with Review", () => {
   assert.equal(rows[0].pendingSuggestions.length, 1);
 });
 
-test("submitted review becomes a bid row", () => {
+function juanSubmitted() {
+  return invitation({
+    id: "inv-juan",
+    contractor_name: "Juan Mejia",
+    contractor_email: "juan@example.com",
+    status: "submitted",
+    first_accessed_at: "2026-09-28T12:00:00.000Z",
+    review: {
+      id: "rev-1",
+      project_id: "proj-1",
+      invitation_id: "inv-juan",
+      notes: "Bid attached",
+      status: "submitted",
+      submitted_at: "2026-09-29T20:00:00.000Z",
+      scope_snapshot: null,
+      created_at: "2026-09-27T16:00:00.000Z",
+      updated_at: "2026-09-29T20:00:00.000Z",
+    },
+  });
+}
+
+test("sent, submitted and accepted are separate rows, newest first", () => {
+  const rows = buildSentScopeRows([juanSubmitted()], [], now, {
+    invitationId: "inv-juan",
+    acceptedAt: "2026-09-30T14:00:00.000Z",
+  });
+
+  assert.deepEqual(
+    rows.map((row) => [row.kind, row.title, row.meta, row.action]),
+    [
+      [
+        "accepted",
+        "You accepted Juan Mejia\u2019s estimate",
+        "Accepted today 9/30",
+        "review",
+      ],
+      [
+        "submitted",
+        "Juan Mejia submitted an estimate",
+        "Submitted yesterday 9/29",
+        "review",
+      ],
+      [
+        "sent",
+        "Sent scope to Juan Mejia",
+        "Sent Sunday 9/27 · Opened Monday 9/28",
+        "share",
+      ],
+    ]
+  );
+  assert.equal(new Set(rows.map((row) => row.id)).size, 3);
+});
+
+test("an estimate that is not accepted has no accepted row", () => {
+  const rows = buildSentScopeRows([juanSubmitted()], [], now);
+  assert.deepEqual(
+    rows.map((row) => row.kind),
+    ["submitted", "sent"]
+  );
+});
+
+test("link visits after the original send was claimed do not claim a new send", () => {
+  const visit = (id: string, at: string) =>
+    invitation({ id, created_at: at, first_accessed_at: at });
   const rows = buildSentScopeRows(
     [
-      invitation({
-        id: "inv-juan",
-        contractor_name: "Juan Numberjuan",
-        contractor_email: "juan@example.com",
-        status: "submitted",
-        first_accessed_at: "2026-09-28T12:00:00.000Z",
-        review: {
-          id: "rev-1",
-          project_id: "proj-1",
-          invitation_id: "inv-juan",
-          notes: "Bid attached",
-          status: "submitted",
-          submitted_at: "2026-09-28T20:00:00.000Z",
-          scope_snapshot: null,
-          created_at: "2026-09-27T16:00:00.000Z",
-          updated_at: "2026-09-28T20:00:00.000Z",
-        },
-      }),
+      juanSubmitted(),
+      visit("v1", "2026-09-28T09:00:00.000Z"),
+      visit("v2", "2026-09-29T09:00:00.000Z"),
     ],
     [],
     now
   );
 
-  assert.equal(rows[0].kind, "submitted");
-  assert.equal(rows[0].title, "Juan Numberjuan");
-  assert.equal(rows[0].action, "review");
-  assert.equal(
-    rows[0].meta,
-    "Sent Sunday 9/27 · Bid submitted 9/28"
+  assert.deepEqual(
+    rows.map((row) => row.kind),
+    ["submitted", "opened", "sent"]
   );
+  assert.equal(rows[1].title, "Shared link opened");
+  assert.equal(rows[1].meta, "Opened 2 times, last yesterday 9/29");
 });
 
 test("unopened invitations stay off the list", () => {
@@ -150,9 +197,9 @@ test("unopened invitations stay off the list", () => {
 
   assert.deepEqual(
     rows.map((row) => row.id),
-    ["opened-by-last-access", "opened-share"]
+    ["opened-by-last-access:sent", "shared-link-opens"]
   );
-  assert.equal(rows[0].title, "Juan Mejia");
+  assert.equal(rows[0].title, "Sent scope to Juan Mejia");
   assert.match(rows[0].meta, /Opened today 9\/30/);
   assert.equal(rows[1].title, "Sent scope");
   assert.match(rows[1].meta, /Opened yesterday 9\/29/);
@@ -203,7 +250,7 @@ test("several anonymous opens of the shared link become one row", () => {
   assert.equal(rows[0].title, "Sent scope");
   assert.equal(rows[0].action, "share");
   assert.match(rows[0].meta, /Opened 3 times, last today 9\/30$/);
-  assert.equal(rows[1].title, "Juan Mejia");
+  assert.equal(rows[1].title, "Sent scope to Juan Mejia");
 });
 
 test("an anonymous visitor who asked a question keeps their own row", () => {
