@@ -28,6 +28,7 @@ import {
   isContractorCommentOnItem,
 } from "@/lib/contractor/review-change-status";
 import { sendSuggestionAction } from "@/lib/suggestions/suggestion-actions-client";
+import { cn } from "@/lib/utils";
 import { snapshotItemToScopeItem } from "@/lib/contractor/review-scope-snapshot";
 import { buildSubmittedEstimateDisplay } from "@/lib/estimates/submitted-estimate-display";
 import type { SubmittedEstimateDisplay } from "@/lib/estimates/submitted-estimate-display";
@@ -294,13 +295,18 @@ function InlineSnapshotSuggestion({
   const showActions = Boolean(liveSuggestion);
 
   return (
-    <div className="ml-6 space-y-2">
+    // Suggested items sit under their own heading, in line with the homeowner's
+    // items. Comments stay indented under the item they are about.
+    <div className={cn("space-y-2", !isAdd && "ml-6")}>
       <div className="overflow-visible rounded-none border border-dashed border-neutral-300 bg-neutral-50 px-3 py-2">
-        <div className="flex items-start justify-between gap-3 overflow-visible">
+        <div
+          className={cn(
+            "flex justify-between gap-3 overflow-visible",
+            isAdd ? "items-center" : "items-start"
+          )}
+        >
           <div className="min-w-0 flex-1 space-y-1 text-left">
-            <SuggestionTypeLabel
-              label={isAdd ? "Contractor suggestion" : "Contractor comment"}
-            />
+            {isAdd ? null : <SuggestionTypeLabel label="Contractor comment" />}
             {isAdd ? (
               <>
                 {snapshotSuggestion.suggested_text ? (
@@ -436,6 +442,7 @@ function CurrentScopeList({
             headerAside={
               usesSectionPricing && sectionRange ? (
                 <SubmittedScopeEstimateRange
+                  className="h-auto md:h-11"
                   laborCost={sectionRange.labor_cost}
                   materialCost={sectionRange.material_cost}
                 />
@@ -542,6 +549,7 @@ function SubmittedScopeList({
             headerAside={
               usesSectionPricing && sectionRange ? (
                 <SubmittedScopeEstimateRange
+                  className="h-auto md:h-11"
                   laborCost={sectionRange.labor_cost}
                   materialCost={sectionRange.material_cost}
                 />
@@ -574,15 +582,28 @@ function SubmittedScopeList({
               );
             })}
 
-            {addSuggestions.map((suggestion) => (
-              <InlineSnapshotSuggestion
-                key={suggestion.id}
-                projectId={projectId}
-                snapshotSuggestion={suggestion}
-                liveSuggestion={suggestionsById.get(suggestion.id)}
-                onUpdated={onUpdated}
-              />
-            ))}
+            {addSuggestions.length > 0 ? (
+              <div
+                className={cn(
+                  "space-y-2",
+                  visibleItems.length > 0 &&
+                    "mt-4 border-t border-[var(--border)] pt-4"
+                )}
+              >
+                <h3 className="text-xs font-semibold text-neutral-900">
+                  Contractor suggestions
+                </h3>
+                {addSuggestions.map((suggestion) => (
+                  <InlineSnapshotSuggestion
+                    key={suggestion.id}
+                    projectId={projectId}
+                    snapshotSuggestion={suggestion}
+                    liveSuggestion={suggestionsById.get(suggestion.id)}
+                    onUpdated={onUpdated}
+                  />
+                ))}
+              </div>
+            ) : null}
           </ScopeCategoryGroup>
         );
       })}

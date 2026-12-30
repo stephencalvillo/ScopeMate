@@ -56,6 +56,7 @@ export function ReadOnlyProposalEstimate({
             headerAside={
               usesSectionPricing && sectionRange ? (
                 <SubmittedScopeEstimateRange
+                  className="h-auto md:h-11"
                   laborCost={sectionRange.labor_cost}
                   materialCost={sectionRange.material_cost}
                 />

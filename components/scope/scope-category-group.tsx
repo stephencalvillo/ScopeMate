@@ -43,7 +43,10 @@ export function ScopeCategoryGroup({
 }) {
   const [expanded, setExpanded] = useState(defaultExpanded);
   const label = formatCategoryLabel(category);
-  const usesStackedAside = chevronAfterAside && Boolean(headerAside);
+  // Layout-aware asides (editable price inputs) get their own row on phones.
+  // Plain ones (read-only prices) are short enough to stay on the header line.
+  const usesStackedAside =
+    chevronAfterAside && typeof headerAside === "function";
   const separateChevron = chevronAfterAside || Boolean(onAddItem);
 
   const chevron = (
@@ -111,7 +114,9 @@ export function ScopeCategoryGroup({
   ) : null;
 
   return (
-    <SectionSurface className="space-y-3 border-black">
+    // Phones: a divider line above each group instead of a box, so items get
+    // the full width. The box returns from tablet size up.
+    <SectionSurface className="space-y-3 border-black max-md:border-x-0 max-md:border-b-0 max-md:bg-transparent max-md:px-0 max-md:pb-1 max-md:pt-4">
       {usesStackedAside ? (
         <>
           <div className="flex w-full items-center gap-3">
