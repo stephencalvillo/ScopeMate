@@ -68,6 +68,7 @@ export function SentScopesSection({
   acceptedInvitationId,
   acceptedAt,
   onPendingCountChange,
+  onSuggestionUpdated,
 }: {
   projectId: string;
   refreshKey?: number;
@@ -76,6 +77,7 @@ export function SentScopesSection({
   acceptedInvitationId?: string | null;
   acceptedAt?: string | null;
   onPendingCountChange?: (count: number) => void;
+  onSuggestionUpdated?: () => void;
 }) {
   const router = useRouter();
   const { getToken, isLoaded, isSignedIn } = useAuth();
@@ -288,6 +290,7 @@ export function SentScopesSection({
                   void loadRows();
                   setActiveRow(null);
                   router.refresh();
+                  onSuggestionUpdated?.();
                 }}
               />
             ))}

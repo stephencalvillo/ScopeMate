@@ -10,6 +10,8 @@ import { SentScopesSection } from "@/components/project/sent-scopes-section";
 import { MockupsSection } from "@/components/mockups/mockups-section";
 import { PhotoUploadSection } from "@/components/photos/photo-upload-section";
 import { UpdateProjectScopeDialog } from "@/components/scope/update-project-scope-dialog";
+import { buildAcceptedScopePricing } from "@/lib/project/accepted-scope";
+import { fetchProjectWithScopeClient } from "@/lib/project/load-project-client";
 import { updateProjectSummaryClient } from "@/lib/project/update-project-client";
 import {
   groupScopeItemsByCategory,
@@ -52,9 +54,33 @@ export function OwnerProjectWorkspace({
     setItems(project.scope_items);
   }, [project.ai_summary, project.scope_items]);
 
-  const groupedItems = groupScopeItemsByCategory(
-    withoutAnswerDerivedScopeItems(items)
+  // Once an estimate is accepted this page shows it in full: its prices, the
+  // contractor's notes and any suggestions still waiting for an answer.
+  const [openSuggestions, setOpenSuggestions] = useState(
+    acceptedProposal?.openSuggestions ?? [],
   );
+  const [suggestionRefreshKey, setSuggestionRefreshKey] = useState(0);
+
+  useEffect(() => {
+    setOpenSuggestions(acceptedProposal?.openSuggestions ?? []);
+  }, [acceptedProposal]);
+
+  const handleSuggestionUpdated = useCallback(async () => {
+    setSuggestionRefreshKey((current) => current + 1);
+    try {
+      const latest = await fetchProjectWithScopeClient(project.id, getToken, {
+        maxAttempts: 2,
+      });
+      setItems(latest.scope_items);
+      setOpenSuggestions(latest.accepted_proposal?.openSuggestions ?? []);
+    } catch {
+      // The answer was saved; a page reload shows it.
+    }
+  }, [getToken, project.id]);
+
+  const visibleItems = withoutAnswerDerivedScopeItems(items);
+  const groupedItems = groupScopeItemsByCategory(visibleItems);
+  const contractorNotes = acceptedProposal?.contractorNotes;
 
   const handleSaveSummary = useCallback(
     async (nextSummary: string) => {
@@ -66,11 +92,11 @@ export function OwnerProjectWorkspace({
       await updateProjectSummaryClient(
         project.id,
         nextSummary,
-        isSignedIn ? getToken : undefined
+        isSignedIn ? getToken : undefined,
       );
       setSummary(nextSummary);
     },
-    [getToken, isSignedIn, persistScopeItems, project.id]
+    [getToken, isSignedIn, persistScopeItems, project.id],
   );
 
   const handleScanSummary = useCallback(
@@ -78,9 +104,9 @@ export function OwnerProjectWorkspace({
       scanSummaryEditClient(
         project.id,
         { previousSummary, updatedSummary },
-        isSignedIn ? getToken : undefined
+        isSignedIn ? getToken : undefined,
       ),
-    [getToken, isSignedIn, project.id]
+    [getToken, isSignedIn, project.id],
   );
 
   const handleAddScannedItems = useCallback(
@@ -88,11 +114,11 @@ export function OwnerProjectWorkspace({
       const created = await createScopeItemsClient(
         project.id,
         newItems,
-        isSignedIn ? getToken : undefined
+        isSignedIn ? getToken : undefined,
       );
       setItems((current) => [...current, ...created]);
     },
-    [getToken, isSignedIn, project.id]
+    [getToken, isSignedIn, project.id],
   );
 
   const reviewBasePath = previewContext
@@ -140,25 +166,53 @@ export function OwnerProjectWorkspace({
         />
       </aside>
 
-      <OwnerScopeList
-        projectId={project.id}
-        groups={groupedItems}
-        persist={persistScopeItems}
-        onCreated={(created) =>
-          setItems((current) => [...current, created])
-        }
-        onUpdated={(updated) =>
-          setItems((current) =>
-            current.map((entry) => (entry.id === updated.id ? updated : entry))
-          )
-        }
-        onRemoved={(itemId) =>
-          setItems((current) => current.filter((entry) => entry.id !== itemId))
-        }
-        onRestore={(item) =>
-          setItems((current) => restoreScopeItem(current, item))
-        }
-      />
+      <div className="space-y-10">
+        {contractorNotes ? (
+          <section className="space-y-3">
+            <h2 className="font-display text-lg text-neutral-900">
+              Notes from {acceptedProposal?.contractorName}
+            </h2>
+            <p className="whitespace-pre-wrap text-sm leading-6 text-neutral-900">
+              {contractorNotes}
+            </p>
+          </section>
+        ) : null}
+        <OwnerScopeList
+          projectId={project.id}
+          groups={groupedItems}
+          persist={persistScopeItems}
+          accepted={
+            acceptedProposal
+              ? {
+                  pricing: buildAcceptedScopePricing({
+                    items: visibleItems,
+                    lineItems: acceptedProposal.estimate.line_items ?? [],
+                    acceptedAt: acceptedProposal.estimate.accepted_at,
+                    openSuggestionIds: openSuggestions.map((entry) => entry.id),
+                  }),
+                  openSuggestions,
+                  onSuggestionUpdated: () => void handleSuggestionUpdated(),
+                }
+              : undefined
+          }
+          onCreated={(created) => setItems((current) => [...current, created])}
+          onUpdated={(updated) =>
+            setItems((current) =>
+              current.map((entry) =>
+                entry.id === updated.id ? updated : entry,
+              ),
+            )
+          }
+          onRemoved={(itemId) =>
+            setItems((current) =>
+              current.filter((entry) => entry.id !== itemId),
+            )
+          }
+          onRestore={(item) =>
+            setItems((current) => restoreScopeItem(current, item))
+          }
+        />
+      </div>
     </div>
   );
 
@@ -183,7 +237,7 @@ export function OwnerProjectWorkspace({
           estimates: (
             <OwnerEstimatesSection
               projectId={project.id}
-              refreshKey={activityRefreshKey}
+              refreshKey={activityRefreshKey + suggestionRefreshKey}
               previewApiBase={previewContext?.apiBasePath}
               reviewBasePath={reviewBasePath}
               onCountChange={setEstimateCount}
@@ -194,10 +248,11 @@ export function OwnerProjectWorkspace({
               acceptedInvitationId={acceptedProposal?.invitationId}
               acceptedAt={acceptedProposal?.estimate.accepted_at}
               projectId={project.id}
-              refreshKey={activityRefreshKey}
+              refreshKey={activityRefreshKey + suggestionRefreshKey}
               previewApiBase={previewContext?.apiBasePath}
               reviewBasePath={reviewBasePath}
               onPendingCountChange={setNeedsReplyCount}
+              onSuggestionUpdated={() => void handleSuggestionUpdated()}
             />
           ),
         }}

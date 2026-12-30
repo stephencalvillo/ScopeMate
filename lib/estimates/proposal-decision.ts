@@ -5,6 +5,7 @@ import { displayContractorName } from "@/lib/contractor/display-contractor";
 import { isShareLinkPlaceholder } from "@/lib/contractor/project-share";
 import { formatReviewDate } from "@/lib/contractor/review-display";
 import { getInvitationByToken } from "@/lib/contractor/invitations";
+import { listHomeownerSuggestionsForInvitation } from "@/lib/contractor/suggestions";
 import type { ProjectAcceptedProposalSummary } from "@/lib/estimates/proposal-decision-types";
 import { createServiceClient } from "@/lib/db/supabase";
 import {
@@ -66,13 +67,26 @@ export async function getProjectAcceptedProposalSummary(
   if (!estimate) return null;
 
   const supabase = createServiceClient();
-  const { data: invitation, error } = await supabase
-    .from("contractor_invitations")
-    .select("id, contractor_name, contractor_email, contractor_company")
-    .eq("id", estimate.invitation_id)
-    .maybeSingle();
+  const [
+    { data: invitation, error },
+    { data: review, error: reviewError },
+    suggestions,
+  ] = await Promise.all([
+    supabase
+      .from("contractor_invitations")
+      .select("id, contractor_name, contractor_email, contractor_company")
+      .eq("id", estimate.invitation_id)
+      .maybeSingle(),
+    supabase
+      .from("contractor_reviews")
+      .select("notes")
+      .eq("invitation_id", estimate.invitation_id)
+      .maybeSingle(),
+    listHomeownerSuggestionsForInvitation(projectId, estimate.invitation_id),
+  ]);
 
   if (error) throw error;
+  if (reviewError) throw reviewError;
   if (!invitation) return null;
 
   const { minTotal, maxTotal } = proposalRangeFromLineItems(
@@ -86,6 +100,10 @@ export async function getProjectAcceptedProposalSummary(
     contractorCompany: invitation.contractor_company,
     rangeLabel: formatProposalRange(minTotal, maxTotal),
     acceptedAtLabel: formatReviewDate(estimate.accepted_at),
+    contractorNotes: (review?.notes as string | null)?.trim() || null,
+    openSuggestions: suggestions.filter((suggestion) =>
+      ["pending", "follow_up_requested"].includes(suggestion.status)
+    ),
   };
 }
 

@@ -277,7 +277,8 @@ function InlineRespondForm({
   );
 }
 
-function InlineSnapshotSuggestion({
+/** A contractor suggestion or comment, with reply, accept and decline. */
+export function InlineSnapshotSuggestion({
   projectId,
   snapshotSuggestion,
   liveSuggestion,

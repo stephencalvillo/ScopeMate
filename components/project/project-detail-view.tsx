@@ -254,6 +254,7 @@ export function ProjectDetailView({
       <AcceptedProposalSummary
         projectId={project.id}
         summary={acceptedProposal}
+        showLink={!useOwnerWorkspace}
       />
     ) : null;
 

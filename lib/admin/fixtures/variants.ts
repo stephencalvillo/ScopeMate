@@ -109,6 +109,10 @@ export function getPreviewAcceptedProposal(
     contractorCompany: "Northside Build Co.",
     rangeLabel: "$28,500–$31,200",
     acceptedAtLabel: "Jun 1, 2026",
+    contractorNotes: "Price includes haul-away. Cabinet lead time is about 6 weeks.",
+    openSuggestions: previewHomeownerReviewedScopeDetail.suggestions.filter(
+      (suggestion) => suggestion.status === "pending"
+    ),
   };
 }
 
