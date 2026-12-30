@@ -9,6 +9,7 @@ import {
   editRowProps,
 } from "@/components/scope/scope-item-edit-actions";
 import { ScopeItemShell } from "@/components/scope/scope-item-shell";
+import { useExclusiveScopeEditor } from "@/components/scope/use-exclusive-scope-editor";
 import { useScopeItemMutations } from "@/components/scope/use-scope-item-mutations";
 import { Input } from "@/components/ui/input";
 import {
@@ -60,6 +61,19 @@ export function ScopeItemRow({
     setEditing(false);
   }
 
+  // Opening another item keeps what was typed here. If the save fails, the
+  // typed text is still there when this item is opened again.
+  useExclusiveScopeEditor(editing, () => {
+    if (saving) return;
+    const unchanged = text.trim() === item.text.trim() && priority === item.priority;
+    if (unchanged || !text.trim()) {
+      cancelEditing();
+      return;
+    }
+    setEditing(false);
+    void saveItem(item, { text, priority });
+  });
+
   return (
     <ScopeItemShell
       {...(editing ? {} : editRowProps(() => setEditing(true)))}
@@ -104,7 +118,7 @@ export function ScopeItemRow({
         </div>
       ) : (
         <ScopeItemContent
-          item={item}
+          item={saving ? { ...item, text } : item}
           showBullet
           actions={
             <Pencil

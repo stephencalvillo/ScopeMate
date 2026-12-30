@@ -31,6 +31,7 @@ import {
   UPDATE_SCOPE_STEPS,
 } from "@/components/scope/scope-generating-loader";
 import { ScopeCategoryGroup } from "@/components/scope/scope-category-group";
+import { closeOpenScopeEditor } from "@/components/scope/use-exclusive-scope-editor";
 import { ScopeItemAddField } from "@/components/scope/scope-item-add-field";
 import { ScopeListTextIndent } from "@/components/scope/scope-item-content";
 import { ScopeItemRow } from "@/components/scope/scope-item-row";
@@ -380,7 +381,10 @@ function ScopeItemsList({
           dividerOnly={dividerOnly}
           category={group.category}
           itemCount={group.items.length}
-          onAddItem={() => setAddingCategory(group.category)}
+          onAddItem={() => {
+            closeOpenScopeEditor();
+            setAddingCategory(group.category);
+          }}
         >
           {group.items.map((item) => (
             <ScopeItemRow
@@ -400,7 +404,11 @@ function ScopeItemsList({
                 category={group.category}
                 persist={persist}
                 onCreated={onCreated}
-                onCancel={() => setAddingCategory(null)}
+                onCancel={() =>
+                  setAddingCategory((current) =>
+                    current === group.category ? null : current
+                  )
+                }
               />
             </ScopeListTextIndent>
           ) : null}

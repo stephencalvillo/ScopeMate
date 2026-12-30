@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useExclusiveScopeEditor } from "@/components/scope/use-exclusive-scope-editor";
 import { useScopeItemMutations } from "@/components/scope/use-scope-item-mutations";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,16 +35,28 @@ export function ScopeItemAddField({
     inputRef.current?.focus();
   }, []);
 
-  async function handleSubmit(event: React.FormEvent) {
-    event.preventDefault();
+  async function addItem() {
     const saved = await createItem({ category, text });
     if (saved) {
       onCancel();
     }
   }
 
+  // Opening another item adds what was typed here, or closes an empty field.
+  useExclusiveScopeEditor(true, () => {
+    if (saving) return;
+    if (text.trim()) void addItem();
+    else onCancel();
+  });
+
   return (
-    <form onSubmit={(event) => void handleSubmit(event)} className="space-y-3">
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        void addItem();
+      }}
+      className="space-y-3"
+    >
       <Input
         ref={inputRef}
         value={text}

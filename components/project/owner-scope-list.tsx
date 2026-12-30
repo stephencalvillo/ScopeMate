@@ -13,6 +13,10 @@ import {
   editInputKeyHandler,
   editRowProps,
 } from "@/components/scope/scope-item-edit-actions";
+import {
+  closeOpenScopeEditor,
+  useExclusiveScopeEditor,
+} from "@/components/scope/use-exclusive-scope-editor";
 import { useScopeItemMutations } from "@/components/scope/use-scope-item-mutations";
 import { Input } from "@/components/ui/input";
 import { ScopeCategoryGroup } from "@/components/scope/scope-category-group";
@@ -98,6 +102,19 @@ function QuietScopeItem({
     setEditing(false);
   }
 
+  // Opening another item keeps what was typed here. If the save fails, the
+  // typed text is still there when this item is opened again.
+  useExclusiveScopeEditor(editing, () => {
+    if (saving) return;
+    const unchanged = text.trim() === item.text.trim();
+    if (unchanged || !text.trim()) {
+      cancelEditing();
+      return;
+    }
+    setEditing(false);
+    void saveItem(item, { text, priority: item.priority });
+  });
+
   if (editing) {
     return (
       <div className="space-y-3">
@@ -129,7 +146,9 @@ function QuietScopeItem({
       <div className="flex min-w-0 flex-1 items-start gap-2">
         <ScopeItemBullet />
         <div className="min-w-0 flex-1 space-y-1">
-          <p className="text-sm leading-6 text-neutral-900">{item.text}</p>
+          <p className="text-sm leading-6 text-neutral-900">
+            {saving ? text : item.text}
+          </p>
           {item.needs_verification ? (
             <p className="text-sm text-neutral-900">Contractor must verify</p>
           ) : null}
@@ -234,7 +253,10 @@ export function OwnerScopeList({
                     </span>
                   ) : null
                 }
-                onAddItem={() => setAddingCategory(group.category)}
+                onAddItem={() => {
+                  closeOpenScopeEditor();
+                  setAddingCategory(group.category);
+                }}
               >
                 {group.items.map((item) => (
                   <div key={item.id} className="space-y-2">
@@ -276,7 +298,11 @@ export function OwnerScopeList({
                       category={group.category}
                       persist={persist}
                       onCreated={onCreated}
-                      onCancel={() => setAddingCategory(null)}
+                      onCancel={() =>
+                        setAddingCategory((current) =>
+                          current === group.category ? null : current,
+                        )
+                      }
                     />
                   </ScopeListTextIndent>
                 ) : null}
