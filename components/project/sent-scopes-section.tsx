@@ -235,7 +235,11 @@ export function SentScopesSection({
                           openReview(row);
                         }}
                       >
-                        Review
+                        {/* Nothing left to decide once an estimate is accepted,
+                            except questions still waiting for a reply. */}
+                        {acceptedInvitationId && row.kind !== "question"
+                          ? "View"
+                          : "Review"}
                       </button>
                     )}
                   </div>

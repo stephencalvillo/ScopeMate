@@ -127,9 +127,15 @@ function ContractorProjectEstimateSection({
     <>
       {estimateStatusBadge ? (
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant={estimateStatusBadge.variant}>
-            {estimateStatusBadge.label}
-          </Badge>
+          {mode === "accepted" ? (
+            <p className="text-xs font-bold text-emerald-800">
+              {estimateStatusBadge.label}
+            </p>
+          ) : (
+            <Badge variant={estimateStatusBadge.variant}>
+              {estimateStatusBadge.label}
+            </Badge>
+          )}
         </div>
       ) : null}
       <div className="relative flex flex-wrap items-center gap-2">

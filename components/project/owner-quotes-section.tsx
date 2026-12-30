@@ -14,6 +14,7 @@ import {
 } from "@/lib/contractor/review-display";
 import type { ReviewedScopeSummary } from "@/lib/contractor/reviewed-scopes";
 import { PROPOSAL_DISCLAIMER, formatProposalRange } from "@/lib/estimates/money";
+import { cn } from "@/lib/utils";
 
 function hasQuote(scope: ReviewedScopeSummary) {
   return (
@@ -172,11 +173,17 @@ export function OwnerQuotesSection({
     <section className="space-y-3">
       <h2 className="sr-only">Quotes</h2>
       {quoteCount > 1 ? (
-        <p className="text-sm text-neutral-900">
+        <p className="text-sm text-neutral-900 max-md:-mt-4">
           {quoteCount} quotes, lowest price first
         </p>
       ) : null}
-      <SectionSurface className="border-black p-0 max-md:-mx-[var(--page-padding-x)] max-md:border-x-0 max-md:bg-transparent">
+      <SectionSurface
+        className={cn(
+          "border-black p-0 max-md:-mx-[var(--page-padding-x)] max-md:border-x-0 max-md:bg-transparent",
+          // With no line of text above, sit right under the tabs on phones.
+          quoteCount <= 1 && "max-md:-mt-8 max-md:border-t-0"
+        )}
+      >
         <ul className="divide-y divide-black md:divide-[var(--border)]">
           {scopes.map((scope) => (
             <li key={scope.invitation.id}>
