@@ -18,6 +18,26 @@ import {
 import { cn } from "@/lib/utils";
 
 /**
+ * When each payment fits on one line. A usual plan shows no dollar column, so
+ * it fits in a much narrower space than a plan for a specific estimate.
+ */
+const estimateRow = {
+  item: "@min-[42rem]:flex-nowrap",
+  name: "@min-[42rem]:basis-0",
+  balance: "@min-[42rem]:w-[13rem] @min-[42rem]:flex-none",
+  amount: "@min-[42rem]:order-none @min-[42rem]:w-[13rem]",
+  amountInput: "w-[6.5rem]",
+};
+const usualRow: typeof estimateRow = {
+  item: "@min-[26rem]:flex-nowrap",
+  name: "@min-[26rem]:basis-0",
+  // Also covers the space of the remove button, which this row doesn't have.
+  balance: "@min-[26rem]:w-[13.5rem] @min-[26rem]:flex-none",
+  amount: "@min-[26rem]:order-none @min-[26rem]:w-[10rem]",
+  amountInput: "w-20",
+};
+
+/**
  * Edits a payment plan. The last payment is always whatever is left, so the
  * plan can't fail to add up. A `usual` plan isn't for one job, so it has no
  * total and only the first payment can be a dollar amount.
@@ -35,6 +55,7 @@ export function PaymentPlanEditor({
   usual?: boolean;
   disabled?: boolean;
 }) {
+  const row = usual ? usualRow : estimateRow;
   const amounts = total ? paymentPlanAmounts(plan, total) : null;
   const problem = usual
     ? usualPaymentPlanProblem(plan)
@@ -67,7 +88,10 @@ export function PaymentPlanEditor({
           return (
             <li
               key={index}
-              className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 @min-[42rem]:flex-nowrap"
+              className={cn(
+                "flex flex-wrap items-center gap-x-3 gap-y-2 py-3",
+                row.item
+              )}
             >
               <Input
                 value={step.label}
@@ -75,18 +99,31 @@ export function PaymentPlanEditor({
                 disabled={disabled}
                 aria-label={`Payment ${index + 1} name`}
                 placeholder="What it's due for"
-                className="w-auto min-w-0 flex-1 basis-[calc(100%-3.5rem)] @min-[42rem]:basis-0"
+                className={cn(
+                  "w-auto min-w-0 flex-1 basis-[calc(100%-3.5rem)]",
+                  row.name
+                )}
                 onChange={(event) =>
                   updateStep(index, { label: event.target.value })
                 }
               />
               {isBalance ? (
-                <p className="flex min-h-11 flex-1 items-center text-sm text-neutral-900 @min-[42rem]:w-[13rem] @min-[42rem]:flex-none">
+                <p
+                  className={cn(
+                    "flex min-h-11 flex-1 items-center text-sm text-neutral-900",
+                    row.balance
+                  )}
+                >
                   Remaining balance
                   {percent !== null && percent > 0 ? ` (${percent}%)` : ""}
                 </p>
               ) : (
-                <div className="order-1 flex items-center gap-2 @min-[42rem]:order-none @min-[42rem]:w-[13rem]">
+                <div
+                  className={cn(
+                    "order-1 flex shrink-0 items-center gap-2",
+                    row.amount
+                  )}
+                >
                   <Input
                     type="number"
                     min="0"
@@ -94,7 +131,7 @@ export function PaymentPlanEditor({
                     inputMode="decimal"
                     disabled={disabled}
                     aria-label={`Amount for ${name}`}
-                    className="w-[6.5rem]"
+                    className={row.amountInput}
                     value={step.value || ""}
                     onChange={(event) =>
                       updateStep(index, {
@@ -129,7 +166,9 @@ export function PaymentPlanEditor({
                 </p>
               ) : null}
               {isBalance ? (
-                <span className="hidden w-11 shrink-0 @min-[42rem]:block" />
+                usual ? null : (
+                  <span className="hidden w-11 shrink-0 @min-[42rem]:block" />
+                )
               ) : (
                 <Button
                   type="button"
