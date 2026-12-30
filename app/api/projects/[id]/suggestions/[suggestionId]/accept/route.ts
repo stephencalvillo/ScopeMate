@@ -14,8 +14,8 @@ export async function POST(
 ) {
   try {
     const { id, suggestionId } = await context.params;
-    const project = await getOwnedProject(id);
-    const homeowner = await ensureUserRecord();
+    const project = await getOwnedProject(id, request);
+    const homeowner = await ensureUserRecord(request);
     const result = await acceptSuggestion({
       projectId: id,
       suggestionId,

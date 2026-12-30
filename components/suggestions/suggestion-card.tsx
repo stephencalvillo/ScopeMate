@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useAuth } from "@clerk/nextjs";
 import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -10,6 +11,7 @@ import {
   formatSuggestionHeadline,
   getSuggestionBody,
 } from "@/lib/suggestions/display";
+import { sendSuggestionAction } from "@/lib/suggestions/suggestion-actions-client";
 import type { ScopeSuggestionWithMeta } from "@/types";
 
 const TYPE_LABELS = {
@@ -141,62 +143,37 @@ export function SuggestionCard({
   variant?: "default" | "needs-attention";
   reviewUrl?: string;
 }) {
+  const { getToken } = useAuth();
   const [loading, setLoading] = useState<string | null>(null);
   const [showFollowUp, setShowFollowUp] = useState(false);
   const [followUpMessage, setFollowUpMessage] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  async function accept() {
-    setLoading("accept");
+  async function run(
+    action: "accept" | "reject" | "follow-up",
+    message?: string
+  ) {
+    setLoading(action);
     setError(null);
-    const response = await fetch(
-      `/api/projects/${projectId}/suggestions/${suggestion.id}/accept`,
-      { method: "POST" }
-    );
-    setLoading(null);
-    if (response.ok) {
-      onUpdated();
-    } else {
-      const data = await response.json();
-      setError(data.error ?? "Could not accept suggestion.");
-    }
-  }
-
-  async function reject() {
-    setLoading("reject");
-    setError(null);
-    const response = await fetch(
-      `/api/projects/${projectId}/suggestions/${suggestion.id}/reject`,
-      { method: "POST" }
-    );
-    setLoading(null);
-    if (response.ok) {
-      onUpdated();
-    } else {
-      const data = await response.json();
-      setError(data.error ?? "Could not reject suggestion.");
-    }
-  }
-
-  async function submitFollowUp() {
-    setLoading("follow-up");
-    setError(null);
-    const response = await fetch(
-      `/api/projects/${projectId}/suggestions/${suggestion.id}/follow-up`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: followUpMessage }),
+    try {
+      await sendSuggestionAction({
+        projectId,
+        suggestionId: suggestion.id,
+        action,
+        message,
+        getToken,
+      });
+      if (action === "follow-up") {
+        setShowFollowUp(false);
+        setFollowUpMessage("");
       }
-    );
-    setLoading(null);
-    if (response.ok) {
-      setShowFollowUp(false);
-      setFollowUpMessage("");
       onUpdated();
-    } else {
-      const data = await response.json();
-      setError(data.error ?? "Could not send follow-up.");
+    } catch (caught) {
+      setError(
+        caught instanceof Error ? caught.message : "Something went wrong."
+      );
+    } finally {
+      setLoading(null);
     }
   }
 
@@ -206,12 +183,12 @@ export function SuggestionCard({
     showFollowUp,
     followUpMessage,
     error,
-    onAccept: accept,
-    onReject: reject,
+    onAccept: () => void run("accept"),
+    onReject: () => void run("reject"),
     onShowFollowUp: () => setShowFollowUp(true),
     onHideFollowUp: () => setShowFollowUp(false),
     onFollowUpMessageChange: setFollowUpMessage,
-    onSubmitFollowUp: submitFollowUp,
+    onSubmitFollowUp: () => void run("follow-up", followUpMessage),
   };
 
   if (variant === "needs-attention") {

@@ -6,6 +6,7 @@ import { useAuth } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
 import { ProjectDetailView } from "@/components/project/project-detail-view";
 import { ProjectSetupLoadingCard } from "@/components/project/project-setup-loading-card";
+import { waitForClerkSession } from "@/lib/auth/clerk-session-ready";
 import { persistGuestProjectToken } from "@/lib/auth/guest-project-session";
 import {
   ensureGuestProjectClaimed,
@@ -41,6 +42,20 @@ export function ProjectDetailClientFallback({
 
     void (async () => {
       try {
+        // A link opened while signed out (from an email, say): send them to
+        // sign in and back here. If the session comes back on the way, the
+        // sign-in page returns them straight to the project.
+        const sessionToken = await waitForClerkSession(getToken, {
+          maxAttempts: 5,
+        });
+        if (!sessionToken) {
+          setStatus("Taking you to sign in…");
+          window.location.replace(
+            `/sign-in?redirect_url=${encodeURIComponent(window.location.href)}`
+          );
+          return;
+        }
+
         setStatus("Finishing account setup…");
         await ensureGuestProjectClaimed(projectId, getToken, guestToken);
 
@@ -70,6 +85,7 @@ export function ProjectDetailClientFallback({
         <ProjectSetupLoadingCard
           title="Could not load project"
           description={error}
+          loading={false}
         />
         <div className="mt-4 flex justify-center gap-2">
           <Button type="button" onClick={() => window.location.reload()}>

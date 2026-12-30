@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
+import { useAuth } from "@clerk/nextjs";
 import { Check, Loader2, MessageSquare, X } from "lucide-react";
 import { IconActionButton } from "@/components/review/icon-action-button";
 import { EstimateRangeHeader } from "@/components/estimate/estimate-range-inputs";
@@ -26,6 +27,7 @@ import {
   formatContractorViewChangeStatus,
   isContractorCommentOnItem,
 } from "@/lib/contractor/review-change-status";
+import { sendSuggestionAction } from "@/lib/suggestions/suggestion-actions-client";
 import { snapshotItemToScopeItem } from "@/lib/contractor/review-scope-snapshot";
 import { buildSubmittedEstimateDisplay } from "@/lib/estimates/submitted-estimate-display";
 import type { SubmittedEstimateDisplay } from "@/lib/estimates/submitted-estimate-display";
@@ -117,45 +119,35 @@ function InlineSuggestionActions({
   variant,
   onRespond,
   onUpdated,
+  onError,
 }: {
   projectId: string;
   suggestion: ScopeSuggestionWithMeta;
   variant: "comment" | "add";
   onRespond: () => void;
   onUpdated: () => void;
+  onError: (message: string | null) => void;
 }) {
-  const [loading, setLoading] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { getToken } = useAuth();
+  const [loading, setLoading] = useState<"accept" | "reject" | null>(null);
 
-  async function accept() {
-    setLoading("accept");
-    setError(null);
-    const response = await fetch(
-      `/api/projects/${projectId}/suggestions/${suggestion.id}/accept`,
-      { method: "POST" }
-    );
-    setLoading(null);
-    if (response.ok) {
+  async function decide(action: "accept" | "reject") {
+    setLoading(action);
+    onError(null);
+    try {
+      await sendSuggestionAction({
+        projectId,
+        suggestionId: suggestion.id,
+        action,
+        getToken,
+      });
       onUpdated();
-    } else {
-      const data = await response.json();
-      setError(data.error ?? "Could not accept suggestion.");
-    }
-  }
-
-  async function dismiss() {
-    setLoading("dismiss");
-    setError(null);
-    const response = await fetch(
-      `/api/projects/${projectId}/suggestions/${suggestion.id}/reject`,
-      { method: "POST" }
-    );
-    setLoading(null);
-    if (response.ok) {
-      onUpdated();
-    } else {
-      const data = await response.json();
-      setError(data.error ?? "Could not dismiss suggestion.");
+    } catch (caught) {
+      onError(
+        caught instanceof Error ? caught.message : "Something went wrong."
+      );
+    } finally {
+      setLoading(null);
     }
   }
 
@@ -184,47 +176,44 @@ function InlineSuggestionActions({
   }
 
   return (
-    <>
-      <div className="flex shrink-0 items-center gap-0.5">
-        <IconActionButton
-          label="Respond"
-          onClick={onRespond}
-          disabled={loading !== null}
-        >
-          <MessageSquare className="h-4 w-4" aria-hidden />
-        </IconActionButton>
-        {variant === "add" ? (
-          <>
-            <IconActionButton
-              label="Accept"
-              onClick={accept}
-              disabled={loading !== null}
-              loading={loading === "accept"}
-            >
-              <Check className="h-4 w-4" aria-hidden />
-            </IconActionButton>
-            <IconActionButton
-              label="Decline"
-              onClick={dismiss}
-              disabled={loading !== null}
-              loading={loading === "dismiss"}
-            >
-              <X className="h-4 w-4" aria-hidden />
-            </IconActionButton>
-          </>
-        ) : (
+    <div className="flex shrink-0 items-center gap-0.5">
+      <IconActionButton
+        label="Respond"
+        onClick={onRespond}
+        disabled={loading !== null}
+      >
+        <MessageSquare className="h-4 w-4" aria-hidden />
+      </IconActionButton>
+      {variant === "add" ? (
+        <>
           <IconActionButton
-            label="Dismiss"
-            onClick={dismiss}
+            label="Accept"
+            onClick={() => void decide("accept")}
             disabled={loading !== null}
-            loading={loading === "dismiss"}
+            loading={loading === "accept"}
+          >
+            <Check className="h-4 w-4" aria-hidden />
+          </IconActionButton>
+          <IconActionButton
+            label="Decline"
+            onClick={() => void decide("reject")}
+            disabled={loading !== null}
+            loading={loading === "reject"}
           >
             <X className="h-4 w-4" aria-hidden />
           </IconActionButton>
-        )}
-      </div>
-      {error ? <p className="text-sm text-red-600">{error}</p> : null}
-    </>
+        </>
+      ) : (
+        <IconActionButton
+          label="Dismiss"
+          onClick={() => void decide("reject")}
+          disabled={loading !== null}
+          loading={loading === "reject"}
+        >
+          <X className="h-4 w-4" aria-hidden />
+        </IconActionButton>
+      )}
+    </div>
   );
 }
 
@@ -239,6 +228,7 @@ function InlineRespondForm({
   onCancel: () => void;
   onUpdated: () => void;
 }) {
+  const { getToken } = useAuth();
   const [loading, setLoading] = useState(false);
   const [respondMessage, setRespondMessage] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -247,20 +237,21 @@ function InlineRespondForm({
     event.preventDefault();
     setLoading(true);
     setError(null);
-    const response = await fetch(
-      `/api/projects/${projectId}/suggestions/${suggestionId}/follow-up`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: respondMessage }),
-      }
-    );
-    setLoading(false);
-    if (response.ok) {
+    try {
+      await sendSuggestionAction({
+        projectId,
+        suggestionId,
+        action: "follow-up",
+        message: respondMessage,
+        getToken,
+      });
       onUpdated();
-    } else {
-      const data = await response.json();
-      setError(data.error ?? "Could not send response.");
+    } catch (caught) {
+      setError(
+        caught instanceof Error ? caught.message : "Could not send response."
+      );
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -297,6 +288,7 @@ function InlineSnapshotSuggestion({
   onUpdated: () => void;
 }) {
   const [showRespond, setShowRespond] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
   const isAdd = snapshotSuggestion.suggestion_type === "add";
   const variant = isAdd ? "add" : "comment";
   const showActions = Boolean(liveSuggestion);
@@ -359,12 +351,21 @@ function InlineSnapshotSuggestion({
                 projectId={projectId}
                 suggestion={liveSuggestion!}
                 variant={variant}
-                onRespond={() => setShowRespond(true)}
+                onRespond={() => {
+                  setActionError(null);
+                  setShowRespond(true);
+                }}
                 onUpdated={onUpdated}
+                onError={setActionError}
               />
             </div>
           ) : null}
         </div>
+        {actionError ? (
+          <p className="pt-2 text-sm text-red-600" role="alert">
+            {actionError}
+          </p>
+        ) : null}
       </div>
 
       {showActions && showRespond ? (

@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@clerk/nextjs";
 import { Loader2 } from "lucide-react";
+import { authenticatedFetch } from "@/lib/auth/authenticated-fetch-client";
 import { SuggestionCard } from "@/components/suggestions/suggestion-card";
 import { SectionSurface } from "@/components/layout/page-section";
 import type { ScopeSuggestionWithMeta } from "@/types";
@@ -20,23 +22,28 @@ export function NeedsAttentionPanel({
   previewApiBase?: string;
 }) {
   const router = useRouter();
+  const { getToken } = useAuth();
   const [suggestions, setSuggestions] = useState<ScopeSuggestionWithMeta[]>([]);
   const [loading, setLoading] = useState(true);
 
   const loadSuggestions = useCallback(async () => {
     try {
-      const suggestionsPath = previewApiBase
-        ? `${previewApiBase}/suggestions`
-        : `/api/projects/${projectId}/suggestions`;
-      const response = await fetch(suggestionsPath);
+      const response = previewApiBase
+        ? await fetch(`${previewApiBase}/suggestions`)
+        : await authenticatedFetch(
+            getToken,
+            `/api/projects/${projectId}/suggestions`
+          );
       const data = await response.json();
       if (response.ok) {
         setSuggestions(data.suggestions ?? []);
       }
+    } catch (error) {
+      console.error("Could not load suggestions:", error);
     } finally {
       setLoading(false);
     }
-  }, [previewApiBase, projectId]);
+  }, [getToken, previewApiBase, projectId]);
 
   useEffect(() => {
     loadSuggestions();
