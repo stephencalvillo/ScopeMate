@@ -1,12 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, Trash2 } from "lucide-react";
-import { IconActionButton } from "@/components/review/icon-action-button";
+import { Pencil } from "lucide-react";
 import { ScopeItemContent } from "@/components/scope/scope-item-content";
+import {
+  ScopeItemEditActions,
+  editInputKeyHandler,
+  editRowProps,
+} from "@/components/scope/scope-item-edit-actions";
 import { ScopeItemShell } from "@/components/scope/scope-item-shell";
 import { useScopeItemMutations } from "@/components/scope/use-scope-item-mutations";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -15,6 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { hoverRevealOnDesktopClassName, cn } from "@/lib/utils";
 import type { ScopeItem, ScopeItemPriority } from "@/types";
 
 export function ScopeItemRow({
@@ -50,11 +54,34 @@ export function ScopeItemRow({
     }
   }
 
+  function cancelEditing() {
+    setText(item.text);
+    setPriority(item.priority);
+    setEditing(false);
+  }
+
   return (
-    <ScopeItemShell interactive={!editing} className={editing ? undefined : "pl-0"}>
+    <ScopeItemShell
+      {...(editing ? {} : editRowProps(() => setEditing(true)))}
+      interactive={!editing}
+      className={
+        editing
+          ? "py-3"
+          : "cursor-pointer pl-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)]"
+      }
+    >
       {editing ? (
         <div className="space-y-3">
-          <Input value={text} onChange={(event) => setText(event.target.value)} />
+          <Input
+            autoFocus
+            aria-label="Scope item"
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            onKeyDown={editInputKeyHandler(
+              () => void saveChanges(),
+              cancelEditing
+            )}
+          />
           <Select
             value={priority}
             onValueChange={(value) => setPriority(value as ScopeItemPriority)}
@@ -68,39 +95,25 @@ export function ScopeItemRow({
               <SelectItem value="optional">Optional</SelectItem>
             </SelectContent>
           </Select>
-          <div className="flex gap-2">
-            <Button size="sm" onClick={() => void saveChanges()} disabled={saving}>
-              {saving ? "Saving..." : "Save"}
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => {
-                setText(item.text);
-                setPriority(item.priority);
-                setEditing(false);
-              }}
-            >
-              Cancel
-            </Button>
-          </div>
+          <ScopeItemEditActions
+            saving={saving}
+            onSave={() => void saveChanges()}
+            onCancel={cancelEditing}
+            onRemove={() => void removeItem(item)}
+          />
         </div>
       ) : (
         <ScopeItemContent
           item={item}
           showBullet
           actions={
-            <>
-              <IconActionButton label="Edit" onClick={() => setEditing(true)}>
-                <Pencil className="h-4 w-4" />
-              </IconActionButton>
-              <IconActionButton
-                label="Remove"
-                onClick={() => void removeItem(item)}
-              >
-                <Trash2 className="h-4 w-4" />
-              </IconActionButton>
-            </>
+            <Pencil
+              className={cn(
+                "h-4 w-4 text-neutral-900 transition-opacity",
+                hoverRevealOnDesktopClassName
+              )}
+              aria-hidden
+            />
           }
         />
       )}

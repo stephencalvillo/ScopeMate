@@ -19,13 +19,12 @@ export function ScopeItemShell({
   children,
   interactive = false,
   className,
-}: {
-  children: React.ReactNode;
+  ...props
+}: React.ComponentProps<"div"> & {
   interactive?: boolean;
-  className?: string;
 }) {
   return (
-    <div className={scopeItemShellClassName({ interactive, className })}>
+    <div {...props} className={scopeItemShellClassName({ interactive, className })}>
       {children}
     </div>
   );

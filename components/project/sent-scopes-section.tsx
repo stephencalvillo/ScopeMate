@@ -31,11 +31,12 @@ import type {
 } from "@/types";
 
 /**
- * Quiet row action. Same hit area as a default button (`h-11 px-5`) on a faint
- * grey fill, with no stroke or shadow.
+ * Quiet row label, sized like a default button on a faint grey fill. With a
+ * mouse it stays hidden until its row is hovered or focused; touch screens
+ * can't hover, so there it always shows.
  */
 const sentScopeActionClassName =
-  "inline-flex h-11 shrink-0 max-sm:ml-9 max-sm:self-start cursor-pointer items-center justify-center whitespace-nowrap rounded-none border-0 bg-neutral-100 px-5 py-2 text-sm font-medium text-neutral-900 shadow-none transition-colors duration-150 hover:bg-neutral-200 hover:text-neutral-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] active:bg-neutral-200 active:shadow-none";
+  "inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap bg-neutral-100 px-5 py-2 text-sm font-medium text-neutral-900 transition duration-150 group-hover:bg-neutral-200 max-sm:ml-9 max-sm:self-start sm:[@media(hover:hover)]:opacity-0 sm:[@media(hover:hover)]:group-hover:opacity-100 sm:[@media(hover:hover)]:group-focus-visible:opacity-100";
 
 type SentScopesData = Pick<OwnerActivityData, "invitations" | "suggestions">;
 
@@ -187,29 +188,26 @@ export function SentScopesSection({
         <SectionSurface className="-mx-[var(--page-padding-x)] -mt-8 border-x-0 border-t-0 border-black bg-transparent p-0">
           <ul className="divide-y divide-black">
             {rows.map((row) => {
-              const isReview = row.action === "review";
+              const openRow = () => {
+                if (row.action === "share") void openShareDialog();
+                else openReview(row);
+              };
 
               return (
                 <li key={row.id}>
+                  {/* The whole row is the button; the label on the right only
+                      shows what a click does. */}
                   <div
-                    className={cn(
-                      "flex w-full flex-col gap-3 px-[var(--page-padding-x)] py-4 text-left sm:flex-row sm:items-center",
-                      isReview &&
-                        "cursor-pointer transition-colors hover:bg-neutral-50/80"
-                    )}
-                    role={isReview ? "button" : undefined}
-                    tabIndex={isReview ? 0 : undefined}
-                    onClick={isReview ? () => openReview(row) : undefined}
-                    onKeyDown={
-                      isReview
-                        ? (event) => {
-                            if (event.key === "Enter" || event.key === " ") {
-                              event.preventDefault();
-                              openReview(row);
-                            }
-                          }
-                        : undefined
-                    }
+                    className="group flex w-full cursor-pointer flex-col gap-3 px-[var(--page-padding-x)] py-4 text-left transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)] sm:flex-row sm:items-center"
+                    role="button"
+                    tabIndex={0}
+                    onClick={openRow}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        openRow();
+                      }
+                    }}
                   >
                     <div className="flex min-w-0 flex-1 items-start gap-3">
                       <RowIcon kind={row.kind} />
@@ -220,33 +218,15 @@ export function SentScopesSection({
                         <p className="text-sm text-neutral-900">{row.meta}</p>
                       </div>
                     </div>
-                    {row.action === "share" ? (
-                      <button
-                        type="button"
-                        className={sentScopeActionClassName}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          void openShareDialog();
-                        }}
-                      >
-                        Share again
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        className={sentScopeActionClassName}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          openReview(row);
-                        }}
-                      >
-                        {/* Nothing left to decide once an estimate is accepted,
-                            except questions still waiting for a reply. */}
-                        {acceptedInvitationId && row.kind !== "question"
+                    <span className={sentScopeActionClassName}>
+                      {/* Nothing left to decide once an estimate is accepted,
+                          except questions still waiting for a reply. */}
+                      {row.action === "share"
+                        ? "Share again"
+                        : acceptedInvitationId && row.kind !== "question"
                           ? "View"
                           : "Review"}
-                      </button>
-                    )}
+                    </span>
                   </div>
                 </li>
               );

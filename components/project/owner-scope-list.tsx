@@ -1,16 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, Trash2 } from "lucide-react";
-import { IconActionButton } from "@/components/review/icon-action-button";
+import { Pencil } from "lucide-react";
 import { InlineSnapshotSuggestion } from "@/components/review/reviewed-scope-snapshot-view";
 import { ScopeItemAddField } from "@/components/scope/scope-item-add-field";
 import {
   ScopeItemBullet,
   ScopeListTextIndent,
 } from "@/components/scope/scope-item-content";
+import {
+  ScopeItemEditActions,
+  editInputKeyHandler,
+  editRowProps,
+} from "@/components/scope/scope-item-edit-actions";
 import { useScopeItemMutations } from "@/components/scope/use-scope-item-mutations";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScopeCategoryGroup } from "@/components/scope/scope-category-group";
 import type {
@@ -21,7 +24,7 @@ import {
   compareScopeCategories,
   type ScopeCategoryGroup as ScopeCategoryGroupData,
 } from "@/lib/scope/group-by-category";
-import { cn } from "@/lib/utils";
+import { cn, hoverRevealOnDesktopClassName } from "@/lib/utils";
 import type { ScopeItem, ScopeSuggestionWithMeta } from "@/types";
 
 /** Set once the homeowner has accepted an estimate. */
@@ -90,35 +93,39 @@ function QuietScopeItem({
     }
   }
 
+  function cancelEditing() {
+    setText(item.text);
+    setEditing(false);
+  }
+
   if (editing) {
     return (
       <div className="space-y-3">
-        <Input value={text} onChange={(event) => setText(event.target.value)} />
-        <div className="flex gap-2">
-          <Button
-            size="sm"
-            onClick={() => void saveChanges()}
-            disabled={saving}
-          >
-            {saving ? "Saving..." : "Save"}
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => {
-              setText(item.text);
-              setEditing(false);
-            }}
-          >
-            Cancel
-          </Button>
-        </div>
+        <Input
+          autoFocus
+          aria-label="Scope item"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          onKeyDown={editInputKeyHandler(
+            () => void saveChanges(),
+            cancelEditing,
+          )}
+        />
+        <ScopeItemEditActions
+          saving={saving}
+          onSave={() => void saveChanges()}
+          onCancel={cancelEditing}
+          onRemove={() => void removeItem(item)}
+        />
       </div>
     );
   }
 
   return (
-    <div className="group flex items-start gap-3">
+    <div
+      {...editRowProps(() => setEditing(true))}
+      className="group -mx-2 flex cursor-pointer items-start gap-3 px-2 py-1 transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)]"
+    >
       <div className="flex min-w-0 flex-1 items-start gap-2">
         <ScopeItemBullet />
         <div className="min-w-0 flex-1 space-y-1">
@@ -136,14 +143,13 @@ function QuietScopeItem({
           ) : null}
         </div>
       </div>
-      <div className="flex shrink-0 items-center">
-        <IconActionButton label="Edit" onClick={() => setEditing(true)}>
-          <Pencil className="h-4 w-4" />
-        </IconActionButton>
-        <IconActionButton label="Remove" onClick={() => void removeItem(item)}>
-          <Trash2 className="h-4 w-4" />
-        </IconActionButton>
-      </div>
+      <Pencil
+        className={cn(
+          "mt-1 h-4 w-4 shrink-0 text-neutral-900 transition-opacity",
+          hoverRevealOnDesktopClassName,
+        )}
+        aria-hidden
+      />
     </div>
   );
 }
