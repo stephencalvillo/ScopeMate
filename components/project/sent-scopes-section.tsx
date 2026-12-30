@@ -18,6 +18,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { SectionSurface } from "@/components/layout/page-section";
+import { cn } from "@/lib/utils";
 import { authenticatedFetch } from "@/lib/auth/authenticated-fetch-client";
 import { buildSentScopeRows, type SentScopeRow } from "@/lib/project/sent-scope-rows";
 import { useProjectShareDialog } from "@/components/project/project-share-ui";
@@ -27,35 +28,27 @@ import type {
 } from "@/types";
 
 /**
- * Quiet row action. Same hit area as a default button (`h-11 px-5`, 4px corners)
- * with no fill, stroke, or shadow until hover.
+ * Quiet row action. Same hit area as a default button (`h-11 px-5`) on a faint
+ * grey fill, with no stroke or shadow.
  */
 const sentScopeActionClassName =
-  "inline-flex h-11 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-none border-0 bg-transparent px-5 py-2 text-sm font-medium text-neutral-900 shadow-none transition-colors duration-150 hover:bg-black/10 hover:text-neutral-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] active:bg-black/10 active:shadow-none";
+  "inline-flex h-11 shrink-0 max-sm:ml-9 max-sm:self-start cursor-pointer items-center justify-center whitespace-nowrap rounded-none border-0 bg-neutral-100 px-5 py-2 text-sm font-medium text-neutral-900 shadow-none transition-colors duration-150 hover:bg-neutral-200 hover:text-neutral-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] active:bg-neutral-200 active:shadow-none";
 
 /** Rows shown before "Show more". */
 const COLLAPSED_ROW_COUNT = 3;
 
 function RowIcon({ kind }: { kind: SentScopeRow["kind"] }) {
-  if (kind === "question") {
-    return (
-      <CircleAlert
-        className="h-4 w-4 shrink-0 text-red-500"
-        aria-hidden
-      />
-    );
-  }
-
-  if (kind === "submitted") {
-    return (
-      <CheckCircle2
-        className="h-4 w-4 shrink-0 text-emerald-600"
-        aria-hidden
-      />
-    );
-  }
-
-  return <FileText className="h-4 w-4 shrink-0 text-neutral-900" aria-hidden />;
+  return (
+    <span className="flex h-6 w-6 shrink-0 items-center justify-center bg-neutral-100">
+      {kind === "question" ? (
+        <CircleAlert className="h-4 w-4 text-red-500" aria-hidden />
+      ) : kind === "submitted" ? (
+        <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden />
+      ) : (
+        <FileText className="h-4 w-4 text-neutral-900" aria-hidden />
+      )}
+    </span>
+  );
 }
 
 export function SentScopesSection({
@@ -143,7 +136,8 @@ export function SentScopesSection({
           opens the link.
         </p>
       ) : (
-        <SectionSurface className="border-black p-0">
+        // Phones: edge-to-edge divider lines instead of a box, like the scope list.
+        <SectionSurface className="border-black p-0 max-md:-mx-[var(--page-padding-x)] max-md:border-x-0 max-md:bg-transparent">
           <ul>
             {visibleRows.map((row, index) => {
               const isReview = row.action === "review";
@@ -153,16 +147,16 @@ export function SentScopesSection({
                   key={row.id}
                   className={
                     index < visibleRows.length - 1 || hiddenCount > 0
-                      ? "border-b border-[var(--border)]"
+                      ? "border-b border-black md:border-[var(--border)]"
                       : undefined
                   }
                 >
                   <div
-                    className={
-                      isReview
-                        ? "flex w-full cursor-pointer flex-col gap-3 px-4 py-3.5 text-left transition-colors hover:bg-neutral-50/80 sm:flex-row sm:items-center sm:gap-3"
-                        : "flex w-full flex-col gap-3 px-4 py-3.5 text-left sm:flex-row sm:items-center sm:gap-3"
-                    }
+                    className={cn(
+                      "flex w-full flex-col gap-3 px-[var(--page-padding-x)] py-4 text-left sm:flex-row sm:items-center md:px-4",
+                      isReview &&
+                        "cursor-pointer transition-colors hover:bg-neutral-50/80"
+                    )}
                     role={isReview ? "button" : undefined}
                     tabIndex={isReview ? 0 : undefined}
                     onClick={isReview ? () => openReview(row) : undefined}
@@ -177,14 +171,14 @@ export function SentScopesSection({
                         : undefined
                     }
                   >
-                    <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <RowIcon kind={row.kind} />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-neutral-900">
-                        {row.title}
-                      </p>
-                      <p className="text-sm text-neutral-900">{row.meta}</p>
-                    </div>
+                    <div className="flex min-w-0 flex-1 items-start gap-3">
+                      <RowIcon kind={row.kind} />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-neutral-900">
+                          {row.title}
+                        </p>
+                        <p className="text-sm text-neutral-900">{row.meta}</p>
+                      </div>
                     </div>
                     {row.action === "share" ? (
                       <button
