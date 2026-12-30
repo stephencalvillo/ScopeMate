@@ -1,9 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 import { ContractorEmptyState } from "@/components/contractor/contractor-empty-state";
+import { ContractorProjectRow } from "@/components/contractor/contractor-project-row";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,7 +15,6 @@ import {
 import { formatReviewDate } from "@/lib/contractor/review-display";
 import { formatProjectLocation } from "@/lib/location/parse";
 import type { ContractorReviewListItem } from "@/lib/contractor/review-list-item";
-import { formatProjectTypeLabel } from "@/types";
 import { cn } from "@/lib/utils";
 
 const FILTERS: Array<{ id: BidHistoryFilter; label: string }> = [
@@ -32,7 +30,6 @@ function bidHistoryMeta(item: ContractorReviewListItem) {
     item.invitation.review?.submitted_at ??
     item.invitation.updated_at;
   const parts = [
-    formatProjectTypeLabel(item.project.project_type),
     formatProjectLocation(item.project),
     item.proposal_range ? `Estimate ${item.proposal_range}` : null,
     submittedAt ? formatReviewDate(submittedAt) : null,
@@ -45,27 +42,16 @@ function BidHistoryRow({ item }: { item: ContractorReviewListItem }) {
   const outcome = getBidHistoryOutcome(item);
 
   return (
-    <Link href={`/contractor/bids/${item.invitation.id}`} className="block">
-      <div className="px-[var(--page-padding-x)] py-4 transition-colors hover:bg-neutral-50/80">
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0 space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="text-sm font-medium text-neutral-900">
-                {item.project.title}
-              </p>
-              <Badge variant={bidHistoryOutcomeBadgeVariant(outcome)}>
-                {bidHistoryOutcomeLabel(outcome)}
-              </Badge>
-            </div>
-            <p className="text-sm text-neutral-900">{bidHistoryMeta(item)}</p>
-          </div>
-          <ChevronRight
-            className="mt-0.5 h-4 w-4 shrink-0 text-neutral-900"
-            aria-hidden
-          />
-        </div>
-      </div>
-    </Link>
+    <ContractorProjectRow
+      href={`/contractor/bids/${item.invitation.id}`}
+      title={item.project.title}
+      meta={bidHistoryMeta(item)}
+      badge={
+        <Badge variant={bidHistoryOutcomeBadgeVariant(outcome)}>
+          {bidHistoryOutcomeLabel(outcome)}
+        </Badge>
+      }
+    />
   );
 }
 
