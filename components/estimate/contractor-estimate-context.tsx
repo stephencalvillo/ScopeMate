@@ -33,6 +33,7 @@ import {
   roundMoney,
   sumLineItems,
 } from "@/lib/estimates/money";
+import { paymentPlanProblem, type PaymentPlan } from "@/lib/estimates/payment-plan";
 import type { ContractorEstimate, EstimateLineItem, ScopeItem, ScopeSuggestion } from "@/types";
 
 type ContractorEstimateContextValue = {
@@ -77,6 +78,13 @@ type ContractorEstimateContextValue = {
   submitProposal: () => Promise<void>;
   persistDraftForReview: () => Promise<void>;
   hasPricing: boolean;
+  /** null until the contractor or their usual plan sets one. */
+  paymentPlan: PaymentPlan | null;
+  setPaymentPlan: (plan: PaymentPlan) => void;
+  usualPaymentPlan: PaymentPlan | null;
+  /** Only contractors with a profile have somewhere to keep a usual plan. */
+  canSaveUsualPlan: boolean;
+  markUsualPaymentPlan: (plan: PaymentPlan) => void;
 };
 
 const ContractorEstimateContext =
@@ -246,6 +254,15 @@ export function ContractorEstimateProvider({
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const autoGenerateAttempted = useRef(false);
+  const seenInitialEstimate = useRef(initialEstimate);
+  const [paymentPlan, setPaymentPlanState] = useState<PaymentPlan | null>(
+    initialEstimate?.payment_plan ?? null
+  );
+  const [usualPaymentPlan, setUsualPaymentPlan] = useState<PaymentPlan | null>(
+    null
+  );
+  const [canSaveUsualPlan, setCanSaveUsualPlan] = useState(false);
+  const usualPlanRequested = useRef(false);
 
   function mergeDraftAddEntries(
     baseEntries: DraftEstimateEntry[],
@@ -280,6 +297,9 @@ export function ContractorEstimateProvider({
       );
 
       setEstimate(nextEstimate);
+      if (nextEstimate?.payment_plan) {
+        setPaymentPlanState(nextEstimate.payment_plan);
+      }
       setPricingModeState(nextPricingMode);
       if (!priceInputModeChosen.current) {
         setPriceInputModeState(
@@ -336,6 +356,10 @@ export function ContractorEstimateProvider({
 
   useEffect(() => {
     if (!initialEstimate) return;
+    // Each copy from the page is applied once. Applying it again after a save
+    // would put back what was there before the save.
+    if (seenInitialEstimate.current === initialEstimate) return;
+    seenInitialEstimate.current = initialEstimate;
     if (canEdit && dirty) return;
 
     applyEstimateToState(initialEstimate);
@@ -477,6 +501,27 @@ export function ContractorEstimateProvider({
     void generateDraft();
   }, [canEdit, generateDraft, generating, hasPricing, loading, submitted]);
 
+  // Start new estimates with the contractor's usual plan. People without an
+  // account just don't have one.
+  useEffect(() => {
+    if (!canEdit || loading || usualPlanRequested.current) return;
+    usualPlanRequested.current = true;
+
+    void (async () => {
+      try {
+        const response = await signedInFetch("/api/contractor/payment-plan");
+        if (!response.ok) return;
+        const data = await response.json();
+        const plan = (data.plan ?? null) as PaymentPlan | null;
+        setCanSaveUsualPlan(Boolean(data.canSave));
+        setUsualPaymentPlan(plan);
+        if (plan?.length) setPaymentPlanState((current) => current ?? plan);
+      } catch {
+        // The plan is optional, so carry on without it.
+      }
+    })();
+  }, [canEdit, loading, signedInFetch]);
+
   const getEntryForScopeItem = useCallback(
     (scopeItemId: string) =>
       entries.find((entry) => entry.scope_item_id === scopeItemId),
@@ -497,6 +542,11 @@ export function ContractorEstimateProvider({
   function markDirty() {
     setDirty(true);
     setMessage(null);
+  }
+
+  function setPaymentPlan(plan: PaymentPlan) {
+    setPaymentPlanState(plan);
+    markDirty();
   }
 
   function updateScopeItemEstimate(
@@ -645,10 +695,21 @@ export function ContractorEstimateProvider({
       throw new Error("Add at least one price before saving.");
     }
 
+    const planProblem = paymentPlanProblem(paymentPlan ?? [], {
+      minTotal: priceInputMode === "flat" ? computedMaxTotal : computedMinTotal,
+      maxTotal: computedMaxTotal,
+    });
+    if (planProblem) {
+      throw new Error(`Check your payment plan. ${planProblem}`);
+    }
+
     const response = await reviewAuthenticatedFetch(getToken, token, "/estimate", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ line_items: payload }),
+      body: JSON.stringify({
+        line_items: payload,
+        ...(paymentPlan ? { payment_plan: paymentPlan } : {}),
+      }),
     });
     const data = await response.json();
 
@@ -754,6 +815,11 @@ export function ContractorEstimateProvider({
           await persistDraft();
         },
         hasPricing,
+        paymentPlan,
+        setPaymentPlan,
+        usualPaymentPlan,
+        canSaveUsualPlan,
+        markUsualPaymentPlan: setUsualPaymentPlan,
       }}
     >
       {children}

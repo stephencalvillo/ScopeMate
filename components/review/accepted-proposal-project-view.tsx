@@ -1,3 +1,4 @@
+import { PaymentPlanSummary } from "@/components/estimate/payment-plan-summary";
 import { ProposalDisclaimerInfo } from "@/components/estimate/proposal-disclaimer-info";
 import { ReadOnlyProposalEstimate } from "@/components/contractor/read-only-proposal-estimate";
 import { SharedPhotoGallery } from "@/components/share/shared-photo-gallery";
@@ -168,6 +169,7 @@ function ContractorProjectEstimateSection({
           {description ? <p className="lg:inline">{description}</p> : null}
         </div>
       ) : null}
+      <PaymentPlanSummary estimate={estimate} />
       {footer}
     </>
   );

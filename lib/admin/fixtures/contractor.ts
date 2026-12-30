@@ -1,3 +1,4 @@
+import { STARTER_PAYMENT_PLAN } from "@/lib/estimates/payment-plan";
 import type { ContractorBidDetail } from "@/lib/contractor/bid-history";
 import type { ContractorReviewListItem } from "@/lib/contractor/review-list-item";
 import type { ProjectReadinessSummary } from "@/lib/project/readiness-summary";
@@ -143,6 +144,7 @@ const previewEstimate: ContractorEstimate = {
   invitation_id: PREVIEW_INVITATION_ID,
   status: "submitted",
   total: 29850,
+  payment_plan: STARTER_PAYMENT_PLAN,
   submitted_at: PREVIEW_TIMESTAMP,
   created_at: PREVIEW_TIMESTAMP,
   updated_at: PREVIEW_TIMESTAMP,

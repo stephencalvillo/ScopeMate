@@ -1,6 +1,7 @@
 "use client";
 
 import { ContractorEstimateBar } from "@/components/estimate/contractor-estimate-bar";
+import { ContractorPaymentPlanSection } from "@/components/estimate/contractor-payment-plan-section";
 import { useContractorEstimate } from "@/components/estimate/contractor-estimate-context";
 import {
   EstimatePriceInputModeControl,
@@ -94,6 +95,8 @@ export function ContractorReviewEstimateBody({
         ) : (
           <>
             <ContractorEstimateBar />
+
+            <ContractorPaymentPlanSection />
 
             <PageSection
               title="General notes"

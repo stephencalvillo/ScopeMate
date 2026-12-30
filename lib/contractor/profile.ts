@@ -11,6 +11,7 @@ import {
   formatProposalRange,
   proposalRangeFromLineItems,
 } from "@/lib/estimates/money";
+import type { PaymentPlan } from "@/lib/estimates/payment-plan";
 import type {
   ContractorInvitationWithReview,
   ContractorProfile,
@@ -70,6 +71,22 @@ export async function getContractorProfile(
 
   if (error) throw error;
   return (data as ContractorProfile | null) ?? null;
+}
+
+/** Saves the plan that new estimates start with. */
+export async function saveUsualPaymentPlan(userId: string, plan: PaymentPlan) {
+  const supabase = createServiceClient();
+  const { data, error } = await supabase
+    .from("contractor_profiles")
+    .update({ payment_plan: plan, updated_at: new Date().toISOString() })
+    .eq("user_id", userId)
+    .select("user_id")
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) {
+    throw new ForbiddenError("Set up your contractor profile first.");
+  }
 }
 
 export async function linkInvitationsToContractor(user: Pick<User, "id" | "email">) {

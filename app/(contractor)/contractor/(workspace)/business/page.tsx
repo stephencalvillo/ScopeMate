@@ -1,9 +1,11 @@
 import { redirect } from "next/navigation";
 import { ContractorBusinessInfoForm } from "@/components/contractor/contractor-business-info-form";
+import { ContractorUsualPaymentPlanForm } from "@/components/contractor/contractor-usual-payment-plan-form";
 import { MyProjectsBreadcrumb } from "@/components/layout/my-projects-breadcrumb";
 import { PageBreadcrumbHeader } from "@/components/layout/page-breadcrumb-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { ensureUserRecord } from "@/lib/auth/clerk";
+import { parsePaymentPlan } from "@/lib/estimates/payment-plan";
 import {
   completeContractorSetupIfReady,
   getContractorProfile,
@@ -43,6 +45,14 @@ export default async function ContractorBusinessInfoPage() {
             defaultCompanyName={contractorProfile.company_name}
             defaultContactName={contractorProfile.contact_name}
             defaultServiceArea={contractorProfile.service_area ?? ""}
+          />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="p-6 md:p-8">
+          <ContractorUsualPaymentPlanForm
+            defaultPlan={parsePaymentPlan(contractorProfile.payment_plan) ?? []}
           />
         </CardContent>
       </Card>

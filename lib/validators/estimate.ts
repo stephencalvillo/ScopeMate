@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { paymentPlanSchema } from "@/lib/estimates/payment-plan";
 
 export const estimateLineItemSchema = z.object({
   id: z.string().uuid().optional(),
@@ -10,4 +11,5 @@ export const estimateLineItemSchema = z.object({
 
 export const saveEstimateSchema = z.object({
   line_items: z.array(estimateLineItemSchema).min(1).max(100),
+  payment_plan: paymentPlanSchema.optional(),
 });

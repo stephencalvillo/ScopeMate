@@ -5,7 +5,7 @@ import { useContractorEstimate } from "@/components/estimate/contractor-estimate
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-function SegmentedToggle<T extends string>({
+export function SegmentedToggle<T extends string>({
   value,
   options,
   disabled,

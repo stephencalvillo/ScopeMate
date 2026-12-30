@@ -1,0 +1,159 @@
+"use client";
+
+import { Plus, X } from "lucide-react";
+import { SegmentedToggle } from "@/components/estimate/category-pricing-controls";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  MAX_PAYMENT_STEPS,
+  formatPaymentAmount,
+  paymentPlanAmounts,
+  paymentPlanProblem,
+  paymentStepPercent,
+  type PaymentPlan,
+  type PaymentPlanStep,
+  type PaymentPlanTotal,
+} from "@/lib/estimates/payment-plan";
+import { cn } from "@/lib/utils";
+
+/**
+ * Edits a payment plan. The last payment is always whatever is left, so the
+ * plan can't fail to add up. Without a `total` only the shares are shown.
+ */
+export function PaymentPlanEditor({
+  plan,
+  onChange,
+  total,
+  disabled = false,
+}: {
+  plan: PaymentPlan;
+  onChange: (plan: PaymentPlan) => void;
+  total?: PaymentPlanTotal | null;
+  disabled?: boolean;
+}) {
+  const amounts = total ? paymentPlanAmounts(plan, total) : null;
+  const problem = paymentPlanProblem(plan, total);
+
+  function updateStep(index: number, patch: Partial<PaymentPlanStep>) {
+    onChange(
+      plan.map((step, current) =>
+        current === index ? { ...step, ...patch } : step
+      )
+    );
+  }
+
+  function addStep() {
+    onChange([
+      ...plan.slice(0, -1),
+      { label: "", unit: "percent", value: 0 },
+      plan[plan.length - 1],
+    ]);
+  }
+
+  return (
+    <div className="@container space-y-4">
+      <ol className="divide-y divide-[var(--blueprint-line)] border-y border-[var(--blueprint-line)]">
+        {plan.map((step, index) => {
+          const isBalance = step.unit === "balance";
+          const percent = isBalance ? paymentStepPercent(plan, index) : null;
+          const name = step.label.trim() || `payment ${index + 1}`;
+
+          return (
+            <li
+              key={index}
+              className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 @min-[42rem]:flex-nowrap"
+            >
+              <Input
+                value={step.label}
+                maxLength={80}
+                disabled={disabled}
+                aria-label={`Payment ${index + 1} name`}
+                placeholder="What it's due for"
+                className="w-auto min-w-0 flex-1 basis-[calc(100%-3.5rem)] @min-[42rem]:basis-0"
+                onChange={(event) =>
+                  updateStep(index, { label: event.target.value })
+                }
+              />
+              {isBalance ? (
+                <p className="flex min-h-11 flex-1 items-center text-sm text-neutral-900 @min-[42rem]:w-[13rem] @min-[42rem]:flex-none">
+                  Remaining balance
+                  {percent !== null && percent > 0 ? ` (${percent}%)` : ""}
+                </p>
+              ) : (
+                <div className="order-1 flex items-center gap-2 @min-[42rem]:order-none @min-[42rem]:w-[13rem]">
+                  <Input
+                    type="number"
+                    min="0"
+                    step="any"
+                    inputMode="decimal"
+                    disabled={disabled}
+                    aria-label={`Amount for ${name}`}
+                    className="w-[6.5rem]"
+                    value={step.value || ""}
+                    onChange={(event) =>
+                      updateStep(index, {
+                        value: Math.max(0, Number(event.target.value) || 0),
+                      })
+                    }
+                    onFocus={(event) => event.target.select()}
+                  />
+                  <SegmentedToggle
+                    value={step.unit === "amount" ? "amount" : "percent"}
+                    disabled={disabled}
+                    options={[
+                      { value: "percent", label: "%" },
+                      { value: "amount", label: "$" },
+                    ]}
+                    onChange={(unit) => updateStep(index, { unit, value: 0 })}
+                  />
+                </div>
+              )}
+              {amounts ? (
+                <p
+                  className={cn(
+                    "ml-auto shrink-0 text-right text-sm font-medium text-neutral-900 @min-[42rem]:ml-0 @min-[42rem]:w-[9.5rem]",
+                    !isBalance && "order-2 @min-[42rem]:order-none"
+                  )}
+                >
+                  {formatPaymentAmount(amounts[index])}
+                </p>
+              ) : null}
+              {isBalance ? (
+                <span className="hidden w-11 shrink-0 @min-[42rem]:block" />
+              ) : (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-11 w-11 shrink-0"
+                  disabled={disabled}
+                  aria-label={`Remove ${name}`}
+                  onClick={() =>
+                    onChange(plan.filter((_, current) => current !== index))
+                  }
+                >
+                  <X className="h-4 w-4" aria-hidden />
+                </Button>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      {problem ? <p className="text-sm text-red-600">{problem}</p> : null}
+      <Button
+        type="button"
+        variant="secondary"
+        size="sm"
+        disabled={disabled || plan.length >= MAX_PAYMENT_STEPS}
+        onClick={addStep}
+      >
+        <Plus className="h-4 w-4" aria-hidden />
+        Add payment
+      </Button>
+      <p className="text-sm text-neutral-900">
+        Some states limit how much you can ask for as a deposit. Check the rules
+        where you work.
+      </p>
+    </div>
+  );
+}

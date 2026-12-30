@@ -41,6 +41,7 @@ export async function PUT(
     const estimate = await saveEstimateLineItems({
       review,
       lineItems: input.line_items,
+      paymentPlan: input.payment_plan,
     });
 
     return NextResponse.json({ estimate });

@@ -1,7 +1,17 @@
 import { ForbiddenError } from "@/lib/auth/clerk";
 import { isMissingTableError } from "@/lib/db/errors";
 import { createServiceClient } from "@/lib/db/supabase";
-import { lineItemTotal, normalizeEstimateRangeStorage, sumLineItems } from "@/lib/estimates/money";
+import {
+  lineItemTotal,
+  normalizeEstimateRangeStorage,
+  proposalRangeFromLineItems,
+  sumLineItems,
+} from "@/lib/estimates/money";
+import {
+  parsePaymentPlan,
+  paymentPlanProblem,
+  type PaymentPlan,
+} from "@/lib/estimates/payment-plan";
 import type {
   ContractorEstimate,
   ContractorReview,
@@ -33,6 +43,7 @@ function normalizeEstimate(
   return {
     ...estimate,
     total: Number(estimate.total),
+    payment_plan: parsePaymentPlan(estimate.payment_plan),
     line_items: lineItems.map(normalizeLineItem),
   };
 }
@@ -158,9 +169,12 @@ async function ensureEstimateRecord({
 export async function saveEstimateLineItems({
   review,
   lineItems,
+  paymentPlan,
 }: {
   review: ContractorReview;
   lineItems: EstimateLineItemInput[];
+  /** Left as it is when not given. */
+  paymentPlan?: PaymentPlan;
 }) {
   const estimate = await ensureEstimateRecord({
     projectId: review.project_id,
@@ -218,6 +232,7 @@ export async function saveEstimateLineItems({
     .from("contractor_estimates")
     .update({
       total,
+      ...(paymentPlan ? { payment_plan: paymentPlan } : {}),
       updated_at: now,
     })
     .eq("id", estimate.id)
@@ -266,6 +281,14 @@ export async function submitEstimateForReview(review: ContractorReview) {
 
   if ((estimate.line_items ?? []).length === 0) {
     throw new ForbiddenError("Add line items before submitting an estimate.");
+  }
+
+  const planProblem = paymentPlanProblem(
+    estimate.payment_plan ?? [],
+    proposalRangeFromLineItems(estimate.line_items ?? [])
+  );
+  if (planProblem) {
+    throw new ForbiddenError(`Check your payment plan. ${planProblem}`);
   }
 
   const supabase = createServiceClient();

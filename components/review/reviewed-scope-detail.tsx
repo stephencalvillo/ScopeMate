@@ -7,6 +7,7 @@ import {
   AcceptedProjectEstimateSection,
   AcceptedProjectHeader,
 } from "@/components/review/accepted-proposal-project-view";
+import { PaymentPlanSummary } from "@/components/estimate/payment-plan-summary";
 import {
   ProposalAcceptDockProvider,
   ProposalEstimateHeaderSection,
@@ -178,7 +179,12 @@ export function ReviewedScopeDetail({
           contractorName={displayContractorName(invitation)}
         >
           <ReviewEstimateColumns
-            rail={<ProposalEstimateHeaderSection layout="rail" />}
+            rail={
+              <div className="space-y-6">
+                <ProposalEstimateHeaderSection layout="rail" />
+                <PaymentPlanSummary estimate={estimate} />
+              </div>
+            }
             className="max-lg:pb-40"
           >
             {scopeColumn}

@@ -1,3 +1,4 @@
+import type { PaymentPlan } from "@/lib/estimates/payment-plan";
 export type UserRole = "homeowner" | "contractor" | "admin";
 
 export type ProjectStatus = "draft" | "scope_ready" | "shared" | "archived";
@@ -35,6 +36,8 @@ export interface ContractorEstimate {
   declined_at?: string | null;
   created_at: string;
   updated_at: string;
+  /** null = never set, [] = the contractor chose to have none. */
+  payment_plan?: PaymentPlan | null;
   line_items?: EstimateLineItem[];
 }
 
@@ -53,6 +56,8 @@ export interface ContractorProfile {
   service_area: string | null;
   phone: string | null;
   onboarding_completed_at: string | null;
+  /** The plan new estimates start with. */
+  payment_plan?: PaymentPlan | null;
   created_at: string;
   updated_at: string;
 }

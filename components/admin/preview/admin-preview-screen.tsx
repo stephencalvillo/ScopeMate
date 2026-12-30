@@ -8,6 +8,7 @@ import { ContractorBillingPanel } from "@/components/contractor/contractor-billi
 import { ContractorRatesPage } from "@/components/contractor/contractor-rates-page";
 import { ContractorOnboardingForm } from "@/components/contractor/contractor-onboarding-form";
 import { ContractorBusinessInfoForm } from "@/components/contractor/contractor-business-info-form";
+import { ContractorUsualPaymentPlanForm } from "@/components/contractor/contractor-usual-payment-plan-form";
 import { ContractorClientProjectForm } from "@/components/marketing/contractor-client-project-form";
 import { HomeownerDescribeForm } from "@/components/marketing/homeowner-describe-form";
 import { MyProjectsBreadcrumb } from "@/components/layout/my-projects-breadcrumb";
@@ -281,6 +282,14 @@ function ContractorBusinessPreview() {
             defaultCompanyName={profile.company_name}
             defaultContactName={profile.contact_name}
             defaultServiceArea={profile.service_area ?? ""}
+          />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="p-6 md:p-8">
+          <ContractorUsualPaymentPlanForm
+            defaultPlan={profile.payment_plan ?? []}
           />
         </CardContent>
       </Card>
