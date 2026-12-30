@@ -178,8 +178,8 @@ export function SentScopesSection({
         </p>
       ) : rows.length === 0 ? (
         <p className="text-sm text-neutral-900">
-          No one has opened a scope yet. A row shows up here after someone
-          opens the link.
+          No activity yet. Links you send and replies from contractors will
+          show up here.
         </p>
       ) : (
         // Edge-to-edge divider lines instead of a box, like the scope list.
@@ -214,7 +214,7 @@ export function SentScopesSection({
                     <div className="flex min-w-0 flex-1 items-start gap-3">
                       <RowIcon kind={row.kind} />
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-semibold text-neutral-900">
+                        <p className="break-words text-sm font-semibold text-neutral-900">
                           {row.title}
                         </p>
                         <p className="text-sm text-neutral-900">{row.meta}</p>

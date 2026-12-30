@@ -2,7 +2,7 @@ import { SharedPhotoGallery } from "@/components/share/shared-photo-gallery";
 import { ProjectReadinessSummary } from "@/components/review/project-readiness-summary";
 import { SharedScopeList } from "@/components/share/shared-scope-list";
 import { ScopeSummary } from "@/components/scope/scope-summary";
-import { PageSection } from "@/components/layout/page-section";
+import { PageSection, dividedSectionClassName } from "@/components/layout/page-section";
 import { Badge } from "@/components/ui/badge";
 import { projectStatusBadgeVariant } from "@/lib/project-status";
 import type { SharedPhoto } from "@/lib/phase2/client";
@@ -42,7 +42,7 @@ export function SharedProjectView({
 
       <ScopeSummary summary={project.ai_summary} />
 
-      <PageSection title="Scope of work">
+      <PageSection title="Scope of work" className={dividedSectionClassName}>
         <SharedScopeList items={project.scope_items} />
       </PageSection>
 

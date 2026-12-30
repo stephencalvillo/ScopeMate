@@ -5,7 +5,6 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { SectionSurface } from "@/components/layout/page-section";
 import {
   bidHistoryOutcomeBadgeVariant,
   bidHistoryOutcomeLabel,
@@ -46,7 +45,7 @@ function BidHistoryRow({ item }: { item: ContractorReviewListItem }) {
 
   return (
     <Link href={`/contractor/bids/${item.invitation.id}`} className="block">
-      <SectionSurface className="transition-colors hover:bg-neutral-50/80">
+      <div className="px-[var(--page-padding-x)] py-4 transition-colors hover:bg-neutral-50/80">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -64,7 +63,7 @@ function BidHistoryRow({ item }: { item: ContractorReviewListItem }) {
             aria-hidden
           />
         </div>
-      </SectionSurface>
+      </div>
     </Link>
   );
 }
@@ -82,13 +81,13 @@ export function ContractorBidHistorySection({
 
   if (reviews.length === 0) {
     return (
-      <SectionSurface className="space-y-2">
+      <div className="space-y-2">
         <p className="text-sm font-medium text-neutral-900">No past estimates yet</p>
         <p className="text-sm text-neutral-900">
           Past estimates and closed reviews will show up here once you have
           finished jobs on ScopeBuddy.
         </p>
-      </SectionSurface>
+      </div>
     );
   }
 
@@ -113,16 +112,16 @@ export function ContractorBidHistorySection({
       </div>
 
       {filteredReviews.length === 0 ? (
-        <SectionSurface className="space-y-2">
+        <div className="space-y-2">
           <p className="text-sm font-medium text-neutral-900">
             No estimates match this filter
           </p>
           <p className="text-sm text-neutral-900">
             Try another filter to see your past estimates.
           </p>
-        </SectionSurface>
+        </div>
       ) : (
-        <div className="space-y-3">
+        <div className="-mx-[var(--page-padding-x)] divide-y divide-black border-y border-black">
           {filteredReviews.map((item) => (
             <BidHistoryRow key={item.invitation.id} item={item} />
           ))}

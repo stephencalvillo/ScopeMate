@@ -118,7 +118,7 @@ export function ReviewedScopeDetail({
       followUpQuestions={followUpQuestions}
       projectType={project.project_type}
       belowNotes={
-        showAcceptedLayout ? <SharedPhotoGallery photos={photos} /> : undefined
+        showAcceptedLayout ? <SharedPhotoGallery photos={photos} divided={false} /> : undefined
       }
       onUpdated={() => router.refresh()}
     />

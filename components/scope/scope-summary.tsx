@@ -1,6 +1,6 @@
 import {
   PageSection,
-  SectionSurface,
+  dividedSectionClassName,
 } from "@/components/layout/page-section";
 
 export function ScopeSummary({
@@ -12,7 +12,7 @@ export function ScopeSummary({
   summary: string | null;
   headerAction?: React.ReactNode;
   embedded?: boolean;
-  /** Heading and body on the page canvas, without the white card surface. */
+  /** Without the full-width line above. */
   plain?: boolean;
 }) {
   if (!summary && !headerAction) return null;
@@ -34,8 +34,12 @@ export function ScopeSummary({
   }
 
   return (
-    <PageSection title="Project summary" action={headerAction}>
-      <SectionSurface>{body}</SectionSurface>
+    <PageSection
+      title="Project summary"
+      action={headerAction}
+      className={dividedSectionClassName}
+    >
+      {body}
     </PageSection>
   );
 }

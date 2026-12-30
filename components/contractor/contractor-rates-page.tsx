@@ -5,7 +5,7 @@ import Link from "next/link";
 import { EstimateRangeInputs } from "@/components/estimate/estimate-range-inputs";
 import { MyProjectsBreadcrumb } from "@/components/layout/my-projects-breadcrumb";
 import { PageBreadcrumbHeader } from "@/components/layout/page-breadcrumb-header";
-import { PageSection, SectionSurface } from "@/components/layout/page-section";
+import { PageSection } from "@/components/layout/page-section";
 import { Button } from "@/components/ui/button";
 import { ScopeCategoryLabel } from "@/components/scope/scope-category-label";
 import { useSignedInFetch } from "@/lib/auth/use-signed-in-fetch";
@@ -192,15 +192,13 @@ export function ContractorRatesPage({
         description={`${configuredCount} of ${SCOPE_CATEGORIES.length} categories configured.`}
       >
         {loading ? (
-          <SectionSurface>
-            <p className="text-sm text-neutral-900">Loading saved rates...</p>
-          </SectionSurface>
+          <p className="text-sm text-neutral-900">Loading saved rates...</p>
         ) : (
-          <div className="space-y-3">
+          <div className="-mx-[var(--page-padding-x)] divide-y divide-black border-y border-black">
             {drafts.map((draft) => (
-              <SectionSurface
+              <div
                 key={draft.category}
-                className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-4 px-[var(--page-padding-x)] py-4 sm:flex-row sm:items-center sm:justify-between"
               >
                 <ScopeCategoryLabel
                   category={draft.category}
@@ -216,7 +214,7 @@ export function ContractorRatesPage({
                     updateDraft(draft.category, { material_cost: value })
                   }
                 />
-              </SectionSurface>
+              </div>
             ))}
           </div>
         )}

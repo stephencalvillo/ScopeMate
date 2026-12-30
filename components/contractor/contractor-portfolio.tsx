@@ -10,7 +10,6 @@ import {
   ContractorPortfolioTabNav,
   type ContractorPortfolioTabId,
 } from "@/components/contractor/contractor-portfolio-tab-nav";
-import { SectionSurface } from "@/components/layout/page-section";
 import type { ContractorReviewListItem } from "@/lib/contractor/review-list-item";
 import type { Project } from "@/types";
 
@@ -29,7 +28,7 @@ function ActiveProjectsGrid({
         <p className="text-sm text-neutral-900">
           Client projects you&apos;ve scoped and jobs accepted by homeowners.
         </p>
-        <SectionSurface className="space-y-2">
+        <div className="space-y-2">
           <p className="text-sm font-medium text-neutral-900">No active projects</p>
           <p className="text-sm text-neutral-900">
             Start a client project or wait for a homeowner to accept your
@@ -38,7 +37,7 @@ function ActiveProjectsGrid({
           <Button asChild>
             <Link href="/contractor/projects/new">Start a client project</Link>
           </Button>
-        </SectionSurface>
+        </div>
       </div>
     );
   }

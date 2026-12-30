@@ -1,4 +1,3 @@
-import { SectionSurface } from "@/components/layout/page-section";
 import type { ProjectReadinessSummary as ProjectReadinessSummaryData } from "@/lib/project/readiness-summary";
 
 function ReadinessCard({
@@ -9,10 +8,10 @@ function ReadinessCard({
   value: string;
 }) {
   return (
-    <SectionSurface className="space-y-1">
+    <div className="space-y-1 px-[var(--page-padding-x)] py-4">
       <p className="text-label">{label}</p>
       <p className="text-sm font-medium text-neutral-900">{value}</p>
-    </SectionSurface>
+    </div>
   );
 }
 
@@ -22,7 +21,8 @@ export function ProjectReadinessSummary({
   readiness: ProjectReadinessSummaryData;
 }) {
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+    // Full-width band. No gap below: the next section's line closes it.
+    <div className="-mx-[var(--page-padding-x)] mb-0 grid grid-cols-1 divide-y divide-black border-t border-black sm:grid-cols-3 sm:divide-x sm:divide-y-0">
       <ReadinessCard
         label="Hoping to start"
         value={readiness.target_start ?? "—"}

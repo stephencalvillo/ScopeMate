@@ -6,7 +6,7 @@ import {
   EstimatePriceInputModeControl,
   ScopePricingModeControl,
 } from "@/components/estimate/category-pricing-controls";
-import { PageSection, SectionSurface } from "@/components/layout/page-section";
+import { PageSection, dividedSectionClassName } from "@/components/layout/page-section";
 import { GridLoadingCard } from "@/components/marketing/grid-loading-card";
 import { ContractorShareLinkEstimateCta } from "@/components/review/contractor-share-link-estimate-cta";
 import { ReviewSubmitActions } from "@/components/review/review-submit-actions";
@@ -51,6 +51,7 @@ export function ContractorReviewEstimateBody({
     <div className="space-y-8">
       <PageSection
         title="Scope of work and estimate"
+        className={dividedSectionClassName}
         description={
           requireAccountForEstimate
             ? "Review the scope below. Create an account when you are ready to estimate."
@@ -94,16 +95,17 @@ export function ContractorReviewEstimateBody({
           <>
             <ContractorEstimateBar />
 
-            <PageSection title="General notes">
-              <SectionSurface>
-                <Textarea
-                  value={notes}
-                  onChange={(event) => onNotesChange(event.target.value)}
-                  disabled={!editable}
-                  placeholder="Optional overall feedback for the homeowner"
-                  rows={4}
-                />
-              </SectionSurface>
+            <PageSection
+              title="General notes"
+              className={dividedSectionClassName}
+            >
+              <Textarea
+                value={notes}
+                onChange={(event) => onNotesChange(event.target.value)}
+                disabled={!editable}
+                placeholder="Optional overall feedback for the homeowner"
+                rows={4}
+              />
             </PageSection>
 
             {editable ? (

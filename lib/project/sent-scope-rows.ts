@@ -59,9 +59,12 @@ function formatRelativeDay(date: Date, now: Date) {
 function sentMeta(invitation: ContractorInvitationWithReview, now: Date) {
   const sent = `Sent ${formatWeekdayMonthDay(new Date(invitation.created_at))}`;
   const openedAt = sentScopeOpenedAt(invitation);
-  return openedAt
-    ? `${sent} · Opened ${formatRelativeDay(new Date(openedAt), now)}`
-    : sent;
+  if (openedAt) {
+    return `${sent} · Opened ${formatRelativeDay(new Date(openedAt), now)}`;
+  }
+  return invitation.status === "expired"
+    ? `${sent} · Expired before it was opened`
+    : `${sent} · Not opened yet`;
 }
 
 /** Same timestamp that drives the "Opened …" line. Null means never opened. */
@@ -107,12 +110,19 @@ export function buildSentScopeRows(
 
   for (const invitation of invitations) {
     const openedAt = sentScopeOpenedAt(invitation);
-    if (invitation.status === "revoked" || !openedAt) continue;
+    // The general share link has a record before anyone uses it. An emailed
+    // link was really sent, so it's listed even if it hasn't been opened.
+    const emailed = !isShareLinkPlaceholder(invitation);
+    if (invitation.status === "revoked" || (!openedAt && !emailed)) continue;
 
     const pendingSuggestions = pendingByInvitation.get(invitation.id) ?? [];
     const submitted = isReviewSubmitted(invitation);
     const unnamed = isUnnamedShare(invitation);
-    const name = unnamed ? "Contractor" : displayContractorName(invitation);
+    const name = !unnamed
+      ? displayContractorName(invitation)
+      : emailed
+        ? invitation.contractor_email
+        : "Contractor";
 
     function addRow(
       kind: SentScopeRowKind,
@@ -155,7 +165,9 @@ export function buildSentScopeRows(
 
     if (pendingSuggestions.length > 0) {
       const askedAt =
-        latest(pendingSuggestions.map((entry) => entry.created_at)) ?? openedAt;
+        latest(pendingSuggestions.map((entry) => entry.created_at)) ??
+        openedAt ??
+        invitation.created_at;
       addRow(
         "question",
         askedAt,
@@ -166,7 +178,7 @@ export function buildSentScopeRows(
 
     // Anonymous visitors came through the shared link, so they count toward
     // its single row instead of each getting a "Sent scope" row.
-    if (unnamed && !invitation.contractor_user_id) {
+    if (unnamed && !emailed && !invitation.contractor_user_id) {
       linkVisitors.push(invitation);
       continue;
     }
@@ -174,7 +186,7 @@ export function buildSentScopeRows(
     addRow(
       "sent",
       invitation.created_at,
-      unnamed ? "Sent scope" : `Sent scope to ${name}`,
+      unnamed && !emailed ? "Sent scope" : `Sent scope to ${name}`,
       sentMeta(invitation, now)
     );
   }

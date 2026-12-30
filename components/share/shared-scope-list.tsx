@@ -26,6 +26,7 @@ export function SharedScopeList({ items }: { items: ScopeItem[] }) {
       {groupScopeItemsByCategory(items).map((group) => (
         <ScopeCategoryGroup
           key={group.category}
+          dividerOnly
           category={group.category}
           itemCount={group.items.length}
         >

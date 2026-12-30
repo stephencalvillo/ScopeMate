@@ -1,5 +1,6 @@
 "use client";
 
+import { dividedSectionClassName } from "@/components/layout/page-section";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -148,7 +149,11 @@ export function ProjectDetailTabs({
             onGeneratingChange={onGeneratingChange}
             onCreationComplete={onCreationComplete}
           />
-          {!usesCreationWalkthrough(project) ? <ProjectShareSection /> : null}
+          {!usesCreationWalkthrough(project) ? (
+            <div className={dividedSectionClassName}>
+              <ProjectShareSection />
+            </div>
+          ) : null}
         </div>
       ) : null}
 

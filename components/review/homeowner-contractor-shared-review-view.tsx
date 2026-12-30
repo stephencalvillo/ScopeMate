@@ -6,7 +6,7 @@ import { ScopeSummary } from "@/components/scope/scope-summary";
 import { ScopeCategoryGroup } from "@/components/scope/scope-category-group";
 import { ScopeItemContent } from "@/components/scope/scope-item-content";
 import { ScopeItemShell } from "@/components/scope/scope-item-shell";
-import { PageSection } from "@/components/layout/page-section";
+import { PageSection, dividedSectionClassName } from "@/components/layout/page-section";
 import { groupScopeItemsByCategory } from "@/lib/scope/group-by-category";
 import type { SharedPhoto } from "@/lib/phase2/client";
 import type { ProjectReadinessSummary as ProjectReadinessSummaryData } from "@/lib/project/readiness-summary";
@@ -44,11 +44,12 @@ export function HomeownerContractorSharedReviewView({
       <SharedPhotoGallery photos={photos} />
 
       {project.scope_items.length > 0 ? (
-        <PageSection title="Scope">
-          <div className="space-y-6">
+        <PageSection title="Scope" className={dividedSectionClassName}>
+          <div className="space-y-3">
             {groupScopeItemsByCategory(project.scope_items).map((group) => (
               <ScopeCategoryGroup
                 key={group.category}
+                dividerOnly
                 category={group.category}
                 itemCount={group.items.length}
               >

@@ -1,7 +1,7 @@
 "use client";
 
 import { useContractorEstimate } from "@/components/estimate/contractor-estimate-context";
-import { PageSection, SectionSurface } from "@/components/layout/page-section";
+import { PageSection, dividedSectionClassName } from "@/components/layout/page-section";
 import {
   ESTIMATE_DISCLAIMER,
   PROPOSAL_DISCLAIMER,
@@ -65,8 +65,11 @@ export function ContractorEstimateBar({
   }
 
   return (
-    <PageSection title={submitted ? "Estimate total" : "Draft estimate total"}>
-      <SectionSurface>{body}</SectionSurface>
+    <PageSection
+      title={submitted ? "Estimate total" : "Draft estimate total"}
+      className={dividedSectionClassName}
+    >
+      {body}
     </PageSection>
   );
 }

@@ -249,6 +249,7 @@ export function ReviewScopeList({
         return (
           <ScopeCategoryGroup
             key={group.category}
+            dividerOnly
             category={group.category}
             itemCount={group.items.length + draftAdds.length}
             chevronAfterAside={usesSectionPricing}

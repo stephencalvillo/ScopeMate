@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { SectionSurface } from "@/components/layout/page-section";
 import { formatReviewDate } from "@/lib/contractor/review-display";
 import { formatProjectLocation } from "@/lib/location/parse";
 import type { ContractorReviewListItem } from "@/lib/contractor/profile";
@@ -66,35 +65,36 @@ export function ContractorReviewsList({
   if (reviews.length === 0) {
     if (emptyState === "in-review") {
       return (
-        <SectionSurface className="space-y-2">
+        <div className="space-y-2">
           <p className="text-sm font-medium text-neutral-900">Nothing in review</p>
           <p className="text-sm text-neutral-900">
             Projects you are reviewing or waiting on will show up here.
           </p>
-        </SectionSurface>
+        </div>
       );
     }
 
     return (
-      <SectionSurface className="space-y-2">
+      <div className="space-y-2">
         <p className="text-sm font-medium text-neutral-900">No reviews yet</p>
         <p className="text-sm text-neutral-900">
           When a homeowner invites you to review a project, it will show up here.
           You can still open review links from email while you wait.
         </p>
-      </SectionSurface>
+      </div>
     );
   }
 
   return (
-    <div className="space-y-3">
+    // The line under the tabs doubles as the top one.
+    <div className="-mx-[var(--page-padding-x)] -mt-6 divide-y divide-black border-b border-black">
       {reviews.map((item) => (
         <Link
           key={item.invitation.id}
           href={item.review_url}
           className="block"
         >
-          <SectionSurface className="transition-colors hover:bg-neutral-50/80">
+          <div className="px-[var(--page-padding-x)] py-4 transition-colors hover:bg-neutral-50/80">
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
@@ -110,7 +110,7 @@ export function ContractorReviewsList({
                 aria-hidden
               />
             </div>
-          </SectionSurface>
+          </div>
         </Link>
       ))}
     </div>

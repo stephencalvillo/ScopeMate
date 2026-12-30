@@ -170,7 +170,7 @@ test("link visits after the original send was claimed do not claim a new send", 
   assert.equal(rows[1].meta, "Opened 2 times, last yesterday 9/29");
 });
 
-test("unopened invitations stay off the list", () => {
+test("an unopened share link stays off the list, an unopened emailed link does not", () => {
   const rows = buildSentScopeRows(
     [
       invitation({ id: "unopened-share" }),
@@ -197,12 +197,41 @@ test("unopened invitations stay off the list", () => {
 
   assert.deepEqual(
     rows.map((row) => row.id),
-    ["opened-by-last-access:sent", "shared-link-opens"]
+    ["opened-by-last-access:sent", "unopened-named:sent", "shared-link-opens"]
   );
   assert.equal(rows[0].title, "Sent scope to Juan Mejia");
   assert.match(rows[0].meta, /Opened today 9\/30/);
-  assert.equal(rows[1].title, "Sent scope");
-  assert.match(rows[1].meta, /Opened yesterday 9\/29/);
+  assert.equal(rows[1].meta, "Sent Sunday 9/27 · Not opened yet");
+  assert.equal(rows[2].title, "Sent scope");
+  assert.match(rows[2].meta, /Opened yesterday 9\/29/);
+});
+
+test("an emailed contractor without a name is listed by email, opened or not", () => {
+  const emailed = (overrides: Partial<ContractorInvitationWithReview>) =>
+    buildSentScopeRows(
+      [invitation({ contractor_email: "sam@example.com", ...overrides })],
+      [],
+      now
+    ).map((row) => [row.title, row.meta, row.action]);
+
+  assert.deepEqual(emailed({}), [
+    ["Sent scope to sam@example.com", "Sent Sunday 9/27 · Not opened yet", "share"],
+  ]);
+  assert.deepEqual(emailed({ first_accessed_at: "2026-09-29T18:00:00.000Z" }), [
+    [
+      "Sent scope to sam@example.com",
+      "Sent Sunday 9/27 · Opened yesterday 9/29",
+      "share",
+    ],
+  ]);
+  assert.deepEqual(emailed({ status: "expired" }), [
+    [
+      "Sent scope to sam@example.com",
+      "Sent Sunday 9/27 · Expired before it was opened",
+      "share",
+    ],
+  ]);
+  assert.deepEqual(emailed({ status: "revoked" }), []);
 });
 
 test("revoked invitations are omitted", () => {

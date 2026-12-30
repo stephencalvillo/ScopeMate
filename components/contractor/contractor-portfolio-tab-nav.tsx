@@ -24,9 +24,11 @@ export function ContractorPortfolioTabNav({
   onTabChange: (tab: ContractorPortfolioTabId) => void;
 }) {
   return (
-    <div className={horizontalScrollTabsClassName}>
+    <div
+      className={cn(horizontalScrollTabsClassName, "border-b border-black")}
+    >
       <nav
-        className="flex w-max min-w-full gap-6 border-b border-[var(--border)]"
+        className="flex w-max gap-6"
         aria-label="Contractor projects"
       >
         {TABS.map((tab) => {
@@ -41,15 +43,15 @@ export function ContractorPortfolioTabNav({
               aria-selected={isActive}
               onClick={() => onTabChange(tab.id)}
               className={cn(
-                "-mb-px shrink-0 whitespace-nowrap border-b-2 pb-3 text-sm font-medium transition-colors",
+                "flex h-11 shrink-0 items-center gap-2 whitespace-nowrap border-b-[3px] pt-[3px] text-sm text-neutral-900 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)]",
                 isActive
-                  ? "border-neutral-900 text-neutral-900"
-                  : "border-transparent text-neutral-900 hover:text-neutral-900"
+                  ? "border-black font-bold"
+                  : "border-transparent font-medium hover:border-neutral-300"
               )}
             >
               <span>{tab.label}</span>
               {count > 0 ? (
-                <span className="ml-2 inline-flex min-w-[1.25rem] items-center justify-center rounded-none bg-neutral-100 px-1.5 py-0.5 text-xs text-neutral-900">
+                <span className="inline-flex h-5 min-w-5 items-center justify-center bg-neutral-100 px-1 text-xs font-semibold tabular-nums text-neutral-900">
                   {count}
                 </span>
               ) : null}

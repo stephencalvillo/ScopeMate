@@ -24,6 +24,7 @@ import { ScopeCategoryFilter } from "@/components/scope/scope-category-filter";
 import {
   PageSection,
   SectionSurface,
+  dividedSectionClassName,
 } from "@/components/layout/page-section";
 import {
   ScopeGeneratingLoader,
@@ -263,17 +264,24 @@ export function ScopeEditor({
             }
           />
 
-          <FollowUpQuestionsPanel
-            projectId={project.id}
-            projectType={project.project_type}
-          />
+          <div className={dividedSectionClassName}>
+            <FollowUpQuestionsPanel
+              projectId={project.id}
+              projectType={project.project_type}
+            />
+          </div>
 
-          <PhotoUploadSection projectId={project.id} />
+          <div className={dividedSectionClassName}>
+            <PhotoUploadSection projectId={project.id} />
+          </div>
 
-          <MockupsSection projectId={project.id} layout="section" />
+          <div className={dividedSectionClassName}>
+            <MockupsSection projectId={project.id} layout="section" />
+          </div>
 
           {!hasScope ? (
             <PageSection
+              className={dividedSectionClassName}
               title="Turn your description into a scope"
               description="ScopeBuddy will read your description and organize it into clear work items a contractor can review."
             >
@@ -289,6 +297,7 @@ export function ScopeEditor({
             </PageSection>
           ) : (
             <PageSection
+              className={dividedSectionClassName}
               title="Scope items"
               description="Review or edit items before sharing."
               action={
@@ -304,6 +313,7 @@ export function ScopeEditor({
               ) : null}
 
               <ScopeItemsList
+                dividerOnly
                 projectId={project.id}
                 groups={filteredGroups}
                 persist={persistScopeItems}
@@ -338,6 +348,7 @@ function ScopeItemsList({
   projectId,
   groups,
   persist = true,
+  dividerOnly = false,
   onCreated,
   onUpdated,
   onRemoved,
@@ -346,6 +357,8 @@ function ScopeItemsList({
   projectId: string;
   groups: ReturnType<typeof groupScopeItemsByCategory>;
   persist?: boolean;
+  /** Full-width lines instead of boxes. Not for lists inside a creation step. */
+  dividerOnly?: boolean;
   onCreated: (item: ScopeItem) => void;
   onUpdated: (item: ScopeItem) => void;
   onRemoved: (itemId: string) => void;
@@ -364,6 +377,7 @@ function ScopeItemsList({
       {groups.map((group) => (
         <ScopeCategoryGroup
           key={group.category}
+          dividerOnly={dividerOnly}
           category={group.category}
           itemCount={group.items.length}
           onAddItem={() => setAddingCategory(group.category)}

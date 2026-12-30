@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { SubmittedScopeEstimateRange } from "@/components/estimate/submitted-scope-estimate-range";
 import { ScopeCategoryGroup } from "@/components/scope/scope-category-group";
 import { ScopeItemWithEstimateRange } from "@/components/scope/scope-item-with-estimate-range";
-import { PageSection } from "@/components/layout/page-section";
+import { PageSection, dividedSectionClassName } from "@/components/layout/page-section";
 import { buildSubmittedEstimateDisplay } from "@/lib/estimates/submitted-estimate-display";
 import { groupScopeItemsByCategory } from "@/lib/scope/group-by-category";
 import type { ContractorEstimate, ScopeItem } from "@/types";
@@ -50,6 +50,7 @@ export function ReadOnlyProposalEstimate({
         return (
           <ScopeCategoryGroup
             key={group.category}
+            dividerOnly
             category={group.category}
             itemCount={group.items.length}
             chevronAfterAside={usesSectionPricing && Boolean(sectionRange)}
@@ -84,5 +85,9 @@ export function ReadOnlyProposalEstimate({
     return list;
   }
 
-  return <PageSection title="Scope of work">{list}</PageSection>;
+  return (
+    <PageSection title="Scope of work" className={dividedSectionClassName}>
+      {list}
+    </PageSection>
+  );
 }

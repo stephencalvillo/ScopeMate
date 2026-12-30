@@ -322,6 +322,8 @@ export function ContractorEstimateProvider({
 
       const nextEstimate = (data.estimate ?? null) as ContractorEstimate | null;
       applyEstimateToState(nextEstimate);
+    } catch {
+      setError("Could not load estimate.");
     } finally {
       setLoading(false);
     }
@@ -395,21 +397,29 @@ export function ContractorEstimateProvider({
     setError(null);
     setMessage(null);
 
-    const response = await reviewAuthenticatedFetch(
-      getToken,
-      token,
-      "/estimate/generate",
-      { method: "POST" }
-    );
-    const data = await response.json();
-    setGenerating(false);
-
-    if (!response.ok) {
-      setError(data.error ?? "Could not generate draft estimate.");
+    // Whatever goes wrong, stop loading: the scope can still be reviewed and
+    // priced by hand without a draft.
+    let nextEstimate: ContractorEstimate;
+    try {
+      const response = await reviewAuthenticatedFetch(
+        getToken,
+        token,
+        "/estimate/generate",
+        { method: "POST" }
+      );
+      const data = await response.json();
+      if (!response.ok) {
+        setError(data.error ?? "Could not draft prices. Add your own below.");
+        return;
+      }
+      nextEstimate = data.estimate as ContractorEstimate;
+    } catch {
+      setError("Could not draft prices. Add your own below.");
       return;
+    } finally {
+      setGenerating(false);
     }
 
-    const nextEstimate = data.estimate as ContractorEstimate;
     const nextPricingMode = inferGlobalPricingMode(
       scopeItems,
       nextEstimate.line_items ?? []

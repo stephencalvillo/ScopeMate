@@ -13,6 +13,7 @@ import {
 import {
   PageSection,
   SectionSurface,
+  dividedSectionClassName,
 } from "@/components/layout/page-section";
 import {
   DropdownMenu,
@@ -178,9 +179,12 @@ export function PhotoLightbox({
 export function SharedPhotoGallery({
   photos,
   embedded = false,
+  divided = true,
 }: {
   photos: SharedPhoto[];
   embedded?: boolean;
+  /** A full-width line above instead of a box around the photos. */
+  divided?: boolean;
 }) {
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -224,8 +228,9 @@ export function SharedPhotoGallery({
         <PageSection
           title="Project photos"
           description="Photos of the project area shared by the homeowner."
+          className={divided ? dividedSectionClassName : undefined}
         >
-          <SectionSurface>{gallery}</SectionSurface>
+          {divided ? gallery : <SectionSurface>{gallery}</SectionSurface>}
         </PageSection>
       )}
 

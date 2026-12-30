@@ -4,7 +4,11 @@ import { SharedPhotoGallery } from "@/components/share/shared-photo-gallery";
 import { ProjectReadinessSummary } from "@/components/review/project-readiness-summary";
 import { ScopeSummary } from "@/components/scope/scope-summary";
 import { PageBreadcrumbHeader } from "@/components/layout/page-breadcrumb-header";
-import { PageSection, SectionSurface } from "@/components/layout/page-section";
+import {
+  PageSection,
+  SectionSurface,
+  dividedSectionClassName,
+} from "@/components/layout/page-section";
 import { Badge } from "@/components/ui/badge";
 import { formatReviewDate } from "@/lib/contractor/review-display";
 import {
@@ -276,12 +280,10 @@ export function ContractorProjectDetailView({
       ) : null}
 
       {notes?.trim() ? (
-        <PageSection title="General notes">
-          <SectionSurface>
-            <p className="whitespace-pre-wrap text-sm text-neutral-900">
-              {notes}
-            </p>
-          </SectionSurface>
+        <PageSection title="General notes" className={dividedSectionClassName}>
+          <p className="whitespace-pre-wrap text-sm text-neutral-900">
+            {notes}
+          </p>
         </PageSection>
       ) : null}
     </div>

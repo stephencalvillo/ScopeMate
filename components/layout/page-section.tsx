@@ -1,5 +1,13 @@
 import { cn } from "@/lib/utils";
 
+/**
+ * Separates a page section with a line that reaches the edges of the content
+ * area, instead of putting it in a box. Hidden when the section has nothing to
+ * show, so no stray line is left behind.
+ */
+export const dividedSectionClassName =
+  "-mx-[var(--page-padding-x)] border-t border-black px-[var(--page-padding-x)] pt-6 empty:hidden md:pt-8";
+
 export function PageSection({
   title,
   description,
