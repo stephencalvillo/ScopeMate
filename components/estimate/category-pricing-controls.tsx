@@ -33,7 +33,7 @@ export function SegmentedToggle<T extends string>({
           variant="ghost"
           aria-pressed={value === option.value}
           className={cn(
-            "h-8 px-2.5 text-xs",
+            "h-full min-h-8 px-2.5 text-xs",
             value === option.value &&
               "bg-neutral-900 text-white hover:bg-neutral-900 hover:text-white active:bg-neutral-900"
           )}

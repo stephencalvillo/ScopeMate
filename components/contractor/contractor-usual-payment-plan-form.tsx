@@ -98,13 +98,7 @@ export function ContractorUsualPaymentPlanForm({
         </p>
       ) : null}
       {plan.length > 0 || changed ? (
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <Button
-            type="submit"
-            disabled={saving || !changed || usualPaymentPlanProblem(plan) !== null}
-          >
-            {saving ? "Saving..." : "Save payment plan"}
-          </Button>
+        <div className="flex flex-col-reverse items-center gap-4 pt-2 sm:flex-row sm:justify-between">
           {plan.length > 0 ? (
             <button
               type="button"
@@ -115,6 +109,13 @@ export function ContractorUsualPaymentPlanForm({
               Remove payment plan
             </button>
           ) : null}
+          <Button
+            type="submit"
+            className="w-full sm:ml-auto sm:w-auto"
+            disabled={saving || !changed || usualPaymentPlanProblem(plan) !== null}
+          >
+            {saving ? "Saving..." : "Save payment plan"}
+          </Button>
         </div>
       ) : null}
     </form>

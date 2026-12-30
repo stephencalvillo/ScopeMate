@@ -18,8 +18,11 @@ export type PaymentPlan = PaymentPlanStep[];
 
 export type PaymentPlanTotal = { minTotal: number; maxTotal: number };
 
+/** The deposit always has this name, so it isn't typed in. */
+export const DEPOSIT_LABEL = "Deposit on acceptance";
+
 export const STARTER_PAYMENT_PLAN: PaymentPlan = [
-  { label: "Deposit on acceptance", unit: "percent", value: 10 },
+  { label: DEPOSIT_LABEL, unit: "percent", value: 10 },
   { label: "Rough work complete", unit: "percent", value: 40 },
   { label: "Finishes installed", unit: "percent", value: 40 },
   { label: "Final walkthrough", unit: "balance", value: 0 },

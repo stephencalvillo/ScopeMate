@@ -3,8 +3,10 @@
 import { Plus, X } from "lucide-react";
 import { SegmentedToggle } from "@/components/estimate/category-pricing-controls";
 import { Button } from "@/components/ui/button";
+import { InfoTip } from "@/components/ui/info-tip";
 import { Input } from "@/components/ui/input";
 import {
+  DEPOSIT_LABEL,
   MAX_PAYMENT_STEPS,
   formatPaymentAmount,
   paymentPlanAmounts,
@@ -22,6 +24,7 @@ import { cn } from "@/lib/utils";
  * it fits in a much narrower space than a plan for a specific estimate.
  */
 const estimateRow = {
+  list: "@min-[42rem]:space-y-3",
   item: "@min-[42rem]:flex-nowrap",
   name: "@min-[42rem]:basis-0",
   balance: "@min-[42rem]:w-[13rem] @min-[42rem]:flex-none",
@@ -29,6 +32,7 @@ const estimateRow = {
   amountInput: "w-[6.5rem]",
 };
 const usualRow: typeof estimateRow = {
+  list: "@min-[26rem]:space-y-3",
   item: "@min-[26rem]:flex-nowrap",
   name: "@min-[26rem]:basis-0",
   // Also covers the space of the remove button, which this row doesn't have.
@@ -69,6 +73,14 @@ export function PaymentPlanEditor({
     );
   }
 
+  // Removing the deposit can be undone here. Other payments can't replace it,
+  // because in a usual plan only the first one can be a dollar amount.
+  const hasDeposit = plan.some((step) => /deposit/i.test(step.label));
+
+  function addDeposit() {
+    onChange([{ label: DEPOSIT_LABEL, unit: "percent", value: 10 }, ...plan]);
+  }
+
   function addStep() {
     onChange([
       ...plan.slice(0, -1),
@@ -79,7 +91,7 @@ export function PaymentPlanEditor({
 
   return (
     <div className="@container space-y-4">
-      <ol className="divide-y divide-[var(--blueprint-line)] border-y border-[var(--blueprint-line)]">
+      <ol className={cn("space-y-5", row.list)}>
         {plan.map((step, index) => {
           const isBalance = step.unit === "balance";
           const percent = isBalance ? paymentStepPercent(plan, index) : null;
@@ -89,24 +101,36 @@ export function PaymentPlanEditor({
             <li
               key={index}
               className={cn(
-                "flex flex-wrap items-center gap-x-3 gap-y-2 py-3",
+                "flex flex-wrap items-center gap-x-3 gap-y-2",
                 row.item
               )}
             >
-              <Input
-                value={step.label}
-                maxLength={80}
-                disabled={disabled}
-                aria-label={`Payment ${index + 1} name`}
-                placeholder="What it's due for"
-                className={cn(
-                  "w-auto min-w-0 flex-1 basis-[calc(100%-3.5rem)]",
-                  row.name
-                )}
-                onChange={(event) =>
-                  updateStep(index, { label: event.target.value })
-                }
-              />
+              {index === 0 && step.label === DEPOSIT_LABEL ? (
+                <div
+                  className={cn(
+                    "relative flex min-h-11 min-w-0 flex-1 basis-[calc(100%-3.5rem)] items-center gap-2 text-sm text-neutral-900",
+                    row.name
+                  )}
+                >
+                  {DEPOSIT_LABEL}
+                  <InfoTip text="Some states limit how much you can ask for as a deposit. Check the rules where you work." />
+                </div>
+              ) : (
+                <Input
+                  value={step.label}
+                  maxLength={80}
+                  disabled={disabled}
+                  aria-label={`Payment ${index + 1} name`}
+                  placeholder="What it's due for"
+                  className={cn(
+                    "w-auto min-w-0 flex-1 basis-[calc(100%-3.5rem)]",
+                    row.name
+                  )}
+                  onChange={(event) =>
+                    updateStep(index, { label: event.target.value })
+                  }
+                />
+              )}
               {isBalance ? (
                 <p
                   className={cn(
@@ -144,6 +168,7 @@ export function PaymentPlanEditor({
                     <span className="text-sm text-neutral-900">%</span>
                   ) : (
                     <SegmentedToggle
+                      className="h-11"
                       value={step.unit === "amount" ? "amount" : "percent"}
                       disabled={disabled}
                       options={[
@@ -188,21 +213,31 @@ export function PaymentPlanEditor({
           );
         })}
       </ol>
+      <div className="flex flex-wrap gap-3">
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          disabled={disabled || plan.length >= MAX_PAYMENT_STEPS}
+          onClick={addStep}
+        >
+          <Plus className="h-4 w-4" aria-hidden />
+          Add payment
+        </Button>
+        {hasDeposit ? null : (
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            disabled={disabled || plan.length >= MAX_PAYMENT_STEPS}
+            onClick={addDeposit}
+          >
+            <Plus className="h-4 w-4" aria-hidden />
+            Add deposit
+          </Button>
+        )}
+      </div>
       {problem ? <p className="text-sm text-red-600">{problem}</p> : null}
-      <Button
-        type="button"
-        variant="secondary"
-        size="sm"
-        disabled={disabled || plan.length >= MAX_PAYMENT_STEPS}
-        onClick={addStep}
-      >
-        <Plus className="h-4 w-4" aria-hidden />
-        Add payment
-      </Button>
-      <p className="text-sm text-neutral-900">
-        Some states limit how much you can ask for as a deposit. Check the rules
-        where you work.
-      </p>
     </div>
   );
 }
