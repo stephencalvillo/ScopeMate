@@ -12,7 +12,7 @@ export function getProjectShareCopy(
     return {
       sectionTitle: "Share with a homeowner",
       description:
-        "Create a link to share with a homeowner. They can review your scope, suggest changes, and you can share your estimate.",
+        "Homeowners can review your scope, suggest changes and see your estimate.",
       emailLabel: "Send to a homeowner's email address",
       emailPlaceholder: "homeowner@example.com",
     };
@@ -21,7 +21,7 @@ export function getProjectShareCopy(
   return {
     sectionTitle: "Share with a contractor",
     description:
-      "Create a link to share with a contractor. They can review your scope, suggest changes, and you can approve their estimate.",
+      "Contractors can review your scope, suggest changes and send you an estimate.",
     emailLabel: "Send to a contractor's email address",
     emailPlaceholder: "contractor@example.com",
   };
