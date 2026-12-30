@@ -47,7 +47,9 @@ export function IconActionButton({
           "pointer-events-none absolute bottom-[calc(100%+6px)] left-1/2 z-20 -translate-x-1/2 whitespace-nowrap",
           "rounded-none bg-neutral-900 px-2 py-1 text-xs font-medium text-white shadow-sm",
           "opacity-0 transition-opacity duration-150",
-          "group-hover/icon:opacity-100 group-focus-within/icon:opacity-100"
+          "group-hover/icon:opacity-100 group-focus-within/icon:opacity-100",
+          // No hover on touch screens, and near the edge it would widen the page.
+          "max-md:hidden [@media(hover:none)]:hidden"
         )}
       >
         {label}

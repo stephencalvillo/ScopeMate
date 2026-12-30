@@ -57,12 +57,16 @@ function ContractorProjectEstimateSection({
   mode,
   statusBadge,
   embedded = false,
+  submittedBy,
+  footer,
 }: {
   estimate: ContractorEstimate;
   audience: "homeowner" | "contractor";
   mode: EstimateMode;
   statusBadge?: StatusBadge | null;
   embedded?: boolean;
+  submittedBy?: string | null;
+  footer?: ReactNode;
 }) {
   const lineItems = estimate.line_items ?? [];
   const { minTotal, maxTotal } = proposalRangeFromLineItems(lineItems);
@@ -77,7 +81,10 @@ function ContractorProjectEstimateSection({
 
   const detailParts =
     mode === "accepted"
-      ? [acceptedAtLabel ? `Accepted ${acceptedAtLabel}` : null].filter(Boolean)
+      ? [
+          submittedBy ? `Submitted by ${submittedBy}` : null,
+          acceptedAtLabel ? `Accepted ${acceptedAtLabel}` : null,
+        ].filter(Boolean)
       : mode === "submitted"
         ? [submittedAtLabel ? `Submitted ${submittedAtLabel}` : null].filter(Boolean)
         : [];
@@ -122,7 +129,7 @@ function ContractorProjectEstimateSection({
           </Badge>
         </div>
       ) : null}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="relative flex flex-wrap items-center gap-2">
         <p className="font-display text-3xl tracking-tight text-neutral-900">
           {rangeLabel}
         </p>
@@ -134,6 +141,7 @@ function ContractorProjectEstimateSection({
       {description ? (
         <p className="text-sm text-neutral-900">{description}</p>
       ) : null}
+      {footer}
     </>
   );
 
@@ -152,10 +160,15 @@ export function AcceptedProjectEstimateSection({
   estimate,
   audience,
   embedded = false,
+  submittedBy,
+  footer,
 }: {
   estimate: ContractorEstimate;
   audience: "homeowner" | "contractor";
   embedded?: boolean;
+  /** Who sent the estimate, for pages that don't already say. */
+  submittedBy?: string | null;
+  footer?: ReactNode;
 }) {
   return (
     <ContractorProjectEstimateSection
@@ -163,6 +176,8 @@ export function AcceptedProjectEstimateSection({
       audience={audience}
       mode="accepted"
       embedded={embedded}
+      submittedBy={submittedBy}
+      footer={footer}
     />
   );
 }
