@@ -78,7 +78,7 @@ export const SCREEN_STATES: Record<string, ScreenState[]> = {
       id: "default",
       label: "Contractors reviewing",
       kind: "main",
-      note: "Shared project with a share link, one contractor reviewing and one proposal in.",
+      note: "Shared project with a share link, one contractor reviewing and one estimate in.",
     },
     {
       id: "guest",
@@ -106,17 +106,17 @@ export const SCREEN_STATES: Record<string, ScreenState[]> = {
     },
     {
       id: "accepted",
-      label: "Proposal accepted",
+      label: "Estimate accepted",
       kind: "main",
-      note: "The homeowner accepted a contractor's proposal.",
+      note: "The homeowner accepted a contractor's estimate.",
     },
   ],
   "homeowner-project-review": [
     {
       id: "default",
-      label: "Proposal with open suggestions",
+      label: "Estimate with open suggestions",
       kind: "main",
-      note: "Contractor submitted a proposal and suggestions the homeowner has not decided on.",
+      note: "Contractor submitted an estimate and suggestions the homeowner has not decided on.",
     },
     {
       id: "decided",
@@ -126,13 +126,13 @@ export const SCREEN_STATES: Record<string, ScreenState[]> = {
     },
     {
       id: "accepted",
-      label: "Proposal accepted",
+      label: "Estimate accepted",
       kind: "main",
-      note: "The homeowner accepted this proposal.",
+      note: "The homeowner accepted this estimate.",
     },
     {
       id: "other-accepted",
-      label: "Another proposal accepted",
+      label: "Another estimate accepted",
       kind: "edge",
       note: "The homeowner picked a different contractor, so this one is closed out.",
     },
@@ -356,9 +356,9 @@ export const SCREEN_STATES: Record<string, ScreenState[]> = {
     },
     {
       id: "accepted",
-      label: "Proposal accepted",
+      label: "Estimate accepted",
       kind: "main",
-      note: "The homeowner accepted this proposal.",
+      note: "The homeowner accepted this estimate.",
     },
     {
       id: "rejected",

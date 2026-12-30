@@ -116,7 +116,7 @@ export async function acceptProposalForProject({
   }
 
   if (ownedProject.accepted_estimate_id) {
-    throw new ForbiddenError("A proposal has already been accepted for this project.");
+    throw new ForbiddenError("An estimate has already been accepted for this project.");
   }
 
   const estimate = await getProposalEstimateForInvitation({
@@ -125,15 +125,15 @@ export async function acceptProposalForProject({
   });
 
   if (!estimate) {
-    throw new NotFoundError("No submitted proposal was found for this review.");
+    throw new NotFoundError("No submitted estimate was found for this review.");
   }
 
   if (estimate.status !== "submitted") {
-    throw new ForbiddenError("This proposal is no longer available to accept.");
+    throw new ForbiddenError("This estimate is no longer available to accept.");
   }
 
   if ((estimate.line_items ?? []).length === 0) {
-    throw new ForbiddenError("This proposal does not include any pricing.");
+    throw new ForbiddenError("This estimate does not include any pricing.");
   }
 
   const { data: invitation, error: invitationError } = await supabase
@@ -165,7 +165,7 @@ export async function acceptProposalForProject({
 
   if (acceptError) throw acceptError;
   if (!acceptedEstimate) {
-    throw new ForbiddenError("This proposal is no longer available to accept.");
+    throw new ForbiddenError("This estimate is no longer available to accept.");
   }
 
   const { error: projectUpdateError } = await supabase
@@ -239,7 +239,7 @@ export async function acceptProposalForProject({
           request,
         });
       } catch (error) {
-        console.error("Failed to send proposal not selected email:", error);
+        console.error("Failed to send estimate not selected email:", error);
       }
     }
   }
@@ -256,7 +256,7 @@ export async function acceptProposalForProject({
       request,
     });
   } catch (error) {
-    console.error("Failed to send proposal accepted email:", error);
+    console.error("Failed to send estimate accepted email:", error);
   }
 
   return getProposalEstimateForInvitation({ projectId, invitationId });
@@ -353,7 +353,7 @@ export async function rejectProposalForProject({
         request,
       });
     } catch (error) {
-      console.error("Failed to send proposal rejected email:", error);
+      console.error("Failed to send estimate rejected email:", error);
     }
   }
 

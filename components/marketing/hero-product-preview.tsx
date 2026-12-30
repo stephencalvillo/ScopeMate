@@ -366,7 +366,7 @@ function HeroEstimateContent({ isActive }: { isActive: boolean }) {
         )}
       >
         <p className="text-xs font-bold text-neutral-900">
-          Contractor proposal
+          Contractor estimate
         </p>
         <p className="mt-2 font-display text-xl tracking-tight text-neutral-900">
           Riverview Builders

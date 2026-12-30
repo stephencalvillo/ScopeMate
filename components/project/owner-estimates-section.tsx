@@ -16,21 +16,21 @@ import type { ReviewedScopeSummary } from "@/lib/contractor/reviewed-scopes";
 import { PROPOSAL_DISCLAIMER, formatProposalRange } from "@/lib/estimates/money";
 import { cn } from "@/lib/utils";
 
-function hasQuote(scope: ReviewedScopeSummary) {
+function hasEstimate(scope: ReviewedScopeSummary) {
   return (
     isReviewSubmitted(scope.invitation) && (scope.proposal_max_total ?? 0) > 0
   );
 }
 
 /** Lowest price first, then contractors who haven't sent a price. */
-function sortQuotes(scopes: ReviewedScopeSummary[]) {
+function sortEstimates(scopes: ReviewedScopeSummary[]) {
   return [...scopes].sort((a, b) => {
-    if (hasQuote(a) !== hasQuote(b)) return hasQuote(a) ? -1 : 1;
+    if (hasEstimate(a) !== hasEstimate(b)) return hasEstimate(a) ? -1 : 1;
     return (a.proposal_min_total ?? 0) - (b.proposal_min_total ?? 0);
   });
 }
 
-function QuoteBadge({ scope }: { scope: ReviewedScopeSummary }) {
+function EstimateBadge({ scope }: { scope: ReviewedScopeSummary }) {
   if (scope.is_selected_proposal) {
     return <Badge variant="success">Accepted</Badge>;
   }
@@ -44,7 +44,7 @@ function QuoteBadge({ scope }: { scope: ReviewedScopeSummary }) {
   return null;
 }
 
-function QuoteRow({
+function EstimateRow({
   scope,
   href,
 }: {
@@ -52,7 +52,7 @@ function QuoteRow({
   href: string;
 }) {
   const { invitation } = scope;
-  const quoted = hasQuote(scope);
+  const priced = hasEstimate(scope);
   const submittedLabel = formatReviewDate(invitation.review?.submitted_at);
   const pending = scope.pending_suggestion_count;
   const meta = [
@@ -76,13 +76,13 @@ function QuoteRow({
             <p className="text-sm font-semibold text-neutral-900">
               {displayContractorName(invitation)}
             </p>
-            <QuoteBadge scope={scope} />
+            <EstimateBadge scope={scope} />
           </div>
           {meta.length > 0 ? (
             <p className="text-sm text-neutral-900">{meta.join(" · ")}</p>
           ) : null}
         </div>
-        {quoted ? (
+        {priced ? (
           <p className="shrink-0 font-display text-xl tracking-tight text-neutral-900">
             {formatProposalRange(
               scope.proposal_min_total ?? 0,
@@ -98,7 +98,7 @@ function QuoteRow({
   );
 }
 
-export function OwnerQuotesSection({
+export function OwnerEstimatesSection({
   projectId,
   refreshKey = 0,
   previewApiBase,
@@ -123,13 +123,13 @@ export function OwnerQuotesSection({
       const response = isSignedIn
         ? await authenticatedFetch(getToken, path)
         : await fetch(path);
-      if (!response.ok) throw new Error("Could not load quotes.");
+      if (!response.ok) throw new Error("Could not load estimates.");
       const data = (await response.json()) as {
         reviewed_scopes?: ReviewedScopeSummary[];
       };
-      const next = sortQuotes(data.reviewed_scopes ?? []);
+      const next = sortEstimates(data.reviewed_scopes ?? []);
       setScopes(next);
-      onCountChange(next.filter(hasQuote).length);
+      onCountChange(next.filter(hasEstimate).length);
       setStatus("ready");
     } catch {
       setStatus("error");
@@ -145,7 +145,7 @@ export function OwnerQuotesSection({
     return (
       <p className="flex items-center gap-2 text-sm text-neutral-900">
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-        Loading quotes
+        Loading estimates
       </p>
     );
   }
@@ -153,7 +153,7 @@ export function OwnerQuotesSection({
   if (status === "error") {
     return (
       <p className="text-sm text-neutral-900" role="alert">
-        We couldn&apos;t load your quotes. Refresh the page to try again.
+        We couldn&apos;t load your estimates. Refresh the page to try again.
       </p>
     );
   }
@@ -161,33 +161,33 @@ export function OwnerQuotesSection({
   if (scopes.length === 0) {
     return (
       <p className="text-sm text-neutral-900">
-        No quotes yet. Share your project with contractors, and their prices
+        No estimates yet. Share your project with contractors, and their prices
         will show up here.
       </p>
     );
   }
 
-  const quoteCount = scopes.filter(hasQuote).length;
+  const estimateCount = scopes.filter(hasEstimate).length;
 
   return (
     <section className="space-y-3">
-      <h2 className="sr-only">Quotes</h2>
-      {quoteCount > 1 ? (
+      <h2 className="sr-only">Estimates</h2>
+      {estimateCount > 1 ? (
         <p className="text-sm text-neutral-900 max-md:-mt-4">
-          {quoteCount} quotes, lowest price first
+          {estimateCount} estimates, lowest price first
         </p>
       ) : null}
       <SectionSurface
         className={cn(
           "border-black p-0 max-md:-mx-[var(--page-padding-x)] max-md:border-x-0 max-md:bg-transparent",
           // With no line of text above, sit right under the tabs on phones.
-          quoteCount <= 1 && "max-md:-mt-8 max-md:border-t-0"
+          estimateCount <= 1 && "max-md:-mt-8 max-md:border-t-0"
         )}
       >
         <ul className="divide-y divide-black md:divide-[var(--border)]">
           {scopes.map((scope) => (
             <li key={scope.invitation.id}>
-              <QuoteRow
+              <EstimateRow
                 scope={scope}
                 href={
                   reviewBasePath ??
@@ -198,7 +198,7 @@ export function OwnerQuotesSection({
           ))}
         </ul>
       </SectionSurface>
-      {quoteCount > 0 ? (
+      {estimateCount > 0 ? (
         <p className="text-xs text-neutral-900">{PROPOSAL_DISCLAIMER}</p>
       ) : null}
     </section>

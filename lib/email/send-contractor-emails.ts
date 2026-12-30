@@ -122,7 +122,7 @@ export async function sendReviewCompleteEmail({
   const summaryParts: string[] = [];
   if (suggestionCount > 0 && proposalLabel) {
     summaryParts.push(
-      `They submitted ${escapeHtml(countLabel)} and a proposal of ${escapeHtml(proposalLabel)}.`
+      `They submitted ${escapeHtml(countLabel)} and an estimate of ${escapeHtml(proposalLabel)}.`
     );
   } else if (suggestionCount > 0) {
     summaryParts.push(
@@ -130,7 +130,7 @@ export async function sendReviewCompleteEmail({
     );
   } else if (proposalLabel) {
     summaryParts.push(
-      `They submitted a proposal of ${escapeHtml(proposalLabel)}.`
+      `They submitted an estimate of ${escapeHtml(proposalLabel)}.`
     );
   } else {
     summaryParts.push("They left feedback for you to review.");
@@ -139,11 +139,11 @@ export async function sendReviewCompleteEmail({
   // Suggestions, price and notes are all on the one review page.
   const linkLabel =
     suggestionCount > 0 && proposalLabel
-      ? "Review the suggestions and proposal"
+      ? "Review the suggestions and estimate"
       : suggestionCount > 0
         ? "Review contractor suggestions"
         : proposalLabel
-          ? "View submitted proposal"
+          ? "View submitted estimate"
           : "View their feedback";
 
   await sendResendEmail({
@@ -206,10 +206,10 @@ export async function sendProposalAcceptedEmail({
   await sendResendEmail({
     from: getEmailFrom(),
     to,
-    subject: `Your proposal was accepted for ${projectTitle}`,
+    subject: `Your estimate was accepted for ${projectTitle}`,
     html: `
       <p>Hi ${escapeHtml(contractorName)},</p>
-      <p><strong>${escapeHtml(homeownerName)}</strong> accepted your proposal for <strong>${escapeHtml(projectTitle)}</strong>${proposalLabel ? ` (${escapeHtml(proposalLabel)})` : ""}.</p>
+      <p><strong>${escapeHtml(homeownerName)}</strong> accepted your estimate for <strong>${escapeHtml(projectTitle)}</strong>${proposalLabel ? ` (${escapeHtml(proposalLabel)})` : ""}.</p>
       <p><a href="${reviewUrl}">Open your review</a></p>
     `,
   });
@@ -241,7 +241,7 @@ export async function sendProposalNotSelectedEmail({
     html: `
       <p>Hi ${escapeHtml(contractorName)},</p>
       <p><strong>${escapeHtml(homeownerName)}</strong> selected another contractor for <strong>${escapeHtml(projectTitle)}</strong>.</p>
-      <p>${escapeHtml(selectedContractorName)}'s proposal was accepted. This project is now closed on your review page.</p>
+      <p>${escapeHtml(selectedContractorName)}'s estimate was accepted. This project is now closed on your review page.</p>
       <p><a href="${reviewUrl}">View your review</a></p>
     `,
   });

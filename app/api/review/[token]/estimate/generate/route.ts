@@ -21,7 +21,7 @@ export async function POST(
     const existing = await getEstimateForReview(review.id);
 
     if (existing && !estimateIsEditable(existing)) {
-      throw new ForbiddenError("This proposal has already been submitted.");
+      throw new ForbiddenError("This estimate has already been submitted.");
     }
 
     await enforceRateLimit("estimate", { request, actor: `review:${review.id}` });

@@ -34,7 +34,7 @@ function bidHistoryMeta(item: ContractorReviewListItem) {
   const parts = [
     formatProjectTypeLabel(item.project.project_type),
     formatProjectLocation(item.project),
-    item.proposal_range ? `Proposal ${item.proposal_range}` : null,
+    item.proposal_range ? `Estimate ${item.proposal_range}` : null,
     submittedAt ? formatReviewDate(submittedAt) : null,
   ].filter(Boolean);
 
@@ -83,9 +83,9 @@ export function ContractorBidHistorySection({
   if (reviews.length === 0) {
     return (
       <SectionSurface className="space-y-2">
-        <p className="text-sm font-medium text-neutral-900">No bid history yet</p>
+        <p className="text-sm font-medium text-neutral-900">No past estimates yet</p>
         <p className="text-sm text-neutral-900">
-          Past proposals and closed reviews will show up here once you have
+          Past estimates and closed reviews will show up here once you have
           finished jobs on ScopeBuddy.
         </p>
       </SectionSurface>
@@ -115,10 +115,10 @@ export function ContractorBidHistorySection({
       {filteredReviews.length === 0 ? (
         <SectionSurface className="space-y-2">
           <p className="text-sm font-medium text-neutral-900">
-            No bids match this filter
+            No estimates match this filter
           </p>
           <p className="text-sm text-neutral-900">
-            Try another filter to see your past proposals.
+            Try another filter to see your past estimates.
           </p>
         </SectionSurface>
       ) : (

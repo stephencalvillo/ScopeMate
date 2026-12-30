@@ -65,7 +65,7 @@ export function ContractorEstimateBar({
   }
 
   return (
-    <PageSection title={submitted ? "Proposal total" : "Draft proposal total"}>
+    <PageSection title={submitted ? "Estimate total" : "Draft estimate total"}>
       <SectionSurface>{body}</SectionSurface>
     </PageSection>
   );

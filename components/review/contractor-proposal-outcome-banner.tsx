@@ -15,10 +15,10 @@ export function ContractorProposalOutcomeBanner({
     return (
       <SectionSurface className="space-y-2 border-emerald-200 bg-emerald-50/60">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="success">Proposal accepted</Badge>
+          <Badge variant="success">Estimate accepted</Badge>
         </div>
         <p className="text-sm text-neutral-900">
-          The homeowner accepted your proposal. This project is now read-only.
+          The homeowner accepted your estimate. This project is now read-only.
         </p>
       </SectionSurface>
     );
@@ -46,7 +46,7 @@ export function ContractorProposalOutcomeBanner({
         </div>
         <p className="text-sm text-neutral-900">
           The homeowner selected another contractor for this project. Your review
-          and proposal remain visible here for reference, but this project is
+          and estimate remain visible here for reference, but this project is
           closed.
         </p>
       </SectionSurface>
@@ -60,7 +60,7 @@ export function ContractorProposalOutcomeBanner({
           <Badge variant="info">Review submitted</Badge>
         </div>
         <p className="text-sm text-neutral-900">
-          The homeowner can see your scope feedback, notes, and proposal. You
+          The homeowner can see your scope feedback, notes, and estimate. You
           can leave this page anytime.
         </p>
       </SectionSurface>

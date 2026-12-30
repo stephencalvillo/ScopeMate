@@ -8,8 +8,8 @@ import { Card, CardContent } from "@/components/ui/card";
 
 const PRO_FEATURES = [
   "Saved rates by trade, applied to any estimate in one click",
-  "Duplicate a past bid into a new estimate (coming soon)",
-  "Send contracts from accepted proposals (coming soon)",
+  "Duplicate a past estimate into a new one (coming soon)",
+  "Send contracts from accepted estimates (coming soon)",
 ] as const;
 
 const CONFIRM_POLL_MS = 2000;

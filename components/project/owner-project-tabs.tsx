@@ -10,16 +10,16 @@ import { cn } from "@/lib/utils";
 
 const TABS: { id: OwnerProjectTab; label: string }[] = [
   { id: "details", label: "Details" },
-  { id: "quotes", label: "Quotes" },
+  { id: "estimates", label: "Estimates" },
   { id: "activity", label: "Activity" },
 ];
 
 export function OwnerProjectTabs({
-  quoteCount,
+  estimateCount,
   needsReplyCount,
   panels,
 }: {
-  quoteCount: number;
+  estimateCount: number;
   /** Contractor questions and suggestions waiting on the homeowner. */
   needsReplyCount: number;
   panels: Record<OwnerProjectTab, ReactNode>;
@@ -65,8 +65,8 @@ export function OwnerProjectTabs({
         {TABS.map(({ id, label }) => {
           const isActive = id === activeTab;
           const count =
-            id === "quotes"
-              ? quoteCount
+            id === "estimates"
+              ? estimateCount
               : id === "activity"
                 ? needsReplyCount
                 : 0;

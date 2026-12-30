@@ -33,7 +33,7 @@ function ActiveProjectsGrid({
           <p className="text-sm font-medium text-neutral-900">No active projects</p>
           <p className="text-sm text-neutral-900">
             Start a client project or wait for a homeowner to accept your
-            proposal.
+            estimate.
           </p>
           <Button asChild>
             <Link href="/contractor/projects/new">Start a client project</Link>

@@ -21,7 +21,7 @@ export function AcceptedProposalSummary({
           href={`/projects/${projectId}/reviews/${summary.invitationId}`}
           className="inline-flex items-center gap-1 text-sm font-medium text-neutral-900 hover:underline"
         >
-          View proposal
+          View estimate
           <ChevronRight className="h-4 w-4" aria-hidden />
         </Link>
       }

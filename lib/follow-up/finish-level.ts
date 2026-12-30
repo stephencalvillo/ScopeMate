@@ -12,7 +12,7 @@ export const FINISH_LEVEL_CHOICES = [
 ] as const;
 
 export const FINISH_LEVEL_PLANNING_NOTE =
-  "Planning level only — not a quote. Contractors verify pricing on site.";
+  "Planning level only — not a final price. Contractors verify pricing on site.";
 
 export function buildFinishLevelMaterialsQuestion(): AiFollowUpQuestion {
   return {

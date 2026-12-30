@@ -47,9 +47,9 @@ export const SCREEN_CATALOG: ScreenCatalogEntry[] = [
     id: "homeowner-project-review",
     audience: "homeowner",
     title: "Reviewed scope detail",
-    description: "Homeowner view of a contractor proposal and suggestions.",
+    description: "Homeowner view of a contractor estimate and suggestions.",
     productionPath: "/projects/[id]/reviews/[invitationId]",
-    category: "Proposals",
+    category: "Estimates",
   },
   {
     id: "contractor-dashboard",

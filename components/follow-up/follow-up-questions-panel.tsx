@@ -304,7 +304,7 @@ function FollowUpQuestionsBody({
     return (
       <div className="flex items-center gap-3 text-sm text-neutral-900">
         <Loader2 className="h-4 w-4 animate-spin" />
-        Checking what might help contractors quote...
+        Checking what might help contractors estimate...
       </div>
     );
   }

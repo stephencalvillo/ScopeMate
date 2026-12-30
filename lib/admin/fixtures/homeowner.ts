@@ -208,7 +208,7 @@ export const previewHomeownerActivity: ProjectActivityItem[] = [
     id: "preview-activity-3",
     kind: "invitation_review_submitted",
     occurred_at: PREVIEW_TIMESTAMP,
-    title: "Proposal submitted",
+    title: "Estimate submitted",
     description: "Maria Santos · Northside Build Co. — $28,500–$31,200",
     invitation_id: PREVIEW_INVITATION_ID,
     invitation: previewInvitation,

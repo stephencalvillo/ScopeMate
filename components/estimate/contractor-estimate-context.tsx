@@ -685,17 +685,17 @@ export function ContractorEstimateProvider({
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error ?? "Could not submit proposal.");
+        throw new Error(data.error ?? "Could not submit estimate.");
       }
 
       const nextEstimate = data.estimate as ContractorEstimate;
       applyEstimateToState(nextEstimate);
-      setMessage("Proposal submitted. The homeowner can now review your total.");
+      setMessage("Estimate submitted. The homeowner can now review your total.");
     } catch (submitError) {
       const message =
         submitError instanceof Error
           ? submitError.message
-          : "Could not submit proposal.";
+          : "Could not submit estimate.";
       setError(message);
       throw submitError instanceof Error ? submitError : new Error(message);
     } finally {

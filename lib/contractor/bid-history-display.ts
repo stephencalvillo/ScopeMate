@@ -47,7 +47,7 @@ export function getBidHistoryOutcome(
 export function bidHistoryOutcomeLabel(outcome: BidHistoryOutcome) {
   switch (outcome) {
     case "submitted":
-      return "Proposal submitted";
+      return "Estimate submitted";
     case "declined":
       return "Rejected";
     case "not_selected":

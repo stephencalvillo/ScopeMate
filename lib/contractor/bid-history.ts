@@ -74,7 +74,7 @@ export async function getContractorBidDetail(
   if (error) throw error;
 
   if (!data) {
-    throw new NotFoundError("Bid not found.");
+    throw new NotFoundError("Estimate not found.");
   }
 
   const record = data as ContractorInvitationWithReview & {
@@ -104,7 +104,7 @@ export async function getContractorBidDetail(
 
   const projectRecord = record.projects;
   if (!projectRecord) {
-    throw new NotFoundError("Bid not found.");
+    throw new NotFoundError("Estimate not found.");
   }
 
   const review = normalizeReview(record.contractor_reviews);
@@ -159,7 +159,7 @@ export async function getContractorBidDetail(
   };
 
   if (!isHistoryContractorReview(item)) {
-    throw new ForbiddenError("This bid is still active.");
+    throw new ForbiddenError("This estimate is still active.");
   }
 
   const photos = await listProjectPhotosWithUrls(projectRecord.id).then((rows) =>

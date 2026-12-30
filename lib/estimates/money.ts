@@ -77,4 +77,4 @@ export const ESTIMATE_DISCLAIMER =
   "Draft pricing only. Final costs must be verified on site by the contractor.";
 
 export const PROPOSAL_DISCLAIMER =
-  "Proposal for planning purposes. Final pricing is subject to on-site verification.";
+  "Estimate for planning purposes. Final pricing is subject to on-site verification.";

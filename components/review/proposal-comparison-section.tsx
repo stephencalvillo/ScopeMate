@@ -62,10 +62,10 @@ export function ProposalComparisonSection({
         <thead>
           <tr className="border-b border-[var(--border)] text-xs font-medium text-neutral-900">
             <th className="pb-3 pr-4 font-medium">Contractor</th>
-            <th className="pb-3 pr-4 font-medium">Proposal range</th>
+            <th className="pb-3 pr-4 font-medium">Estimate range</th>
             <th className="pb-3 pr-4 font-medium">Status</th>
             <th className="pb-3 font-medium">
-              <span className="sr-only">View proposal</span>
+              <span className="sr-only">View estimate</span>
             </th>
           </tr>
         </thead>
@@ -119,10 +119,10 @@ export function ProposalComparisonSection({
       <div className="space-y-3">
         <div>
           <h3 className="text-base font-medium text-neutral-900">
-            Compare proposals
+            Compare estimates
           </h3>
           <p className="mt-1 text-sm text-neutral-900">
-            Side-by-side proposal ranges from contractors who submitted pricing.
+            Side-by-side estimate ranges from contractors who submitted pricing.
           </p>
         </div>
         {table}
@@ -132,8 +132,8 @@ export function ProposalComparisonSection({
 
   return (
     <PageSection
-      title="Compare proposals"
-      description="Side-by-side proposal ranges from contractors who submitted pricing."
+      title="Compare estimates"
+      description="Side-by-side estimate ranges from contractors who submitted pricing."
     >
       {table}
     </PageSection>

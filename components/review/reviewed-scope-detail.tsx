@@ -88,7 +88,7 @@ export function ReviewedScopeDetail({
     invitation.review?.scope_snapshot ?? null
   );
   const statusParts = [
-    scope.is_selected_proposal ? "Proposal accepted" : null,
+    scope.is_selected_proposal ? "Estimate accepted" : null,
     scope.estimate_status === "declined" && invitation.status !== "closed_out"
       ? "Estimate rejected"
       : scope.estimate_status === "declined"
@@ -97,7 +97,7 @@ export function ReviewedScopeDetail({
     !hasProposal &&
     scope.proposal_min_total != null &&
     scope.proposal_max_total != null
-      ? `Proposal ${formatProposalRange(scope.proposal_min_total, scope.proposal_max_total)}`
+      ? `Estimate ${formatProposalRange(scope.proposal_min_total, scope.proposal_max_total)}`
       : null,
   ].filter(Boolean);
 

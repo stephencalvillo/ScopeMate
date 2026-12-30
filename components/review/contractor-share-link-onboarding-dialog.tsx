@@ -159,7 +159,7 @@ export function ContractorShareLinkOnboardingDialog({
     : "Create your contractor account";
 
   const signupDescription = signupOnly
-    ? "Sign up to build your estimate, add scope feedback, and submit your proposal."
+    ? "Sign up to add scope feedback, then build and submit your estimate."
     : "Use the email and password you want for managing projects and estimates.";
 
   return (
@@ -177,7 +177,7 @@ export function ContractorShareLinkOnboardingDialog({
               </DialogTitle>
               <DialogDescription className="text-neutral-900">
                 Tell us about your business, then create an account when
-                you&apos;re ready to estimate and submit your proposal.
+                you&apos;re ready to build and submit your estimate.
               </DialogDescription>
             </DialogHeader>
 

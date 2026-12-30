@@ -1,13 +1,14 @@
-export type OwnerProjectTab = "details" | "quotes" | "activity";
+export type OwnerProjectTab = "details" | "estimates" | "activity";
 
-/** Reads `?tab=`, including names that older contractor emails still link to. */
+/** Reads `?tab=`, including names from older links and emails. */
 export function parseOwnerProjectTab(
   value: string | null | undefined
 ): OwnerProjectTab {
   switch (value) {
+    case "estimates":
     case "quotes":
     case "reviewed-scopes":
-      return "quotes";
+      return "estimates";
     case "activity":
     case "needs-attention":
       return "activity";

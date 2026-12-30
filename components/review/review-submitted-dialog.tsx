@@ -65,7 +65,7 @@ export function ReviewSubmittedDialog({
               </DialogTitle>
             </DialogHeader>
             <p className="text-sm text-neutral-900">
-              The homeowner can now see your scope feedback, notes, and proposal
+              The homeowner can now see your scope feedback, notes, and estimate
               range. Add a contractor profile to this account to track this review
               and switch between homeowner and contractor views anytime.
             </p>

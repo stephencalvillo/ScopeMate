@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { OwnerProjectDetails } from "@/components/project/owner-project-details";
 import { OwnerProjectTabs } from "@/components/project/owner-project-tabs";
-import { OwnerQuotesSection } from "@/components/project/owner-quotes-section";
+import { OwnerEstimatesSection } from "@/components/project/owner-estimates-section";
 import { OwnerScopeList } from "@/components/project/owner-scope-list";
 import { SentScopesSection } from "@/components/project/sent-scopes-section";
 import { MockupsSection } from "@/components/mockups/mockups-section";
@@ -44,7 +44,7 @@ export function OwnerProjectWorkspace({
   const [summary, setSummary] = useState(project.ai_summary);
   const [items, setItems] = useState(project.scope_items);
   const [updateDialogOpen, setUpdateDialogOpen] = useState(false);
-  const [quoteCount, setQuoteCount] = useState(0);
+  const [estimateCount, setEstimateCount] = useState(0);
   const [needsReplyCount, setNeedsReplyCount] = useState(0);
 
   useEffect(() => {
@@ -176,17 +176,17 @@ export function OwnerProjectWorkspace({
       ) : null}
 
       <OwnerProjectTabs
-        quoteCount={quoteCount}
+        estimateCount={estimateCount}
         needsReplyCount={needsReplyCount}
         panels={{
           details,
-          quotes: (
-            <OwnerQuotesSection
+          estimates: (
+            <OwnerEstimatesSection
               projectId={project.id}
               refreshKey={activityRefreshKey}
               previewApiBase={previewContext?.apiBasePath}
               reviewBasePath={reviewBasePath}
-              onCountChange={setQuoteCount}
+              onCountChange={setEstimateCount}
             />
           ),
           activity: (

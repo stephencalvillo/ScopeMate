@@ -4,7 +4,7 @@ export const marketingCopy = {
       headline:
         "Turn messy project ideas into contractor-ready scopes.",
       subheadline:
-        "Start with a rough idea. ScopeBuddy helps you define the details, uncover what's missing, and create a scope contractors can confidently bid on.",
+        "Start with a rough idea. ScopeBuddy helps you define the details, uncover what's missing, and create a scope contractors can confidently price.",
       primaryCta: "Get Started",
       secondaryCta: "I'm a Contractor",
     },
@@ -29,7 +29,7 @@ export const marketingCopy = {
         {
           title: "Compare with confidence",
           description:
-            "Receive apples-to-apples bids and make decisions with a complete picture of the work.",
+            "Receive apples-to-apples estimates and make decisions with a complete picture of the work.",
         },
       ],
     },
@@ -39,7 +39,7 @@ export const marketingCopy = {
         "Homeowners don't know what to ask. Contractors don't know what's missing.",
       descriptionClosing: "ScopeBuddy bridges the gap.",
       homeowners: {
-        headline: "Stop collecting apples-to-oranges bids.",
+        headline: "Stop collecting apples-to-oranges estimates.",
         description:
           "Create a clear project scope before contacting contractors.",
         cta: "Create a Project",
@@ -47,7 +47,7 @@ export const marketingCopy = {
       contractors: {
         headline: "Win more jobs with less back-and-forth.",
         description:
-          "Review scopes, suggest missing items, and generate polished proposals.",
+          "Review scopes, suggest missing items, and generate polished estimates.",
         cta: "Join as a Contractor",
       },
     },
@@ -67,9 +67,9 @@ export const marketingCopy = {
           "Guided follow-ups surface the details contractors need before they can price your project.",
       },
       {
-        title: "Catch missing details before getting bids",
+        title: "Catch missing details before getting estimates",
         description:
-          "Spot gaps early so you aren't surprised by change orders or incomplete quotes later.",
+          "Spot gaps early so you aren't surprised by change orders or incomplete estimates later.",
       },
       {
         title: "Generate a professional scope in minutes",
@@ -91,7 +91,7 @@ export const marketingCopy = {
       headline:
         "Spend less time clarifying projects and more time winning them.",
       subheadline:
-        "ScopeBuddy helps contractors receive cleaner project scopes, identify missing details, and respond with more accurate proposals.",
+        "ScopeBuddy helps contractors receive cleaner project scopes, identify missing details, and respond with more accurate estimates.",
       cta: "Create contractor profile",
     },
     benefits: [
@@ -103,12 +103,12 @@ export const marketingCopy = {
       {
         title: "Identify missing items instantly",
         description:
-          "Review scopes and flag gaps before you invest time in a site visit or proposal.",
+          "Review scopes and flag gaps before you invest time in a site visit or estimate.",
       },
       {
-        title: "Generate professional proposals",
+        title: "Generate professional estimates",
         description:
-          "Respond with polished, scope-aligned proposals that build trust with homeowners.",
+          "Respond with polished, scope-aligned estimates that build trust with homeowners.",
       },
       {
         title: "Differentiate yourself from competitors",

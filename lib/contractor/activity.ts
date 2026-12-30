@@ -192,7 +192,7 @@ export async function listProjectActivity(
           id: `${row.id}-accepted`,
           kind: "proposal_accepted",
           occurred_at: row.accepted_at as string,
-          title: "Proposal accepted",
+          title: "Estimate accepted",
           description: label,
           invitation_id: row.invitation_id as string,
         });
@@ -208,7 +208,7 @@ export async function listProjectActivity(
             invitationStatus: invitation?.status,
           })
             ? "Estimate rejected"
-            : "Proposal not selected",
+            : "Estimate not selected",
           description: label,
           invitation_id: row.invitation_id as string,
         });

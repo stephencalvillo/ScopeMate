@@ -103,7 +103,7 @@ function ContractorProjectEstimateSection({
 
   const estimateStatusBadge =
     mode === "accepted"
-      ? { label: "Proposal accepted", variant: "success" as const }
+      ? { label: "Estimate accepted", variant: "success" as const }
       : mode === "rejected"
         ? { label: "Rejected", variant: "secondary" as const }
         : mode === "submitted"
@@ -113,14 +113,14 @@ function ContractorProjectEstimateSection({
   const description =
     mode === "accepted"
       ? audience === "contractor"
-        ? "The homeowner accepted your proposal. This project is now read-only."
-        : "You selected this contractor's proposal. Other contractors have been notified."
+        ? "The homeowner accepted your estimate. This project is now read-only."
+        : "You selected this contractor's estimate. Other contractors have been notified."
       : mode === "rejected"
         ? audience === "contractor"
           ? "The homeowner rejected your estimate. You can still review it here, but it is no longer active."
           : "You rejected this estimate. The contractor can see that in their portal."
         : mode === "submitted"
-          ? "The homeowner can see your scope feedback, notes, and proposal."
+          ? "The homeowner can see your scope feedback, notes, and estimate."
           : null;
 
   const content = (

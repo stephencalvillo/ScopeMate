@@ -39,7 +39,7 @@ function ReviewedScopeCard({
     : null;
   const metaParts = [
     submitted ? submittedLabel : CONTRACTOR_INVITATION_STATUS_LABELS[invitation.status],
-    proposalLabel ? `Proposal ${proposalLabel}` : null,
+    proposalLabel ? `Estimate ${proposalLabel}` : null,
     scope.total_suggestion_count > 0
       ? `${scope.total_suggestion_count} suggestion${
           scope.total_suggestion_count === 1 ? "" : "s"

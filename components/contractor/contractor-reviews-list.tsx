@@ -14,7 +14,7 @@ import {
 
 function reviewStatusBadge(item: ContractorReviewListItem) {
   if (item.is_selected_proposal) {
-    return <Badge variant="success">Proposal accepted</Badge>;
+    return <Badge variant="success">Estimate accepted</Badge>;
   }
 
   if (
@@ -49,7 +49,7 @@ function reviewMeta(item: ContractorReviewListItem) {
   const parts = [
     formatProjectTypeLabel(item.project.project_type),
     formatProjectLocation(item.project),
-    item.proposal_range ? `Proposal ${item.proposal_range}` : null,
+    item.proposal_range ? `Estimate ${item.proposal_range}` : null,
     submittedAt ? `Updated ${formatReviewDate(submittedAt)}` : null,
   ].filter(Boolean);
 

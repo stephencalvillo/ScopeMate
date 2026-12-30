@@ -169,7 +169,7 @@ export async function saveEstimateLineItems({
   });
 
   if (!estimateIsEditable(estimate)) {
-    throw new ForbiddenError("This proposal has already been submitted.");
+    throw new ForbiddenError("This estimate has already been submitted.");
   }
 
   const supabase = createServiceClient();
@@ -257,7 +257,7 @@ export async function submitEstimateForReview(review: ContractorReview) {
   const estimate = await getEstimateForReview(review.id);
 
   if (!estimate) {
-    throw new ForbiddenError("Add line items before submitting a proposal.");
+    throw new ForbiddenError("Add line items before submitting an estimate.");
   }
 
   if (!estimateIsEditable(estimate)) {
@@ -265,7 +265,7 @@ export async function submitEstimateForReview(review: ContractorReview) {
   }
 
   if ((estimate.line_items ?? []).length === 0) {
-    throw new ForbiddenError("Add line items before submitting a proposal.");
+    throw new ForbiddenError("Add line items before submitting an estimate.");
   }
 
   const supabase = createServiceClient();

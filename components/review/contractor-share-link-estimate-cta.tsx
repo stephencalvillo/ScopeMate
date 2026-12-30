@@ -16,7 +16,7 @@ export function ContractorShareLinkEstimateCta({
         </h2>
         <p className="text-sm leading-relaxed text-neutral-900">
           Review the scope below, then create a free contractor account when
-          you&apos;re ready to build your estimate and submit a proposal.
+          you&apos;re ready to build and submit your estimate.
         </p>
       </div>
       <Button

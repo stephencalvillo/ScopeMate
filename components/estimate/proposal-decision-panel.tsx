@@ -58,7 +58,7 @@ function useProposalAcceptDock() {
   const context = useContext(ProposalAcceptDockContext);
   if (!context) {
     throw new Error(
-      "Proposal accept sections must be used within ProposalAcceptDockProvider"
+      "Estimate accept sections must be used within ProposalAcceptDockProvider"
     );
   }
   return context;
@@ -282,9 +282,9 @@ function ProposalEstimateStatusCard({
   if (estimateStatus === "accepted" || isSelectedProposal) {
     return (
       <Surface className={rowClassName}>
-        <Badge variant="success">Proposal accepted</Badge>
+        <Badge variant="success">Estimate accepted</Badge>
         <p className="text-sm text-neutral-900">
-          You selected this contractor&apos;s proposal
+          You selected this contractor&apos;s estimate
           {rangeLabel ? ` (${rangeLabel})` : ""}. Other contractors have been
           notified.
         </p>
@@ -309,7 +309,7 @@ function ProposalEstimateStatusCard({
       <Surface className={rowClassName}>
         <Badge variant="secondary">Not selected</Badge>
         <p className="text-sm text-neutral-900">
-          You accepted another contractor&apos;s proposal for this project.
+          You accepted another contractor&apos;s estimate for this project.
         </p>
       </Surface>
     );
@@ -319,7 +319,7 @@ function ProposalEstimateStatusCard({
     return (
       <Surface>
         <p className="text-sm text-neutral-900">
-          You already accepted a proposal for this project.
+          You already accepted an estimate for this project.
         </p>
       </Surface>
     );

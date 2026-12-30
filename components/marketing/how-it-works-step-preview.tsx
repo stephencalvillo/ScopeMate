@@ -408,7 +408,7 @@ function ComparePreview({ isActive = true }: { isActive?: boolean }) {
   return (
     <PreviewShell>
       <p className="mb-4 text-sm font-medium text-neutral-900">
-        Bids on the same scope
+        Estimates on the same scope
       </p>
       <div className="space-y-3">
         {COMPARE_PREVIEW_BIDS.map((bid, index) => (

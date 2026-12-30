@@ -47,7 +47,7 @@ export function ContractorReviewUnlock({
         </h2>
         <p className="text-sm text-neutral-900">
           You can review this scope, but only the invited contractor can edit the
-          quote from their browser. Contractors can verify the email on this
+          estimate from their browser. Contractors can verify the email on this
           invitation to unlock editing here.
         </p>
       </div>
