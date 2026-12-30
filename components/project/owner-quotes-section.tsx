@@ -1,0 +1,199 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { useAuth } from "@clerk/nextjs";
+import { ChevronRight, Loader2 } from "lucide-react";
+import { SectionSurface } from "@/components/layout/page-section";
+import { Badge } from "@/components/ui/badge";
+import { authenticatedFetch } from "@/lib/auth/authenticated-fetch-client";
+import { displayContractorName } from "@/lib/contractor/display-contractor";
+import {
+  formatReviewDate,
+  isReviewSubmitted,
+} from "@/lib/contractor/review-display";
+import type { ReviewedScopeSummary } from "@/lib/contractor/reviewed-scopes";
+import { PROPOSAL_DISCLAIMER, formatProposalRange } from "@/lib/estimates/money";
+
+function hasQuote(scope: ReviewedScopeSummary) {
+  return (
+    isReviewSubmitted(scope.invitation) && (scope.proposal_max_total ?? 0) > 0
+  );
+}
+
+/** Lowest price first, then contractors who haven't sent a price. */
+function sortQuotes(scopes: ReviewedScopeSummary[]) {
+  return [...scopes].sort((a, b) => {
+    if (hasQuote(a) !== hasQuote(b)) return hasQuote(a) ? -1 : 1;
+    return (a.proposal_min_total ?? 0) - (b.proposal_min_total ?? 0);
+  });
+}
+
+function QuoteBadge({ scope }: { scope: ReviewedScopeSummary }) {
+  if (scope.is_selected_proposal) {
+    return <Badge variant="success">Accepted</Badge>;
+  }
+  if (scope.estimate_status === "declined") {
+    return (
+      <Badge variant="secondary">
+        {scope.invitation.status === "closed_out" ? "Not selected" : "Rejected"}
+      </Badge>
+    );
+  }
+  return null;
+}
+
+function QuoteRow({
+  scope,
+  href,
+}: {
+  scope: ReviewedScopeSummary;
+  href: string;
+}) {
+  const { invitation } = scope;
+  const quoted = hasQuote(scope);
+  const submittedLabel = formatReviewDate(invitation.review?.submitted_at);
+  const pending = scope.pending_suggestion_count;
+  const meta = [
+    invitation.contractor_company?.trim() || null,
+    isReviewSubmitted(invitation) && submittedLabel
+      ? `Submitted ${submittedLabel}`
+      : null,
+    pending > 0
+      ? `${pending} open suggestion${pending === 1 ? "" : "s"}`
+      : null,
+  ].filter(Boolean);
+
+  return (
+    <Link
+      href={href}
+      className="flex items-center gap-3 px-[var(--page-padding-x)] py-4 transition-colors hover:bg-neutral-50/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)] md:px-4"
+    >
+      <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-sm font-semibold text-neutral-900">
+              {displayContractorName(invitation)}
+            </p>
+            <QuoteBadge scope={scope} />
+          </div>
+          {meta.length > 0 ? (
+            <p className="text-sm text-neutral-900">{meta.join(" · ")}</p>
+          ) : null}
+        </div>
+        {quoted ? (
+          <p className="shrink-0 font-display text-xl tracking-tight text-neutral-900">
+            {formatProposalRange(
+              scope.proposal_min_total ?? 0,
+              scope.proposal_max_total ?? 0
+            )}
+          </p>
+        ) : (
+          <p className="shrink-0 text-sm text-neutral-900">No price yet</p>
+        )}
+      </div>
+      <ChevronRight className="h-4 w-4 shrink-0 text-neutral-900" aria-hidden />
+    </Link>
+  );
+}
+
+export function OwnerQuotesSection({
+  projectId,
+  refreshKey = 0,
+  previewApiBase,
+  reviewBasePath,
+  onCountChange,
+}: {
+  projectId: string;
+  refreshKey?: number;
+  previewApiBase?: string;
+  reviewBasePath?: string;
+  onCountChange: (count: number) => void;
+}) {
+  const { getToken, isLoaded, isSignedIn } = useAuth();
+  const [scopes, setScopes] = useState<ReviewedScopeSummary[]>([]);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">(
+    "loading"
+  );
+
+  const load = useCallback(async () => {
+    try {
+      const path = `${previewApiBase ?? `/api/projects/${projectId}`}/reviewed-scopes`;
+      const response = isSignedIn
+        ? await authenticatedFetch(getToken, path)
+        : await fetch(path);
+      if (!response.ok) throw new Error("Could not load quotes.");
+      const data = (await response.json()) as {
+        reviewed_scopes?: ReviewedScopeSummary[];
+      };
+      const next = sortQuotes(data.reviewed_scopes ?? []);
+      setScopes(next);
+      onCountChange(next.filter(hasQuote).length);
+      setStatus("ready");
+    } catch {
+      setStatus("error");
+    }
+  }, [getToken, isSignedIn, onCountChange, previewApiBase, projectId]);
+
+  useEffect(() => {
+    if (!isLoaded) return;
+    void load();
+  }, [isLoaded, load, refreshKey]);
+
+  if (status === "loading") {
+    return (
+      <p className="flex items-center gap-2 text-sm text-neutral-900">
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+        Loading quotes
+      </p>
+    );
+  }
+
+  if (status === "error") {
+    return (
+      <p className="text-sm text-neutral-900" role="alert">
+        We couldn&apos;t load your quotes. Refresh the page to try again.
+      </p>
+    );
+  }
+
+  if (scopes.length === 0) {
+    return (
+      <p className="text-sm text-neutral-900">
+        No quotes yet. Share your project with contractors, and their prices
+        will show up here.
+      </p>
+    );
+  }
+
+  const quoteCount = scopes.filter(hasQuote).length;
+
+  return (
+    <section className="space-y-3">
+      <h2 className="sr-only">Quotes</h2>
+      {quoteCount > 1 ? (
+        <p className="text-sm text-neutral-900">
+          {quoteCount} quotes, lowest price first
+        </p>
+      ) : null}
+      <SectionSurface className="border-black p-0 max-md:-mx-[var(--page-padding-x)] max-md:border-x-0 max-md:bg-transparent">
+        <ul className="divide-y divide-black md:divide-[var(--border)]">
+          {scopes.map((scope) => (
+            <li key={scope.invitation.id}>
+              <QuoteRow
+                scope={scope}
+                href={
+                  reviewBasePath ??
+                  `/projects/${projectId}/reviews/${scope.invitation.id}`
+                }
+              />
+            </li>
+          ))}
+        </ul>
+      </SectionSurface>
+      {quoteCount > 0 ? (
+        <p className="text-xs text-neutral-900">{PROPOSAL_DISCLAIMER}</p>
+      ) : null}
+    </section>
+  );
+}

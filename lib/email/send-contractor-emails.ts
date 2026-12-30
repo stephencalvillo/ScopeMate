@@ -103,19 +103,9 @@ export async function sendReviewCompleteEmail({
   proposalMaxTotal?: number | null;
   request?: Request;
 }) {
-  const needsAttentionUrl = buildProjectTabUrl(
-    projectId,
-    "needs-attention",
-    request
-  );
   const reviewDetailUrl = buildProjectReviewDetailUrl(
     projectId,
     invitationId,
-    request
-  );
-  const reviewedScopesUrl = buildProjectTabUrl(
-    projectId,
-    "reviewed-scopes",
     request
   );
   const countLabel =
@@ -146,22 +136,15 @@ export async function sendReviewCompleteEmail({
     summaryParts.push("They left feedback for you to review.");
   }
 
-  const actionLinks: string[] = [];
-  if (suggestionCount > 0) {
-    actionLinks.push(
-      `<p><a href="${needsAttentionUrl}">Review contractor suggestions</a></p>`
-    );
-  }
-  if (proposalLabel) {
-    actionLinks.push(
-      `<p><a href="${reviewDetailUrl}">View submitted proposal</a></p>`
-    );
-  }
-  if (actionLinks.length === 0) {
-    actionLinks.push(
-      `<p><a href="${reviewedScopesUrl}">Open reviewed scopes</a></p>`
-    );
-  }
+  // Suggestions, price and notes are all on the one review page.
+  const linkLabel =
+    suggestionCount > 0 && proposalLabel
+      ? "Review the suggestions and proposal"
+      : suggestionCount > 0
+        ? "Review contractor suggestions"
+        : proposalLabel
+          ? "View submitted proposal"
+          : "View their feedback";
 
   await sendResendEmail({
     from: getEmailFrom(),
@@ -171,7 +154,7 @@ export async function sendReviewCompleteEmail({
       <p>Hi ${escapeHtml(homeownerName)},</p>
       <p><strong>${escapeHtml(contractorName)}</strong> marked their review complete for <strong>${escapeHtml(projectTitle)}</strong>.</p>
       <p>${summaryParts.join(" ")}</p>
-      ${actionLinks.join("\n      ")}
+      <p><a href="${reviewDetailUrl}">${linkLabel}</a></p>
     `,
   });
 }
@@ -339,7 +322,7 @@ export async function sendFollowUpAnsweredEmail({
   message: string;
   request?: Request;
 }) {
-  const projectUrl = buildProjectTabUrl(projectId, "needs-attention", request);
+  const projectUrl = buildProjectTabUrl(projectId, "activity", request);
 
   await sendResendEmail({
     from: getEmailFrom(),

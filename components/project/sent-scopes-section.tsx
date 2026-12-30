@@ -67,6 +67,7 @@ export function SentScopesSection({
   reviewBasePath,
   acceptedInvitationId,
   acceptedAt,
+  onPendingCountChange,
 }: {
   projectId: string;
   refreshKey?: number;
@@ -74,6 +75,7 @@ export function SentScopesSection({
   reviewBasePath?: string;
   acceptedInvitationId?: string | null;
   acceptedAt?: string | null;
+  onPendingCountChange?: (count: number) => void;
 }) {
   const router = useRouter();
   const { getToken, isLoaded, isSignedIn } = useAuth();
@@ -107,15 +109,17 @@ export function SentScopesSection({
         suggestionsResponse.ok ? (suggestionsData.suggestions ?? []) : []
       ) as ScopeSuggestionWithMeta[];
 
-      setRows(
-        buildSentScopeRows(
-          invitations,
-          suggestions,
-          new Date(),
-          acceptedInvitationId && acceptedAt
-            ? { invitationId: acceptedInvitationId, acceptedAt }
-            : null
-        )
+      const nextRows = buildSentScopeRows(
+        invitations,
+        suggestions,
+        new Date(),
+        acceptedInvitationId && acceptedAt
+          ? { invitationId: acceptedInvitationId, acceptedAt }
+          : null
+      );
+      setRows(nextRows);
+      onPendingCountChange?.(
+        nextRows.reduce((sum, row) => sum + row.pendingSuggestions.length, 0)
       );
     } catch {
       setRows([]);
@@ -127,6 +131,7 @@ export function SentScopesSection({
     acceptedInvitationId,
     getToken,
     isSignedIn,
+    onPendingCountChange,
     previewApiBase,
     projectId,
   ]);
@@ -152,7 +157,7 @@ export function SentScopesSection({
 
   return (
     <section className="space-y-3">
-      <h2 className="font-display text-lg text-neutral-900">Activity</h2>
+      <h2 className="sr-only">Activity</h2>
 
       {loading ? (
         <p className="flex items-center gap-2 text-sm text-neutral-900">
@@ -165,8 +170,9 @@ export function SentScopesSection({
           opens the link.
         </p>
       ) : (
-        // Phones: edge-to-edge divider lines instead of a box, like the scope list.
-        <SectionSurface className="border-black p-0 max-md:-mx-[var(--page-padding-x)] max-md:border-x-0 max-md:bg-transparent">
+        // Phones: edge-to-edge divider lines instead of a box, like the scope
+        // list. The line under the tabs doubles as the top one.
+        <SectionSurface className="border-black p-0 max-md:-mx-[var(--page-padding-x)] max-md:-mt-8 max-md:border-x-0 max-md:border-t-0 max-md:bg-transparent">
           <ul>
             {visibleRows.map((row, index) => {
               const isReview = row.action === "review";

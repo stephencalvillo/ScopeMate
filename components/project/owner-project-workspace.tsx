@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { OwnerProjectDetails } from "@/components/project/owner-project-details";
+import { OwnerProjectTabs } from "@/components/project/owner-project-tabs";
+import { OwnerQuotesSection } from "@/components/project/owner-quotes-section";
 import { OwnerScopeList } from "@/components/project/owner-scope-list";
 import { SentScopesSection } from "@/components/project/sent-scopes-section";
 import { MockupsSection } from "@/components/mockups/mockups-section";
@@ -42,6 +44,8 @@ export function OwnerProjectWorkspace({
   const [summary, setSummary] = useState(project.ai_summary);
   const [items, setItems] = useState(project.scope_items);
   const [updateDialogOpen, setUpdateDialogOpen] = useState(false);
+  const [quoteCount, setQuoteCount] = useState(0);
+  const [needsReplyCount, setNeedsReplyCount] = useState(0);
 
   useEffect(() => {
     setSummary(project.ai_summary);
@@ -91,20 +95,12 @@ export function OwnerProjectWorkspace({
     [getToken, isSignedIn, project.id]
   );
 
-  return (
-    <>
-      {summary ? (
-        <UpdateProjectScopeDialog
-          summary={summary}
-          open={updateDialogOpen}
-          onOpenChange={setUpdateDialogOpen}
-          onUpdate={handleSaveSummary}
-          scanForNewItems={persistScopeItems ? handleScanSummary : undefined}
-          onAddItems={persistScopeItems ? handleAddScannedItems : undefined}
-        />
-      ) : null}
+  const reviewBasePath = previewContext
+    ? "/adminpanel/preview/homeowner-project-review"
+    : undefined;
 
-      <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-8 xl:grid-cols-[minmax(0,1fr)_19rem] xl:gap-10">
+  const details = (
+    <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-8 xl:grid-cols-[minmax(0,1fr)_19rem] xl:gap-10">
       <section className="space-y-3">
         <h2 className="font-display text-lg text-neutral-900">
           Project summary
@@ -125,7 +121,7 @@ export function OwnerProjectWorkspace({
         ) : null}
       </section>
 
-      <aside className="space-y-8 lg:sticky lg:top-[calc(5.5rem+var(--project-bar-height,0px))] lg:transition-[top] lg:duration-300 lg:row-span-3">
+      <aside className="space-y-8 lg:sticky lg:top-[calc(5.5rem+var(--project-bar-height,0px))] lg:transition-[top] lg:duration-300 lg:row-span-2">
         <OwnerProjectDetails
           projectId={project.id}
           projectType={project.project_type}
@@ -143,17 +139,6 @@ export function OwnerProjectWorkspace({
           preview={Boolean(previewContext)}
         />
       </aside>
-
-      <SentScopesSection
-        acceptedInvitationId={acceptedProposal?.invitationId}
-        acceptedAt={acceptedProposal?.estimate.accepted_at}
-        projectId={project.id}
-        refreshKey={activityRefreshKey}
-        previewApiBase={previewContext?.apiBasePath}
-        reviewBasePath={
-          previewContext ? "/adminpanel/preview/homeowner-project-review" : undefined
-        }
-      />
 
       <OwnerScopeList
         projectId={project.id}
@@ -175,6 +160,48 @@ export function OwnerProjectWorkspace({
         }
       />
     </div>
+  );
+
+  return (
+    <>
+      {summary ? (
+        <UpdateProjectScopeDialog
+          summary={summary}
+          open={updateDialogOpen}
+          onOpenChange={setUpdateDialogOpen}
+          onUpdate={handleSaveSummary}
+          scanForNewItems={persistScopeItems ? handleScanSummary : undefined}
+          onAddItems={persistScopeItems ? handleAddScannedItems : undefined}
+        />
+      ) : null}
+
+      <OwnerProjectTabs
+        quoteCount={quoteCount}
+        needsReplyCount={needsReplyCount}
+        panels={{
+          details,
+          quotes: (
+            <OwnerQuotesSection
+              projectId={project.id}
+              refreshKey={activityRefreshKey}
+              previewApiBase={previewContext?.apiBasePath}
+              reviewBasePath={reviewBasePath}
+              onCountChange={setQuoteCount}
+            />
+          ),
+          activity: (
+            <SentScopesSection
+              acceptedInvitationId={acceptedProposal?.invitationId}
+              acceptedAt={acceptedProposal?.estimate.accepted_at}
+              projectId={project.id}
+              refreshKey={activityRefreshKey}
+              previewApiBase={previewContext?.apiBasePath}
+              reviewBasePath={reviewBasePath}
+              onPendingCountChange={setNeedsReplyCount}
+            />
+          ),
+        }}
+      />
     </>
   );
 }
