@@ -3,6 +3,7 @@ import { jsonError } from "@/lib/api/response";
 import { getAccessibleProject, getOwnedProject } from "@/lib/api/project-access";
 import { createServiceClient } from "@/lib/db/supabase";
 import { getAccessibleProjectWithScope } from "@/lib/db/projects";
+import { getProjectAcceptedProposalSummary } from "@/lib/estimates/proposal-decision";
 import { updateProjectSchema } from "@/lib/validators/project";
 
 export async function GET(
@@ -17,7 +18,15 @@ export async function GET(
       return NextResponse.json({ error: "Project not found." }, { status: 404 });
     }
 
-    return NextResponse.json(project);
+    const acceptedProposal =
+      project.accepted_estimate_id != null
+        ? await getProjectAcceptedProposalSummary(project.id)
+        : null;
+
+    return NextResponse.json({
+      ...project,
+      accepted_proposal: acceptedProposal,
+    });
   } catch (error) {
     return jsonError(error);
   }

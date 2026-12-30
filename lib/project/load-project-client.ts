@@ -2,7 +2,12 @@ import { authenticatedFetch } from "@/lib/auth/authenticated-fetch-client";
 import { waitForClerkSession } from "@/lib/auth/clerk-session-ready";
 import { readGuestProjectToken } from "@/lib/auth/guest-project-session";
 import { claimGuestProjectClient } from "@/lib/project/claim-guest-project-client";
+import type { ProjectAcceptedProposalSummary } from "@/lib/estimates/proposal-decision-types";
 import type { ProjectWithScope } from "@/types";
+
+export type LoadedProject = ProjectWithScope & {
+  accepted_proposal: ProjectAcceptedProposalSummary | null;
+};
 
 function delay(ms: number) {
   return new Promise<void>((resolve) => {
@@ -31,7 +36,7 @@ export async function fetchProjectWithScopeClient(
   projectId: string,
   getToken: () => Promise<string | null>,
   options?: { maxAttempts?: number; delayMs?: number }
-): Promise<ProjectWithScope> {
+): Promise<LoadedProject> {
   const maxAttempts = options?.maxAttempts ?? 10;
   const delayMs = options?.delayMs ?? 400;
 
@@ -47,7 +52,7 @@ export async function fetchProjectWithScopeClient(
     const data = await response.json().catch(() => ({}));
 
     if (response.ok) {
-      return data as ProjectWithScope;
+      return data as LoadedProject;
     }
 
     lastError =

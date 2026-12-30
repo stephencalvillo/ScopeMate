@@ -11,9 +11,9 @@ import { persistGuestProjectToken } from "@/lib/auth/guest-project-session";
 import {
   ensureGuestProjectClaimed,
   fetchProjectWithScopeClient,
+  type LoadedProject,
 } from "@/lib/project/load-project-client";
 import { persistPendingShareDialog } from "@/lib/project/share-return-onboarding";
-import type { ProjectWithScope } from "@/types";
 
 export function ProjectDetailClientFallback({
   projectId,
@@ -28,7 +28,7 @@ export function ProjectDetailClientFallback({
 }) {
   const { isLoaded, getToken } = useAuth();
   const started = useRef(false);
-  const [project, setProject] = useState<ProjectWithScope | null>(null);
+  const [project, setProject] = useState<LoadedProject | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState("Loading your project…");
 
@@ -112,6 +112,7 @@ export function ProjectDetailClientFallback({
     <ProjectDetailView
       project={project}
       autoGenerate={autoGenerate}
+      acceptedProposal={project.accepted_proposal}
       isGuestProject={project.homeowner_id === null}
     />
   );
