@@ -73,7 +73,7 @@ function EstimateRow({
   return (
     <Link
       href={href}
-      className="flex items-center gap-3 px-[var(--page-padding-x)] py-4 transition-colors hover:bg-neutral-50/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)] md:px-4"
+      className="flex items-center gap-3 px-[var(--page-padding-x)] py-4 transition-colors hover:bg-neutral-50/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ring)]"
     >
       <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
         <div className="min-w-0">
@@ -199,18 +199,18 @@ export function OwnerEstimatesSection({
     <section className="space-y-3">
       <h2 className="sr-only">Estimates</h2>
       {estimateCount > 1 ? (
-        <p className="text-sm text-neutral-900 max-md:-mt-4">
+        <p className="text-sm text-neutral-900 -mt-4">
           {estimateCount} estimates, lowest price first
         </p>
       ) : null}
       <SectionSurface
         className={cn(
-          "border-black p-0 max-md:-mx-[var(--page-padding-x)] max-md:border-x-0 max-md:bg-transparent",
-          // With no line of text above, sit right under the tabs on phones.
-          estimateCount <= 1 && "max-md:-mt-8 max-md:border-t-0"
+          "-mx-[var(--page-padding-x)] border-x-0 border-black bg-transparent p-0",
+          // With no line of text above, sit right under the tabs.
+          estimateCount <= 1 && "-mt-8 border-t-0"
         )}
       >
-        <ul className="divide-y divide-black md:divide-[var(--border)]">
+        <ul className="divide-y divide-black">
           {scopes.map((scope) => (
             <li key={scope.invitation.id}>
               <EstimateRow

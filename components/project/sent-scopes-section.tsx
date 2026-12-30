@@ -189,9 +189,9 @@ export function SentScopesSection({
           opens the link.
         </p>
       ) : (
-        // Phones: edge-to-edge divider lines instead of a box, like the scope
-        // list. The line under the tabs doubles as the top one.
-        <SectionSurface className="border-black p-0 max-md:-mx-[var(--page-padding-x)] max-md:-mt-8 max-md:border-x-0 max-md:border-t-0 max-md:bg-transparent">
+        // Edge-to-edge divider lines instead of a box, like the scope list.
+        // The line under the tabs doubles as the top one.
+        <SectionSurface className="-mx-[var(--page-padding-x)] -mt-8 border-x-0 border-t-0 border-black bg-transparent p-0">
           <ul>
             {visibleRows.map((row, index) => {
               const isReview = row.action === "review";
@@ -201,13 +201,13 @@ export function SentScopesSection({
                   key={row.id}
                   className={
                     index < visibleRows.length - 1 || hiddenCount > 0
-                      ? "border-b border-black md:border-[var(--border)]"
+                      ? "border-b border-black"
                       : undefined
                   }
                 >
                   <div
                     className={cn(
-                      "flex w-full flex-col gap-3 px-[var(--page-padding-x)] py-4 text-left sm:flex-row sm:items-center md:px-4",
+                      "flex w-full flex-col gap-3 px-[var(--page-padding-x)] py-4 text-left sm:flex-row sm:items-center",
                       isReview &&
                         "cursor-pointer transition-colors hover:bg-neutral-50/80"
                     )}
