@@ -30,8 +30,13 @@ function SegmentedToggle<T extends string>({
           key={option.value}
           type="button"
           size="sm"
-          variant={value === option.value ? "secondary" : "ghost"}
-          className="h-8 px-2.5 text-xs"
+          variant="ghost"
+          aria-pressed={value === option.value}
+          className={cn(
+            "h-8 px-2.5 text-xs",
+            value === option.value &&
+              "bg-neutral-900 text-white hover:bg-neutral-900 hover:text-white active:bg-neutral-900"
+          )}
           disabled={disabled}
           onClick={() => onChange(option.value)}
         >

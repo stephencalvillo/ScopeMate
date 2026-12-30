@@ -102,8 +102,12 @@ function ScopeViewSegmentedControl({
             role="tab"
             aria-selected={value === option.id}
             size="sm"
-            variant={value === option.id ? "secondary" : "ghost"}
-            className="h-9 shrink-0 whitespace-nowrap px-3 text-base"
+            variant="ghost"
+            className={cn(
+              "h-9 shrink-0 whitespace-nowrap px-3 text-base",
+              value === option.id &&
+                "bg-neutral-900 text-white hover:bg-neutral-900 hover:text-white active:bg-neutral-900"
+            )}
             onClick={() => onChange(option.id)}
           >
             {option.label}
