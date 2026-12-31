@@ -278,7 +278,7 @@ export function MockupStudioDialog({
           const locals = current.filter((image) => image.kind === "local");
           const fromProject = photos.slice(0, MAX_SPACE_PHOTOS).map((photo) => ({
             id: photo.id,
-            url: photo.url,
+            url: photo.thumb_url ?? photo.url,
             name: photo.file_name,
             kind: "project" as const,
             photoId: photo.id,

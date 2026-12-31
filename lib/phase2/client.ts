@@ -13,6 +13,8 @@ export type ProjectPhotoWithUrl = {
   sort_order: number;
   created_at: string;
   url: string;
+  /** Small version for grids. Missing until one has been made. */
+  thumb_url?: string | null;
 };
 
 import { authenticatedFetch } from "@/lib/auth/authenticated-fetch-client";
@@ -187,5 +189,6 @@ export type SharedPhoto = {
   id: string;
   file_name: string;
   url: string;
+  thumb_url?: string | null;
   photo_type?: "current" | "inspiration" | string;
 };

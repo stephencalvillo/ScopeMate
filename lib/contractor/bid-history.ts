@@ -167,6 +167,7 @@ export async function getContractorBidDetail(
       id: photo.id,
       file_name: photo.file_name,
       url: photo.url,
+      thumb_url: photo.thumb_url,
     }))
   );
 

@@ -3,7 +3,10 @@ import { readGuestProjectToken } from "@/lib/auth/guest-project-session";
 import { authenticatedFetch } from "@/lib/auth/authenticated-fetch-client";
 import type { ProjectMockup } from "@/types";
 
-export type ProjectMockupWithUrl = ProjectMockup & { url: string };
+export type ProjectMockupWithUrl = ProjectMockup & {
+  url: string;
+  thumb_url?: string | null;
+};
 
 export type GeneratedMockupImage = {
   b64: string;

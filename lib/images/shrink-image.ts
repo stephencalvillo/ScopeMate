@@ -81,16 +81,21 @@ export async function shrinkImage(file: File, maxEdge: number) {
   }
 }
 
-/**
- * Makes a photo small enough to upload. Photos already under the limit are
- * sent untouched.
- */
-export async function fitPhotoForUpload(file: File) {
-  if (file.size <= MAX_UPLOAD_BYTES) return file;
+/** Sharp full screen on any phone or laptop, at a fraction of the size. */
+const PHOTO_EDGE = 2000;
 
-  for (const maxEdge of [2400, 1600]) {
+/** Photos under this are already quick to load. */
+const SMALL_PHOTO_BYTES = 600 * 1024;
+
+/** Shrinks a photo before upload so it is quick to send and to open. */
+export async function fitPhotoForUpload(file: File) {
+  if (file.size <= SMALL_PHOTO_BYTES) return file;
+
+  for (const maxEdge of [PHOTO_EDGE, 1600]) {
     const smaller = await shrinkImage(file, maxEdge);
-    if (smaller.size <= MAX_UPLOAD_BYTES) return smaller;
+    // Drawings and screenshots can come out larger as a JPEG.
+    const best = smaller.size < file.size ? smaller : file;
+    if (best.size <= MAX_UPLOAD_BYTES) return best;
   }
 
   throw new Error("That photo is too large to upload. Try a smaller one.");

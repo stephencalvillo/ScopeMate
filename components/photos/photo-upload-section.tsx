@@ -125,6 +125,7 @@ function toSharedPhotos(photos: ProjectPhotoWithUrl[]): SharedPhoto[] {
     id: photo.id,
     file_name: photo.file_name,
     url: photo.url,
+    thumb_url: photo.thumb_url,
   }));
 }
 
@@ -339,7 +340,7 @@ export function PhotoUploadSection({
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={photo.url}
+                    src={photo.thumb_url ?? photo.url}
                     alt={photo.file_name}
                     className="h-full w-full object-cover"
                   />

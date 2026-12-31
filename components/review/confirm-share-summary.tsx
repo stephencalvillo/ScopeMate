@@ -65,7 +65,7 @@ function SnapshotIdentity({
     <>
       {heroPhoto ? (
         <SnapshotPhoto
-          src={heroPhoto.url}
+          src={heroPhoto.thumb_url ?? heroPhoto.url}
           alt={heroPhoto.file_name}
           className="h-14 w-14 shrink-0 rounded-none object-cover lg:h-16 lg:w-16"
         />
@@ -186,7 +186,7 @@ export function ConfirmShareSummary({
               {extraPhotos.map((photo) => (
                 <SnapshotPhoto
                   key={photo.id}
-                  src={photo.url}
+                  src={photo.thumb_url ?? photo.url}
                   alt={photo.file_name}
                   className="h-12 w-12 rounded-none object-cover"
                 />

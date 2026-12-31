@@ -15,6 +15,7 @@ async function loadSharedPhotos(projectId: string) {
     id: photo.id,
     file_name: photo.file_name,
     url: photo.url,
+    thumb_url: photo.thumb_url,
     photo_type:
       "photo_type" in photo
         ? ((photo as { photo_type?: string }).photo_type ?? "current")

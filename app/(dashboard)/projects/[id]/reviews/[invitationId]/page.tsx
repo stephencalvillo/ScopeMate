@@ -38,6 +38,7 @@ export default async function ReviewedScopePage({
       id: photo.id,
       file_name: photo.file_name,
       url: photo.url,
+      thumb_url: photo.thumb_url,
     }))
   );
   const followUpQuestions = await getAnsweredFollowUps(id);

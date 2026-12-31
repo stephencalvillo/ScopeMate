@@ -116,7 +116,7 @@ export function MockupsSection({
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={mockup.url}
+                src={mockup.thumb_url ?? mockup.url}
                 alt={mockup.prompt || "Project mock-up"}
                 className="h-full w-full object-cover"
               />

@@ -1,6 +1,12 @@
-import { PHOTOS_BUCKET, SIGNED_URL_EXPIRY_SECONDS } from "@/lib/config/phase2";
+import { PHOTOS_BUCKET } from "@/lib/config/phase2";
 import { createServiceClient } from "@/lib/db/supabase";
 import { getPhotoExtension } from "@/lib/storage/photos";
+import {
+  imageStoragePaths,
+  saveThumbnail,
+  withSignedImages,
+  type SignedImage,
+} from "@/lib/storage/thumbnails";
 import type { ProjectMockup } from "@/types";
 
 function buildMockupStoragePath(
@@ -11,17 +17,6 @@ function buildMockupStoragePath(
 ) {
   const ext = getPhotoExtension(mimeType);
   return `${homeownerId}/${projectId}/mockups/${mockupId}.${ext}`;
-}
-
-async function createSignedMockupUrl(storagePath: string) {
-  const supabase = createServiceClient();
-  const { data, error } = await supabase.storage
-    .from(PHOTOS_BUCKET)
-    .createSignedUrl(storagePath, SIGNED_URL_EXPIRY_SECONDS);
-
-  if (error) throw error;
-  if (!data?.signedUrl) throw new Error("Could not open the mock-up.");
-  return data.signedUrl;
 }
 
 export async function uploadProjectMockup({
@@ -42,7 +37,7 @@ export async function uploadProjectMockup({
   fileSize: number;
   prompt: string;
   sortOrder: number;
-}): Promise<ProjectMockup & { url: string }> {
+}): Promise<ProjectMockup & SignedImage> {
   const supabase = createServiceClient();
   const mockupId = crypto.randomUUID();
   const storagePath = buildMockupStoragePath(
@@ -60,6 +55,7 @@ export async function uploadProjectMockup({
     });
 
   if (uploadError) throw uploadError;
+  await saveThumbnail(storagePath, file);
 
   const { data, error: insertError } = await supabase
     .from("project_mockups")
@@ -77,17 +73,17 @@ export async function uploadProjectMockup({
     .single();
 
   if (insertError) {
-    await supabase.storage.from(PHOTOS_BUCKET).remove([storagePath]);
+    await supabase.storage.from(PHOTOS_BUCKET).remove(imageStoragePaths(storagePath));
     throw insertError;
   }
 
-  const url = await createSignedMockupUrl(storagePath);
-  return { ...(data as ProjectMockup), url };
+  const [mockup] = await withSignedImages([data as ProjectMockup]);
+  return mockup;
 }
 
 export async function listProjectMockupsWithUrls(
   projectId: string
-): Promise<(ProjectMockup & { url: string })[]> {
+): Promise<(ProjectMockup & SignedImage)[]> {
   const supabase = createServiceClient();
   const { data, error } = await supabase
     .from("project_mockups")
@@ -98,20 +94,14 @@ export async function listProjectMockupsWithUrls(
 
   if (error) throw error;
 
-  const mockups = (data ?? []) as ProjectMockup[];
-  return Promise.all(
-    mockups.map(async (mockup) => ({
-      ...mockup,
-      url: await createSignedMockupUrl(mockup.storage_path),
-    }))
-  );
+  return withSignedImages((data ?? []) as ProjectMockup[]);
 }
 
 export async function deleteProjectMockup(mockup: ProjectMockup): Promise<void> {
   const supabase = createServiceClient();
   const { error: storageError } = await supabase.storage
     .from(PHOTOS_BUCKET)
-    .remove([mockup.storage_path]);
+    .remove(imageStoragePaths(mockup.storage_path));
 
   if (storageError) throw storageError;
 

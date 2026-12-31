@@ -211,7 +211,7 @@ export function SharedPhotoGallery({
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={photo.url}
+              src={photo.thumb_url ?? photo.url}
               alt={photo.file_name}
               className="h-full w-full object-cover"
             />

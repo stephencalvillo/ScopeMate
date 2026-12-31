@@ -1,9 +1,12 @@
-import {
-  ALLOWED_PHOTO_MIME_TYPES,
-  PHOTOS_BUCKET,
-  SIGNED_URL_EXPIRY_SECONDS,
-} from "@/lib/config/phase2";
+import { ALLOWED_PHOTO_MIME_TYPES, PHOTOS_BUCKET } from "@/lib/config/phase2";
 import { createServiceClient } from "@/lib/db/supabase";
+import {
+  imageStoragePaths,
+  saveThumbnail,
+  signImages,
+  withSignedImages,
+  type SignedImage,
+} from "@/lib/storage/thumbnails";
 import type { ProjectPhoto } from "@/types";
 
 export function getPhotoExtension(mimeType: string): string {
@@ -35,20 +38,6 @@ export function buildPhotoStoragePath(
   return `${homeownerId}/${projectId}/${photoId}.${ext}`;
 }
 
-export async function createSignedPhotoUrl(
-  storagePath: string,
-  expiresIn = SIGNED_URL_EXPIRY_SECONDS
-): Promise<string> {
-  const supabase = createServiceClient();
-  const { data, error } = await supabase.storage
-    .from(PHOTOS_BUCKET)
-    .createSignedUrl(storagePath, expiresIn);
-
-  if (error) throw error;
-  if (!data?.signedUrl) throw new Error("Could not create photo URL.");
-  return data.signedUrl;
-}
-
 export async function uploadProjectPhoto({
   homeownerId,
   projectId,
@@ -65,7 +54,7 @@ export async function uploadProjectPhoto({
   mimeType: string;
   fileSize: number;
   sortOrder: number;
-}): Promise<ProjectPhoto & { url: string }> {
+}): Promise<ProjectPhoto & SignedImage> {
   const supabase = createServiceClient();
   const photoId = crypto.randomUUID();
   const storagePath = buildPhotoStoragePath(
@@ -83,6 +72,7 @@ export async function uploadProjectPhoto({
     });
 
   if (uploadError) throw uploadError;
+  await saveThumbnail(storagePath, file);
 
   const { data, error: insertError } = await supabase
     .from("project_photos")
@@ -99,12 +89,12 @@ export async function uploadProjectPhoto({
     .single();
 
   if (insertError) {
-    await supabase.storage.from(PHOTOS_BUCKET).remove([storagePath]);
+    await supabase.storage.from(PHOTOS_BUCKET).remove(imageStoragePaths(storagePath));
     throw insertError;
   }
 
-  const url = await createSignedPhotoUrl(storagePath);
-  return { ...(data as ProjectPhoto), url };
+  const [photo] = await withSignedImages([data as ProjectPhoto]);
+  return photo;
 }
 
 export async function deleteProjectPhoto(photo: ProjectPhoto): Promise<void> {
@@ -112,7 +102,7 @@ export async function deleteProjectPhoto(photo: ProjectPhoto): Promise<void> {
 
   const { error: storageError } = await supabase.storage
     .from(PHOTOS_BUCKET)
-    .remove([photo.storage_path]);
+    .remove(imageStoragePaths(photo.storage_path));
 
   if (storageError) throw storageError;
 
@@ -126,7 +116,7 @@ export async function deleteProjectPhoto(photo: ProjectPhoto): Promise<void> {
 
 export async function listProjectPhotosWithUrls(
   projectId: string
-): Promise<(ProjectPhoto & { url: string })[]> {
+): Promise<(ProjectPhoto & SignedImage)[]> {
   const supabase = createServiceClient();
   const { data, error } = await supabase
     .from("project_photos")
@@ -136,18 +126,12 @@ export async function listProjectPhotosWithUrls(
 
   if (error) throw error;
 
-  const photos = (data ?? []) as ProjectPhoto[];
-  return Promise.all(
-    photos.map(async (photo) => ({
-      ...photo,
-      url: await createSignedPhotoUrl(photo.storage_path),
-    }))
-  );
+  return withSignedImages((data ?? []) as ProjectPhoto[]);
 }
 
 /**
  * Up to three cover photo URLs per project, in upload order, for project cards.
- * One query for all projects plus one batch of signed URLs.
+ * Small versions where they exist. One query plus one batch of signed URLs.
  */
 export async function listProjectCoverPhotos(
   projectIds: string[],
@@ -174,21 +158,13 @@ export async function listProjectCoverPhotos(
   const paths = [...pathsByProject.values()].flat();
   if (paths.length === 0) return {};
 
-  const { data: signed, error: signError } = await supabase.storage
-    .from(PHOTOS_BUCKET)
-    .createSignedUrls(paths, SIGNED_URL_EXPIRY_SECONDS);
-  if (signError) throw signError;
-
-  const urlByPath = new Map(
-    (signed ?? [])
-      .filter((entry) => entry.signedUrl && entry.path)
-      .map((entry) => [entry.path as string, entry.signedUrl])
-  );
+  const images = await signImages(paths);
 
   const result: Record<string, string[]> = {};
   for (const [projectId, list] of pathsByProject) {
     result[projectId] = list
-      .map((path) => urlByPath.get(path))
+      .map((path) => images.get(path))
+      .map((image) => image?.thumb_url ?? image?.url)
       .filter((url): url is string => Boolean(url));
   }
   return result;

@@ -2,9 +2,8 @@ import { NextResponse } from "next/server";
 import { formatProjectLocation } from "@/lib/location/parse";
 import { jsonError } from "@/lib/api/response";
 import { getProjectByShareToken } from "@/lib/db/projects";
-import { createServiceClient } from "@/lib/db/supabase";
 import { loadProjectReadinessSummary } from "@/lib/project/readiness-summary";
-import { createSignedPhotoUrl } from "@/lib/storage/photos";
+import { listProjectPhotosWithUrls } from "@/lib/storage/photos";
 import type { ProjectPhoto } from "@/types";
 
 export async function GET(
@@ -22,26 +21,18 @@ export async function GET(
       );
     }
 
-    const supabase = createServiceClient();
-    const { data: photoRows, error: photoError } = await supabase
-      .from("project_photos")
-      .select("*")
-      .eq("project_id", project.id)
-      .order("sort_order", { ascending: true });
-
-    if (photoError) throw photoError;
-
-    const photos = await Promise.all(
-      ((photoRows ?? []) as ProjectPhoto[]).map(async (photo) => ({
+    const photos = (await listProjectPhotosWithUrls(project.id)).map(
+      (photo) => ({
         id: photo.id,
         file_name: photo.file_name,
-        url: await createSignedPhotoUrl(photo.storage_path),
+        url: photo.url,
+        thumb_url: photo.thumb_url,
         photo_type:
           "photo_type" in photo
             ? ((photo as ProjectPhoto & { photo_type?: string }).photo_type ??
               "current")
             : "current",
-      }))
+      })
     );
     const readiness = await loadProjectReadinessSummary(
       project.id,
