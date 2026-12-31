@@ -511,7 +511,7 @@ export async function sendEstimateChangeDecidedEmail({
   });
 }
 
-function escapeHtml(value: string) {
+export function escapeHtml(value: string) {
   return value
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
