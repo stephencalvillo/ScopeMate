@@ -21,11 +21,17 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { usePhotoSwipe } from "@/components/share/use-photo-swipe";
 import { cn } from "@/lib/utils";
 import type { SharedPhoto } from "@/lib/phase2/client";
 
 const lightboxButtonClassName =
   "flex h-11 w-11 items-center justify-center rounded-none bg-white/10 text-white hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-60";
+
+/** Position in a list that loops around in both directions. */
+function wrapIndex(index: number, length: number) {
+  return ((index % length) + length) % length;
+}
 
 export function PhotoLightbox({
   photos,
@@ -42,20 +48,35 @@ export function PhotoLightbox({
   onRemovePhoto?: (photo: SharedPhoto) => void;
   removingPhotoId?: string | null;
 }) {
+  // Keeps counting past either end, so each step has its own place in the strip.
   const [index, setIndex] = useState(initialIndex);
+  const [photoCount, setPhotoCount] = useState(photos.length);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  // After a removal, stay in the same place, or on the last photo.
+  if (photoCount !== photos.length) {
+    setPhotoCount(photos.length);
+    if (photoCount > 0 && photos.length > 0) {
+      setIndex(Math.min(wrapIndex(index, photoCount), photos.length - 1));
+    }
+  }
 
   useEffect(() => {
     if (open) setIndex(initialIndex);
   }, [open, initialIndex]);
 
-  const goPrev = useCallback(() => {
-    setIndex((current) => (current > 0 ? current - 1 : photos.length - 1));
-  }, [photos.length]);
+  const step = useCallback((by: 1 | -1) => {
+    setIndex((current) => current + by);
+  }, []);
+  const goPrev = useCallback(() => step(-1), [step]);
+  const goNext = useCallback(() => step(1), [step]);
 
-  const goNext = useCallback(() => {
-    setIndex((current) => (current < photos.length - 1 ? current + 1 : 0));
-  }, [photos.length]);
+  const hasMultiple = photos.length > 1;
+  const stripRef = usePhotoSwipe({
+    enabled: open && hasMultiple,
+    index,
+    onChange: step,
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -74,8 +95,7 @@ export function PhotoLightbox({
 
   if (!open || photos.length === 0) return null;
 
-  // Removing the last photo in the list can leave the index past the end.
-  const safeIndex = Math.min(index, photos.length - 1);
+  const safeIndex = wrapIndex(index, photos.length);
   const photo = photos[safeIndex];
   const isRemoving = removingPhotoId === photo.id;
 
@@ -83,7 +103,7 @@ export function PhotoLightbox({
   // sticky header and footer, instead of being trapped inside a page section.
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-neutral-950/90"
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-neutral-950/90"
       role="dialog"
       aria-modal="true"
       aria-label="Photo viewer"
@@ -128,14 +148,32 @@ export function PhotoLightbox({
 
       {/* Phones: the photo gets the full width, with arrows in a bar below it.
           Larger screens: arrows sit on either side. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={photo.url}
-        alt={photo.file_name}
-        className="max-h-[calc(100dvh-10rem)] w-full rounded-none object-contain md:max-h-[80vh] md:w-auto md:max-w-[calc(100vw-10rem)]"
-      />
+      <div ref={stripRef} className="absolute inset-0">
+        {(hasMultiple ? [index - 1, index, index + 1] : [index]).map((place) => {
+          const placed = photos[wrapIndex(place, photos.length)];
+          return (
+            <div
+              key={place}
+              className="absolute inset-0 flex items-center justify-center"
+              style={{ transform: `translateX(${(place - index) * 100}%)` }}
+              aria-hidden={place !== index || undefined}
+              onClick={(event) => {
+                if (event.target === event.currentTarget) onClose();
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={placed.url}
+                alt={placed.file_name}
+                draggable={false}
+                className="max-h-[calc(100dvh-10rem)] w-full rounded-none object-contain md:max-h-[80vh] md:w-auto md:max-w-[calc(100vw-10rem)]"
+              />
+            </div>
+          );
+        })}
+      </div>
 
-      {photos.length > 1 ? (
+      {hasMultiple ? (
         <>
           <button
             type="button"
@@ -164,13 +202,6 @@ export function PhotoLightbox({
           </p>
         </>
       ) : null}
-
-      <button
-        type="button"
-        className="absolute inset-0 -z-10"
-        onClick={onClose}
-        aria-label="Close photo viewer"
-      />
     </div>,
     document.body
   );
