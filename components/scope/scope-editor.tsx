@@ -523,6 +523,34 @@ function NewProjectConfirmSteps({
       content: followUpStep.content,
     },
     {
+      id: "scope",
+      title: "Scope items",
+      description: "Review or edit items before sharing.",
+      content: (
+        <div className="space-y-4">
+          <div className="flex justify-start">
+            <ScopeCategoryFilter
+              categories={categoriesInScope}
+              value={categoryFilter}
+              onChange={onCategoryFilterChange}
+            />
+          </div>
+          {generateError ? (
+            <p className="text-sm text-red-600">{generateError}</p>
+          ) : null}
+          <ScopeItemsList
+            projectId={project.id}
+            groups={groupedItems}
+            persist={persistScopeItems}
+            onCreated={onCreateItem}
+            onUpdated={onUpdateItem}
+            onRemoved={onRemoveItem}
+            onRestore={onRestoreItem}
+          />
+        </div>
+      ),
+    },
+    {
       id: "photos",
       title: "Project photos",
       confirmStart:
@@ -549,6 +577,7 @@ function NewProjectConfirmSteps({
     {
       id: "mockups",
       title: "Mockups",
+      confirmLabel: "Finish",
       confirmStart: ({ confirm }) => (
         <button
           type="button"
@@ -560,35 +589,6 @@ function NewProjectConfirmSteps({
       ),
       content: (
         <MockupsSection projectId={project.id} layout="embedded" />
-      ),
-    },
-    {
-      id: "scope",
-      title: "Scope items",
-      description: "Review or edit items before sharing.",
-      confirmLabel: "Finish",
-      content: (
-        <div className="space-y-4">
-          <div className="flex justify-start">
-            <ScopeCategoryFilter
-              categories={categoriesInScope}
-              value={categoryFilter}
-              onChange={onCategoryFilterChange}
-            />
-          </div>
-          {generateError ? (
-            <p className="text-sm text-red-600">{generateError}</p>
-          ) : null}
-          <ScopeItemsList
-            projectId={project.id}
-            groups={groupedItems}
-            persist={persistScopeItems}
-            onCreated={onCreateItem}
-            onUpdated={onUpdateItem}
-            onRemoved={onRemoveItem}
-            onRestore={onRestoreItem}
-          />
-        </div>
       ),
     },
   ];
